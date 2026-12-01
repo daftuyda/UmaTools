@@ -43050,10 +43050,10 @@
     "UmaImage": "/assets/character_thumbs/112702-fenomeno.png"
   },
   {
-    "UmaKey": "Phalaenopsis :: 114901-phalaenopsis",
+    "UmaKey": "Phalaenopsis :: Splendor Before Dawn",
     "UmaName": "Phalaenopsis",
     "UmaNameJP": "ファレノプシス",
-    "UmaNickname": null,
+    "UmaNickname": "Splendor Before Dawn",
     "UmaNicknameJP": "絶佳の暁闇",
     "UmaSlug": "114901-phalaenopsis",
     "UmaId": "114901",
@@ -43869,10 +43869,10 @@
     "UmaImage": "/assets/character_thumbs/110802-duramente.png"
   },
   {
-    "UmaKey": "Daiwa Scarlet :: 100903-daiwa-scarlet",
+    "UmaKey": "Daiwa Scarlet :: Cobalt Gale",
     "UmaName": "Daiwa Scarlet",
     "UmaNameJP": "ダイワスカーレット",
-    "UmaNickname": null,
+    "UmaNickname": "Cobalt Gale",
     "UmaNicknameJP": "陣風の花紺青",
     "UmaSlug": "100903-daiwa-scarlet",
     "UmaId": "100903",
@@ -44035,10 +44035,10 @@
     "UmaImage": "/assets/character_thumbs/100903-daiwa-scarlet.png"
   },
   {
-    "UmaKey": "Yukino Bijin :: 102903-yukino-bijin",
+    "UmaKey": "Yukino Bijin :: Hail the Harvest Princess",
     "UmaName": "Yukino Bijin",
     "UmaNameJP": "ユキノビジン",
-    "UmaNickname": null,
+    "UmaNickname": "Hail the Harvest Princess",
     "UmaNicknameJP": "熟れしめでたし実り姫",
     "UmaSlug": "102903-yukino-bijin",
     "UmaId": "102903",
@@ -44199,10 +44199,10 @@
     "UmaImage": "/assets/character_thumbs/102903-yukino-bijin.png"
   },
   {
-    "UmaKey": "Daring Tact :: 107501-daring-tact",
+    "UmaKey": "Daring Tact :: Regalia of White Light",
     "UmaName": "Daring Tact",
     "UmaNameJP": "デアリングタクト",
-    "UmaNickname": null,
+    "UmaNickname": "Regalia of White Light",
     "UmaNicknameJP": "白光のレガリア",
     "UmaSlug": "107501-daring-tact",
     "UmaId": "107501",
@@ -44374,5 +44374,323 @@
       }
     ],
     "UmaImage": "/assets/character_thumbs/107501-daring-tact.png"
+  },
+  {
+    "UmaKey": "Air Messiah :: On the Wings of Dreams",
+    "UmaName": "Air Messiah",
+    "UmaNameJP": "エアメサイア",
+    "UmaNickname": "On the Wings of Dreams",
+    "UmaNicknameJP": "ソアー・ウィズ・ドリームズ",
+    "UmaSlug": "111102-air-messiah",
+    "UmaId": "111102",
+    "UmaServer": "jp",
+    "UmaBaseStars": 3,
+    "UmaBaseStats": {
+      "3★": {
+        "Speed": 96,
+        "Stamina": 78,
+        "Power": 99,
+        "Guts": 78,
+        "Wit": 99
+      },
+      "5★": {
+        "Speed": 118,
+        "Stamina": 95,
+        "Power": 121,
+        "Guts": 95,
+        "Wit": 121
+      },
+      "4★": {
+        "Speed": 107,
+        "Stamina": 87,
+        "Power": 110,
+        "Guts": 87,
+        "Wit": 109
+      }
+    },
+    "UmaStatBonuses": {
+      "Speed": 0,
+      "Stamina": 8,
+      "Power": 0,
+      "Guts": 8,
+      "Wit": 14
+    },
+    "UmaAptitudes": {
+      "Surface": {
+        "Turf": "A",
+        "Dirt": "G"
+      },
+      "Distance": {
+        "Short": "C",
+        "Mile": "B",
+        "Medium": "A",
+        "Long": "G"
+      },
+      "Strategy": {
+        "Front": "G",
+        "Pace": "B",
+        "Late": "A",
+        "End": "E"
+      }
+    },
+    "UmaHeightCm": null,
+    "UmaThreeSizes": {},
+    "UmaObjectives": [
+      {
+        "ObjectiveName": "Junior Make Debut",
+        "Turn": "12",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Earn 5,000 fans",
+        "Turn": "27",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Oka Sho",
+        "Turn": "31",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Japanese Oaks",
+        "Turn": "34",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Shuka Sho",
+        "Turn": "44",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Queen Elizabeth II Cup",
+        "Turn": "45",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Victoria Mile",
+        "Turn": "57",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Queen Elizabeth II Cup",
+        "Turn": "69",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Preliminary",
+        "Turn": "74",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Semi-Final",
+        "Turn": "76",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Final",
+        "Turn": "78",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      }
+    ],
+    "UmaEvents": [
+      {
+        "EventName": "メリー・突き抜け・クリスマス",
+        "EventOptions": {
+          "Top Option": "Power +10\nWith a Light in My Heart hint +1",
+          "Bottom Option": "Energy +10\nWith a Light in My Heart hint +1"
+        }
+      },
+      {
+        "EventName": "名コンビ？のクリスマス",
+        "EventOptions": {
+          "Top Option": "Motivation +1\nPower +20",
+          "Bottom Option": "Energy +10\nGorgeous Step hint +1"
+        }
+      },
+      {
+        "EventName": "幼き日のぬくもり",
+        "EventOptions": {
+          "Top Option": "Stamina +5\nSkill Pts +30",
+          "Bottom Option": "Energy +25"
+        }
+      }
+    ],
+    "UmaImage": "/assets/character_thumbs/111102-air-messiah.png"
+  },
+  {
+    "UmaKey": "Durandal :: Décoration Sacrée",
+    "UmaName": "Durandal",
+    "UmaNameJP": "デュランダル",
+    "UmaNickname": "Décoration Sacrée",
+    "UmaNicknameJP": "Décoration sacrée",
+    "UmaSlug": "112102-durandal",
+    "UmaId": "112102",
+    "UmaServer": "jp",
+    "UmaBaseStars": 3,
+    "UmaBaseStats": {
+      "3★": {
+        "Speed": 94,
+        "Stamina": 76,
+        "Power": 102,
+        "Guts": 97,
+        "Wit": 81
+      },
+      "5★": {
+        "Speed": 115,
+        "Stamina": 93,
+        "Power": 124,
+        "Guts": 118,
+        "Wit": 100
+      },
+      "4★": {
+        "Speed": 105,
+        "Stamina": 85,
+        "Power": 113,
+        "Guts": 107,
+        "Wit": 90
+      }
+    },
+    "UmaStatBonuses": {
+      "Speed": 10,
+      "Stamina": 0,
+      "Power": 10,
+      "Guts": 10,
+      "Wit": 0
+    },
+    "UmaAptitudes": {
+      "Surface": {
+        "Turf": "A",
+        "Dirt": "G"
+      },
+      "Distance": {
+        "Short": "A",
+        "Mile": "A",
+        "Medium": "F",
+        "Long": "G"
+      },
+      "Strategy": {
+        "Front": "G",
+        "Pace": "G",
+        "Late": "C",
+        "End": "A"
+      }
+    },
+    "UmaHeightCm": null,
+    "UmaThreeSizes": {},
+    "UmaObjectives": [
+      {
+        "ObjectiveName": "Junior Make Debut",
+        "Turn": "12",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Earn 3,000 fans",
+        "Turn": "23",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "NHK Mile Cup",
+        "Turn": "33",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Centaur Stakes",
+        "Turn": "41",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Sprinters Stakes",
+        "Turn": "42",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Mile Championship",
+        "Turn": "46",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Takamatsunomiya Kinen",
+        "Turn": "54",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Yasuda Kinen",
+        "Turn": "59",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Sprinters Stakes",
+        "Turn": "66",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Mile Championship",
+        "Turn": "70",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Preliminary",
+        "Turn": "74",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Semi-Final",
+        "Turn": "76",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Final",
+        "Turn": "78",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      }
+    ],
+    "UmaEvents": [
+      {
+        "EventName": "幸福に満ちし円卓",
+        "EventOptions": {
+          "Top Option": "Guts +10\nNo Reluctance hint +1",
+          "Bottom Option": "Energy +10\nNo Reluctance hint +1"
+        }
+      },
+      {
+        "EventName": "白銀のクリスマスナイト",
+        "EventOptions": {
+          "Top Option": "Guts +10\nPounding Chest hint +1",
+          "Bottom Option": "Energy +20\nMotivation +1"
+        }
+      },
+      {
+        "EventName": "豪快！騎士とプリンセスらしく",
+        "EventOptions": {
+          "Top Option": "Energy +25",
+          "Bottom Option": "Wit +5\nSkill Pts +30"
+        }
+      }
+    ],
+    "UmaImage": "/assets/character_thumbs/112102-durandal.png"
   }
 ]

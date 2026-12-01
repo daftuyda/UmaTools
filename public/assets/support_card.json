@@ -6986,5 +6986,64 @@
     "EventOptions": {
       "": "Motivation +2\nStamina +40\nPower +20\nGuts +10\nStraight Heart hint +2\nMarch to Battle hint +2\nBond +15"
     }
+  },
+  {
+    "EventName": "働き者、ダンツフレーム",
+    "EventOptions": {
+      "": "Energy +10\nMotivation +1\nGuts +10\nBond +10"
+    }
+  },
+  {
+    "EventName": "思い出と指切りげんまん",
+    "EventOptions": {
+      "Top Option": "Energy +10\nGuts +5\nStubborn hint +1\nBond +5",
+      "Bottom Option": "Energy +10\nGuts +10\nSkill Pts +10\nBond +5"
+    }
+  },
+  {
+    "EventName": "大胆ふんわり計画",
+    "EventOptions": {
+      "": "Energy +10\nMotivation +1\nGuts +10\nBreaking Free hint +1\nVirtuous Cycle hint +2\nBond +5"
+    }
+  },
+  {
+    "EventName": "unknownの追跡",
+    "EventOptions": {
+      "Top Option": "Speed +20\nSkill Pts +10\nBond +10",
+      "Bottom Option": "Energy +15\nSkill Pts +20\nBond +5"
+    }
+  },
+  {
+    "EventName": "iterationの共鳴",
+    "EventOptions": {
+      "Top Option": "Motivation +1\nSpeed +15\nSkill Pts +15\nSurprise Attack hint +1\nBond +5",
+      "Bottom Option": "Motivation +1\nSpeed +20\nSkill Pts +25\nBond +5"
+    }
+  },
+  {
+    "EventName": "observerの憧憬",
+    "EventOptions": {
+      "Top Option": "Speed +15\nStamina +20\nClaw Forward hint +2\nOptimal Solution hint +1\nBond +5",
+      "Bottom Option": "Speed +15\nWit +20\nSure Shot hint +1\nOptimal Solution hint +2\nBond +5"
+    }
+  },
+  {
+    "EventName": "語るよりも雄弁に",
+    "EventOptions": {
+      "": "Speed +15\nBond +5"
+    }
+  },
+  {
+    "EventName": "譲れないものはなんですか",
+    "EventOptions": {
+      "Top Option": "Speed +15\nBond +6",
+      "Bottom Option": "Energy +10\nMotivation +1\nBond +5"
+    }
+  },
+  {
+    "EventName": "職人が腕を振るう時",
+    "EventOptions": {
+      "": "Speed +15\nLightning Slash hint +1\nBond +5"
+    }
   }
 ]
