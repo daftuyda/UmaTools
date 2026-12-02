@@ -144,6 +144,54 @@ async function main() {
         180
       );
     }
+    const expectedSelections = {
+      Runaway: 407,
+      'Unrestrained (逃亡者)': 559,
+      Fighter: 239,
+      'Hard Worker': 367,
+      'Reckless Charge': 559,
+      Reckless: -262,
+      'Firm Resolve': 239,
+      Steadfast: 152,
+      Serenity: 559,
+      'Calm and Collected': 356,
+      'Glittering Star (綺羅星)': 263,
+      'Glittering Star (煌めきのトップスタァ)': 443,
+    };
+    await session.page.evaluate((names) => {
+      for (const [role, grade] of Object.entries({
+        front: 'A',
+        late: 'A',
+        end: 'A',
+        mile: 'A',
+        pace: 'G',
+        medium: 'G',
+      })) {
+        const input = document.getElementById('cfg-' + role);
+        input.value = grade;
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+      for (const name of names) {
+        const input = [...document.querySelectorAll('.skill-name')].find((field) => !field.value);
+        input.value = name;
+        input.dispatchEvent(new Event('input', { bubbles: true }));
+        input.dispatchEvent(new Event('change', { bubbles: true }));
+      }
+    }, Object.keys(expectedSelections));
+    const readSelections = () =>
+      session.page.$$eval('.calculator-row', (rows) =>
+        Object.fromEntries(
+          rows
+            .map((row) => [
+              row.querySelector('.skill-name').value,
+              Number(row.querySelector('.skill-score-display').textContent),
+            ])
+            .filter(([name]) => name && name !== 'Certain Victory')
+        )
+      );
+    assert.deepEqual(await readSelections(), expectedSelections);
+    await session.page.reload({ waitUntil: 'networkidle0' });
+    assert.deepEqual(await readSelections(), expectedSelections);
     await session.close();
     // Exercise real consumers through a completed switch and a rapid switch pair.
     for (const route of ['/calculator', '/optimizer', '/skills']) {

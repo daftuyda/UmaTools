@@ -1034,7 +1034,7 @@
       const starLevel = getCurrentStarLevel();
       const uniqueLevel = getCurrentUniqueLevel();
       const uniqueBonus = calcUniqueBonus(starLevel, uniqueLevel);
-      const total = statsScore + uniqueBonus + lastSkillScore;
+      const total = Math.max(0, statsScore + uniqueBonus + lastSkillScore);
       return { statsScore, uniqueBonus, skillScore: lastSkillScore, total };
     }
 

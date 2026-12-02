@@ -225,6 +225,7 @@
     const server = getSkillLanguage();
     if (server !== 'jp') return (skill.name || fallback || '').trim();
     if (getSiteLanguage() === 'jp') {
+      if (skill.jpName) return skill.jpName;
       const jp =
         typeof window.getLocalizedSkillName === 'function'
           ? window.getLocalizedSkillName(skill.name)
@@ -232,7 +233,7 @@
       return (jp || skill.name || fallback || '').trim();
     }
     const alias = getPrimaryAliasName(skill, { preferEnglish: true });
-    if (alias) return alias;
+    if (alias && findSkillByName(alias) === skill) return alias;
     const localized = (skill.localizedName || '').trim();
     if (localized && !hasJapaneseScript(localized)) return localized;
     if (localized) return localized;
@@ -262,6 +263,7 @@
       const score = getEffectiveRatingScore(skill, skill.category || '');
       skills.push({
         name: skill.name,
+        popupName: skill.jpName || skill.name,
         displayName: formatSkillDisplayName(skill),
         score,
         category: skill.category || '',
@@ -287,7 +289,7 @@
           .map((s) => {
             const catClass = getCategoryClass(s.category);
             const scoreLabel = s.score < 0 ? `(${s.score})` : `(+${s.score})`;
-            return `<span class="skill-chip ${catClass}" data-skill-name="${attrEsc(s.name)}" tabindex="0" role="button">${s.displayName || s.name} <small>${scoreLabel}</small></span>`;
+            return `<span class="skill-chip ${catClass}" data-skill-name="${attrEsc(s.popupName)}" tabindex="0" role="button">${s.displayName || s.name} <small>${scoreLabel}</small></span>`;
           })
           .join(' ');
       }
@@ -312,6 +314,10 @@
     return '';
   }
 
+  function qualifiedSkillName(skill) {
+    return skill.jpName ? `${skill.name} (${skill.jpName})` : skill.name;
+  }
+
   function rebuildSkillCaches() {
     const nextIndex = new Map();
     const nextLooseLookup = new Map();
@@ -334,103 +340,63 @@
       names.push(label);
     };
 
-    // Track EN name collisions for disambiguation
-    const enNameCollisions = new Map(); // normalizedKey -> [enriched, ...]
-
-    Object.entries(skillsByCategory).forEach(([category, list = []]) => {
-      list.forEach((skill) => {
-        if (!skill || !skill.name) return;
+    const groups = new Map();
+    for (const [category, list] of Object.entries(skillsByCategory)) {
+      for (const skill of list) {
+        if (!skill.name) continue;
         const key = normalize(skill.name);
-        const enriched = { ...skill, category };
-        if (!nextIndex.has(key)) {
-          nextIndex.set(key, enriched);
-          enNameCollisions.set(key, [enriched]);
-        } else {
-          // Collision: store under disambiguated key using JP name
-          if (!enNameCollisions.has(key)) enNameCollisions.set(key, [nextIndex.get(key)]);
-          enNameCollisions.get(key).push(enriched);
-          const jpSuffix = (enriched.jpName || '').trim();
-          if (jpSuffix) {
-            const disambigKey = normalize(skill.name + ' (' + jpSuffix + ')');
-            if (disambigKey && !nextIndex.has(disambigKey)) {
-              nextIndex.set(disambigKey, enriched);
-              addLooseLookup(skill.name + ' (' + jpSuffix + ')', enriched);
-            }
-          }
-          const firstEnriched = nextIndex.get(key);
-          const firstJpSuffix = (firstEnriched?.jpName || '').trim();
-          if (firstJpSuffix) {
-            const firstDisambigKey = normalize(firstEnriched.name + ' (' + firstJpSuffix + ')');
-            if (!nextIndex.has(firstDisambigKey)) {
-              nextIndex.set(firstDisambigKey, firstEnriched);
-              addLooseLookup(firstEnriched.name + ' (' + firstJpSuffix + ')', firstEnriched);
-            }
-          }
-        }
-        addLooseLookup(skill.name, enriched);
-        if (Array.isArray(skill.aliasNames) && skill.aliasNames.length) {
-          skill.aliasNames.forEach((alias) => {
-            const aliasKey = normalize(alias);
-            if (aliasKey && !nextIndex.has(aliasKey)) nextIndex.set(aliasKey, enriched);
-            addLooseLookup(alias, enriched);
-          });
-        }
-        if (skill.localizedName) {
-          const localizedKey = normalize(skill.localizedName);
-          if (localizedKey && !nextIndex.has(localizedKey)) nextIndex.set(localizedKey, enriched);
-          addLooseLookup(skill.localizedName, enriched);
-        }
-        // Datalist suggestions: show only the display-language name
-        if (siteLanguage === 'jp') {
-          // JP site language: show only JP name in datalist
-          let jpDisplay;
-          if (isJPServer && skill.jpName) {
-            jpDisplay = skill.jpName;
-          } else if (typeof window.getLocalizedSkillName === 'function') {
-            const jp = window.getLocalizedSkillName(skill.name);
-            if (jp !== skill.name) jpDisplay = jp;
-          }
-          addSuggestionName(jpDisplay || skill.name);
-        } else if (isJPServer) {
-          // JP server + EN lang: show English name only
-          addSuggestionName(getPreferredSkillInputName(enriched, skill.name));
-        } else {
-          // EN server + EN lang: show primary EN name only
-          // (aliases still work when typed, just not shown as suggestions)
-          addSuggestionName(skill.name);
-        }
-        // Always index JP names for search lookup (not in datalist)
-        if (typeof window.getLocalizedSkillName === 'function') {
-          const jp = window.getLocalizedSkillName(skill.name);
-          if (jp !== skill.name) {
-            const jpKey = normalize(jp);
-            if (jpKey && !nextIndex.has(jpKey)) nextIndex.set(jpKey, enriched);
-            addLooseLookup(jp, enriched);
-          }
-        }
-      });
-    });
-    // Post-process: disambiguate datalist suggestions for colliding EN names
-    enNameCollisions.forEach((group) => {
-      if (group.length < 2) return;
-      const cleanLabel = group[0].name;
-      const cleanIdx = names.indexOf(cleanLabel);
-      if (cleanIdx !== -1) {
-        names.splice(cleanIdx, 1);
-        seenSuggestions.delete(normalize(cleanLabel));
+        if (!groups.has(key)) groups.set(key, []);
+        groups.get(key).push({ ...skill, category });
       }
-      group.forEach((s) => {
-        const jpSuffix = (s.jpName || '').trim();
-        if (jpSuffix) {
-          addSuggestionName(s.name + ' (' + jpSuffix + ')');
-        } else {
-          addSuggestionName(s.name);
-        }
-      });
-    });
+    }
+
+    function indexName(name, skill) {
+      const key = normalize(name);
+      if (key && !nextIndex.has(key)) nextIndex.set(key, skill);
+      addLooseLookup(name, skill);
+    }
+
+    // Reserve primary names before aliases. For example, Runaway is both an
+    // official skill name and an older translation of Unrestrained.
+    for (const [key, group] of groups) {
+      const primary = group.find((skill) => normalize(skill.localizedName) === key) || group[0];
+      indexName(primary.name, primary);
+    }
+    for (const group of groups.values()) {
+      for (const skill of group) {
+        if (!skill.jpName) continue;
+        indexName(skill.jpName, skill);
+        // Existing saved builds may use a qualified name even when the plain
+        // name is now unambiguous.
+        indexName(qualifiedSkillName(skill), skill);
+      }
+    }
+    for (const group of groups.values()) {
+      for (const skill of group) {
+        for (const alias of skill.aliasNames || []) indexName(alias, skill);
+        indexName(skill.localizedName, skill);
+        if (!skill.jpName) indexName(window.getLocalizedSkillName?.(skill.name), skill);
+      }
+    }
 
     skillIndex = nextIndex;
     skillLookupLoose = nextLooseLookup;
+    for (const group of groups.values()) {
+      for (const skill of group) {
+        if (siteLanguage === 'jp') {
+          addSuggestionName(
+            skill.jpName || window.getLocalizedSkillName?.(skill.name) || skill.name
+          );
+        } else if (group.length > 1 && skill.jpName) {
+          addSuggestionName(qualifiedSkillName(skill));
+        } else {
+          addSuggestionName(
+            isJPServer ? getPreferredSkillInputName(skill, skill.name) : skill.name
+          );
+        }
+      }
+    }
+
     names.sort((a, b) => a.localeCompare(b));
     allSkillNames = names;
     allSkillNamesNormalized = names.map((name) => normalize(name));
@@ -470,6 +436,7 @@
     const skill =
       typeof skillOrName === 'string' ? findSkillByName(skillOrName) : skillOrName || null;
     if (!skill) return typeof skillOrName === 'string' ? skillOrName : '';
+    if (getSiteLanguage() === 'jp' && skill.jpName) return skill.jpName;
     const displayName =
       getSkillLanguage() !== 'jp' ? skill.name : getPreferredSkillInputName(skill, skill.name);
     if (typeof window.getLocalizedSkillName === 'function')
@@ -1082,7 +1049,7 @@
     function getSkillIdentity(name) {
       const skill = findSkillByName(name);
       const id = skill?.skillId ?? skill?.id ?? '';
-      const canonicalName = skill ? getPreferredSkillInputName(skill, name) : name;
+      const canonicalName = skill ? qualifiedSkillName(skill) : name;
       return { id: id ? String(id) : '', name: canonicalName, skill };
     }
 
@@ -1204,7 +1171,6 @@
       const identity = getSkillIdentity(rawName);
       const skill = identity.skill;
       if (rawName) {
-        const canonical = identity.name || rawName;
         if (isDuplicateSkill(identity)) {
           showDupWarning('This skill has already been added.');
           const fallback = row.dataset.lastSkillName || '';
@@ -1223,7 +1189,7 @@
           }
           return;
         }
-        row.dataset.lastSkillName = canonical;
+        row.dataset.lastSkillName = rawName;
         updateSkillKeyTracking(identity);
       }
       clearDupWarning();

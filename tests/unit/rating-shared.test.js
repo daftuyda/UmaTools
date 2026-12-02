@@ -177,6 +177,40 @@ function testRatingEngineDisplayMath() {
   assert.strictEqual(ratingDisplays.progressBar['aria-valuenow'], '75');
 }
 
+function testCareerRatingFloor() {
+  const ratingInputs = {
+    speed: makeInput(8),
+    stamina: makeInput(1),
+    power: makeInput(1),
+    guts: makeInput(1),
+    wisdom: makeInput(18),
+    star: makeInput(3),
+    unique: makeInput(1),
+  };
+  const ratingDisplays = {
+    stats: makeDisplay(),
+    unique: makeDisplay(),
+    skills: makeDisplay(),
+    total: makeDisplay(),
+    floatTotal: makeDisplay(),
+    nextLabel: makeDisplay(),
+    nextNeeded: makeDisplay(),
+    progressFill: makeDisplay(),
+  };
+  const engine = loadRatingShared().createRatingEngine({ ratingInputs, ratingDisplays });
+  // Observed CM22 runner with Firm Conditions × and Fall Runner ×.
+  engine.updateRatingDisplay(-258);
+  assert.strictEqual(ratingDisplays.stats.textContent, '16');
+  assert.strictEqual(ratingDisplays.unique.textContent, '170');
+  assert.strictEqual(ratingDisplays.skills.textContent, '-258');
+  assert.strictEqual(ratingDisplays.total.textContent, '0');
+  assert.strictEqual(ratingDisplays.floatTotal.textContent, '0');
+  assert.strictEqual(ratingDisplays.nextNeeded.textContent, '+300');
+
+  engine.updateRatingDisplay(-129);
+  assert.strictEqual(ratingDisplays.total.textContent, '57');
+}
+
 function testRatingStateRoundTrip() {
   const RatingShared = loadRatingShared();
   const ratingInputs = {
@@ -227,5 +261,6 @@ testAffinityHelpers();
 testMultiAffinitySkillScoring();
 testPurpleSkillRatingNormalization();
 testRatingEngineDisplayMath();
+testCareerRatingFloor();
 testRatingStateRoundTrip();
 console.log('Rating shared tests passed.');
