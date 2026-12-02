@@ -70,7 +70,12 @@ async function main() {
     assert.deepEqual(search, { newest: 'second', repeated: 'second' });
     await session.close();
 
-    session = await pageFor('/skills');
+    session = await pageFor('/skills', (page) =>
+      page.evaluateOnNewDocument(
+        (version) => localStorage.setItem('umatools.changelog.dismissed', version),
+        require('../../public/assets/changelog.json').version
+      )
+    );
     await session.page.evaluate(() => {
       document.querySelector('#skillSearch').focus();
       window.SkillPopup.open('201432', document.querySelector('#skillSearch'));
@@ -86,6 +91,23 @@ async function main() {
     await session.page.keyboard.press('Escape');
     assert.equal(await session.page.evaluate(() => document.activeElement.id), 'skillSearch');
     assert.equal(await session.page.evaluate(() => document.querySelector('main').inert), false);
+    await session.page.click('.skills-filter-btn[data-cat="ius"]');
+    await session.page.type('#skillSearch', 'Certain Victory');
+    await session.page.waitForFunction(
+      () => document.querySelectorAll('.virtual-row-inner').length === 2
+    );
+    const forms = await session.page.$$eval('.virtual-row-inner', (rows) =>
+      Object.fromEntries(
+        rows.map((row) => [
+          row.querySelector('[data-skill-id]').dataset.skillId,
+          ['type', 'cost', 'base', 'score', 'eff'].map(
+            (field) => row.querySelector('.col-' + field).textContent
+          ),
+        ])
+      )
+    );
+    assert.deepEqual(forms['110031'], ['Native unique', '—', '340', '—', '—']);
+    assert.deepEqual(forms['910031'], ['Inherited unique', '200', '180', '180', '0.90']);
     await session.close();
 
     session = await pageFor('/calculator');

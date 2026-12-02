@@ -46,6 +46,74 @@
       factors.reduce((value, factor) => Math.fround(value * Math.fround(factor)), Math.fround(base))
     );
   }
+  // S/A preview for a learned skill in the selected region's master catalog.
+  // Native uniques depend on star and skill level. Their raw grade is not a flat award.
+  function estimateLibraryRating(skill, server = serverName()) {
+    if (
+      !['global', 'jp'].includes(server) ||
+      !Number.isInteger(skill?.id) ||
+      !Number.isInteger(skill.grade_value) ||
+      ![1, 2, 6].includes(skill.rarity) ||
+      typeof skill.tag_id !== 'string' ||
+      !/^\d+(?:\/\d+)*$/.test(skill.tag_id)
+    )
+      return null;
+
+    // Each applicable style or distance group contributes once, even for a skill
+    // with multiple alternative styles. Surface alone does not add a factor.
+    // JP S/A reference, including ordinary and evolved inherited skills:
+    // https://github.com/umakonga-t/hyokatenCalc/blob/main/data.csv
+    const tags = skill.tag_id.split('/').map(Number);
+    const factors = [];
+    if (tags.some((tag) => tag >= 101 && tag <= 104)) factors.push(1.1);
+    if (tags.some((tag) => tag >= 201 && tag <= 204)) factors.push(1.1);
+    return aptitude(skill.grade_value, factors);
+  }
+  // Unhinted SP to learn a skill when starting with no skills in its group.
+  function libraryPurchaseCosts(skills) {
+    const totals = new Map();
+    const groups = new Map();
+    for (const skill of skills) {
+      if (
+        !Number.isInteger(skill.id) ||
+        !Number.isInteger(skill.group_id) ||
+        skill.group_id < 1 ||
+        !Number.isInteger(skill.group_rate) ||
+        skill.group_rate < 1 ||
+        ![1, 2].includes(skill.rarity)
+      )
+        continue;
+      const cost =
+        Number.isInteger(skill.need_skill_point) &&
+        skill.need_skill_point > 0 &&
+        skill.grade_value > 0
+          ? skill.need_skill_point
+          : null;
+      // A learned inherited form has no native purchase prerequisite. Runaway is
+      // a standalone gold skill offered by event, despite its group rate of two.
+      if (skill.unique_skill_id_1 > 0 || skill.id === 202051) {
+        if (cost !== null) totals.set(skill.id, cost);
+        continue;
+      }
+      if (!groups.has(skill.group_id)) groups.set(skill.group_id, new Map());
+      const ranks = groups.get(skill.group_id);
+      if (!ranks.has(skill.group_rate)) ranks.set(skill.group_rate, []);
+      ranks.get(skill.group_rate).push({ id: skill.id, cost });
+    }
+    for (const ranks of groups.values()) {
+      let prerequisiteCost = 0;
+      for (let rank = 1; ranks.has(rank); rank++) {
+        const choices = ranks.get(rank);
+        for (const choice of choices) {
+          if (choice.cost !== null) totals.set(choice.id, prerequisiteCost + choice.cost);
+        }
+        // A later step cannot be priced when its predecessor is missing or ambiguous.
+        if (choices.length !== 1 || choices[0].cost === null) break;
+        prerequisiteCost += choices[0].cost;
+      }
+    }
+    return totals;
+  }
   function parseCSV(text) {
     if (parsed.has(text)) return parsed.get(text);
     const rows = [];
@@ -81,6 +149,7 @@
       catalogs.set(
         server,
         (async () => {
+          let olderCatalog = null;
           for (const url of [
             `/assets/master/${server}-core.json`,
             `/api/data/v1/${server}/catalog`,
@@ -94,12 +163,17 @@
                 data.skills.some((s) => !Number.isInteger(s.id) || !Number.isFinite(s.grade_value))
               )
                 throw new Error('Invalid master catalog');
-              return { ...data, byId: new Map(data.skills.map((s) => [String(s.id), s])) };
+              const catalog = { ...data, byId: new Map(data.skills.map((s) => [String(s.id), s])) };
+              // A cached catalog from a previous deployment still has valid base ratings.
+              // Try the API for the fields needed to calculate the library estimates.
+              if ('tag_id' in data.skills[0] && 'group_rate' in data.skills[0]) return catalog;
+              olderCatalog ??= catalog;
             } catch {
               /* retain legacy source if both endpoints are unavailable */
             }
           }
-          return null;
+          if (!olderCatalog) catalogs.delete(server);
+          return olderCatalog;
         })()
       );
     return catalogs.get(server);
@@ -242,5 +316,16 @@
         });
     });
   }
-  return { json, loadJSON, overlayCSV, parseCSV, aptitude, status, master, onServerChange };
+  return {
+    json,
+    loadJSON,
+    overlayCSV,
+    parseCSV,
+    aptitude,
+    estimateLibraryRating,
+    libraryPurchaseCosts,
+    status,
+    master,
+    onServerChange,
+  };
 });

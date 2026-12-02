@@ -732,15 +732,26 @@
       'skills.allTypes': 'All',
       'skills.name': 'Name',
       'skills.type': 'Type',
-      'skills.cost': 'Cost',
-      'skills.score': 'Score',
+      'skills.cost': 'SP cost',
+      'skills.baseRating': 'Base rating',
+      'skills.score': 'S/A estimate',
+      'skills.native': 'Native unique',
+      'skills.inherited': 'Inherited unique',
+      'skills.inheritedEvo': 'Evolved inherited',
+      'skills.gameData': '{server} · Game data {version}',
+      'skills.gameImport': '{server} · Game data imported {date}',
+      'skills.gameUnavailable': '{server} · Game ratings unavailable',
       'skills.efficiency': 'Efficiency',
       'skills.noResults': 'No skills match your search.',
       'skills.loading': 'Loading skill data...',
       'skills.skillCount': '{count} skills',
-      'skills.guideTitle': 'How to use the Uma Musume Skill Library',
+      'skills.guideTitle': 'How to read skill ratings',
       'skills.guideIntro':
-        'Search and filter skills by type, then open a row to compare skill-point cost, rating value, efficiency, effect details, and known sources before spending your points.',
+        'Base rating and SP cost come from the selected server’s game data. SP cost covers this skill step before hint discounts. Prerequisites cost extra. For a removable negative skill, SP is the cost to remove it. The game data also lists skills unavailable for purchase.',
+      'skills.guideEstimate':
+        'The S/A estimate assumes S or A in every distance and running style tagged for the skill. Efficiency is the estimated rating per SP when buying the skill and its prerequisites from scratch, without hint discounts. Special skills and regional differences can affect the final rating.',
+      'skills.guideUnique':
+        'A native unique’s rating depends on its level. Inherited and evolved inherited skills have their own entries. A dash means a value is unavailable or does not apply.',
       'skills.guideRelated':
         'Add your shortlist to the <a href="/optimizer">Skill Optimizer</a> to find the strongest set for a budget, or use the <a href="/calculator">Rating Calculator</a> to estimate a finished build.',
 
@@ -1472,15 +1483,26 @@
       'skills.allTypes': 'すべて',
       'skills.name': '名前',
       'skills.type': 'タイプ',
-      'skills.cost': 'コスト',
-      'skills.score': 'スコア',
+      'skills.cost': '必要Pt',
+      'skills.baseRating': '基礎評価点',
+      'skills.score': 'S/A推定値',
+      'skills.native': '本人固有',
+      'skills.inherited': '継承固有',
+      'skills.inheritedEvo': '継承進化',
+      'skills.gameData': '{server} · ゲームデータ {version}',
+      'skills.gameImport': '{server} · ゲームデータ取得日 {date}',
+      'skills.gameUnavailable': '{server} · ゲームの評価点データを取得できません',
       'skills.efficiency': '効率',
       'skills.noResults': '一致するスキルがありません。',
       'skills.loading': 'スキルデータ読み込み中...',
       'skills.skillCount': '{count}件のスキル',
-      'skills.guideTitle': 'ウマ娘スキル一覧の使い方',
+      'skills.guideTitle': 'スキル評価点の見方',
       'skills.guideIntro':
-        'スキル名と種類で検索し、行を開いてスキルPtコスト、評価点、効率、効果の詳細、主な取得元を比較してからポイントの使い道を決められます。',
+        '基礎評価点と必要Ptは、選択したサーバーのゲームデータに基づきます。必要Ptはこの段階のスキルをヒント割引なしで取得する場合の値です。下位スキルの取得には別途Ptがかかります。解消できるマイナススキルの場合は、解消に必要なPtを表示します。一覧にはPtで取得できないスキルも含まれます。',
+      'skills.guideEstimate':
+        'S/A推定値は、スキルのタグにある距離と脚質の適性がすべてSまたはAの場合の評価点です。効率は下位スキルも含めて未取得の状態からヒント割引なしで取得した場合の、1Ptあたりの推定評価点です。特殊なスキルやサーバーごとの仕様によって実際の評価点が異なる場合があります。',
+      'skills.guideUnique':
+        '本人の固有スキルの評価点はスキルレベルによって変わります。継承固有スキルと継承進化スキルはそれぞれ別の行に表示します。「—」は値が不明、または計算の対象外であることを示します。',
       'skills.guideRelated':
         '候補を<a href="/optimizer">スキルオプティマイザー</a>に追加して予算内の最適な組み合わせを探すか、<a href="/calculator">レーティング計算機</a>で完成時の評価を見積もれます。',
 

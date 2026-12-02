@@ -104,6 +104,31 @@ for (const server of ['global', 'jp']) {
     )
       failures.push(`${name}: invalid skill records`);
   }
+  const full = datasets.get(`master/${server}.json`);
+  const core = datasets.get(`master/${server}-core.json`);
+  if (Array.isArray(full?.skills) && Array.isArray(core?.skills)) {
+    const byId = new Map(full.skills.map((skill) => [skill.id, skill]));
+    const fields = [
+      'name',
+      'grade_value',
+      'need_skill_point',
+      'tag_id',
+      'rarity',
+      'unique_skill_id_1',
+      'icon_id',
+      'group_id',
+      'group_rate',
+    ];
+    if (
+      core.source?.sha256 !== full.source?.sha256 ||
+      core.skills.length !== byId.size ||
+      core.skills.some((skill) => {
+        const raw = byId.get(skill.id);
+        return !raw || fields.some((key) => skill[key] !== (raw[key] ?? null));
+      })
+    )
+      failures.push(`master/${server}-core.json: compact records differ from the full snapshot`);
+  }
 }
 const parseCSV = require('../../public/js/skill-data.js').parseCSV;
 for (const name of ['uma_skills.csv', 'uma_skills_jp.csv']) {

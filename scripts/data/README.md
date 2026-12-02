@@ -103,12 +103,31 @@ The API covers skills: `/api/data/v1/{global|jp}/status`, `/catalog`, `/skills`,
 and `/skills/{id}`. Missing server snapshots return 503 without substituting the
 other server. Build/deploy generated assets to expose refreshed data.
 
-`public/js/skill-data.js` supplies calculator, optimizer and skill library data.
-It prefers compact master snapshots (then the catalog API), overlays ratings and
-costs by ID, and retains legacy aliases, conditions and relationships. CSV joins
-use unambiguous aliases; unmatched records keep community values. The UI shows
-the selected server and source. This does not invent metadata for master-only
-skills. Full skill metadata loads on demand in the optimizer.
+The compact static catalog and the `/catalog` endpoint return the same records.
+Each contains `id`, `name`, `grade_value`, `need_skill_point`, `tag_id`, `rarity`,
+`unique_skill_id_1`, `icon_id`, `group_id`, and `group_rate`. These fields retain the raw game values. Older source
+snapshots without these fields yield `null`. Run `npm run build:master-core`
+after a local import to refresh the static catalogs.
+
+In the skill library, the displayed SP cost is the master cost of that step.
+Efficiency uses the unhinted cost of the entire purchase, adding each lower
+positive rank in the same group. Swinging Maestro costs 170 SP after Corner
+Recovery ○, or 340 SP from scratch. Right-Handed Demon costs 330 SP across ○,
+◎, and gold. Learned inherited skills and Runaway are standalone purchases.
+Skills without a known purchase chain have no efficiency value.
+
+The library takes one row per skill ID from the selected server's master.
+GameTora supplies translations and popup details. If both master sources are
+unavailable, the library can still show those names with the rating cells blank.
+Base rating comes from `skill_data.grade_value`. For the S/A estimate, apply
+one 1.1 multiplier for running-style tags 101–104 and one for distance tags
+201–204, then round. Native uniques show their raw base and leave the estimate
+blank because their contribution depends on level. A public JP comparison
+dataset is available in [hyokatenCalc](https://github.com/umakonga-t/hyokatenCalc/blob/64ee1e9e8c847af5482ae40c71fbf6a65d9edfef/data.csv).
+
+The calculator and optimizer also consume GameWith CSV metadata through
+`public/js/skill-data.js`. Their CSV overlays use unambiguous aliases and retain
+community values for unmatched records.
 
 Aptitude products now use float32 arithmetic: 85 × 0.7 yields 60 after rounding.
 The existing half-up midpoint rule is retained; exact game midpoint behavior

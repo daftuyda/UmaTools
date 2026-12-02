@@ -45,7 +45,7 @@
     3: 'SR',
     4: 'SSR',
     5: 'Unique / Gold',
-    6: 'Common',
+    6: 'Evolved',
   };
 
   var UMA_URLS = ['/assets/uma_data.json', './assets/uma_data.json'];
@@ -171,9 +171,11 @@
     )
       .then(function (data) {
         if (language !== getLanguage() || !Array.isArray(data)) return;
-        global.__skillsAllData = data;
-        buildSkillMaps(data);
-        if (typeof global.buildJPSkillNameMap === 'function') global.buildJPSkillNameMap(data);
+        // The library may have finished loading its regional forms during this request.
+        global.__skillsAllData = global.__skillsAllData || data;
+        buildSkillMaps(global.__skillsAllData);
+        if (typeof global.buildJPSkillNameMap === 'function')
+          global.buildJPSkillNameMap(global.__skillsAllData);
       })
       .catch(function () {
         /* silent */
@@ -762,6 +764,10 @@
 
   // Public API
   global.SkillPopup = {
+    setLibrarySkills: function (skills) {
+      global.__skillsAllData = skills;
+      buildSkillMaps(skills);
+    },
     open: openPopup,
     close: closePopup,
     findSkill: function (name) {

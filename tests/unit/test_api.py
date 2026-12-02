@@ -94,12 +94,28 @@ class BundledApiTests(unittest.TestCase):
             self.assertEqual(self.client.get("/api/event_by_name", params=params).status_code, 422)
 
     def test_compact_master_catalog(self):
-        response = self.client.get("/api/data/v1/global/catalog")
-        self.assertEqual(response.status_code, 200)
-        data = response.json()
-        self.assertEqual(data["server"], "global")
-        self.assertEqual(len(data["skills"]), data["skill_count"])
-        self.assertEqual(set(data["skills"][0]), {"id", "name", "grade_value", "need_skill_point"})
+        fields = {
+            "id",
+            "name",
+            "grade_value",
+            "need_skill_point",
+            "tag_id",
+            "rarity",
+            "unique_skill_id_1",
+            "icon_id",
+            "group_id",
+            "group_rate",
+        }
+        for server in ("global", "jp"):
+            with self.subTest(server=server):
+                response = self.client.get(f"/api/data/v1/{server}/catalog")
+                self.assertEqual(response.status_code, 200)
+                data = response.json()
+                self.assertEqual(data["server"], server)
+                self.assertEqual(len(data["skills"]), data["skill_count"])
+                self.assertEqual(set(data["skills"][0]), fields)
+                static = PROJECT_ROOT / "public/assets/master" / f"{server}-core.json"
+                self.assertEqual(data, json.loads(static.read_text(encoding="utf-8")))
 
     def test_event_data_is_available_in_the_bundle(self):
         response = self.client.get("/api/events")

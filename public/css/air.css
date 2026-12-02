@@ -4786,7 +4786,7 @@
   .skills-table-container {
     display: flex;
     width: 100%;
-    min-width: 46rem;
+    min-width: 0;
     flex-direction: column;
   }
 
@@ -4794,6 +4794,8 @@
     position: sticky;
     top: 0;
     z-index: 3;
+    overflow-y: hidden;
+    scrollbar-gutter: stable;
     border-bottom: 1px solid var(--border);
     background: var(--surface-muted);
   }
@@ -4802,8 +4804,8 @@
   .virtual-row-inner {
     display: grid;
     grid-template-columns:
-      minmax(14rem, 2fr) minmax(7rem, 1fr) minmax(5rem, 0.8fr) minmax(5rem, 0.8fr)
-      minmax(7rem, 1fr);
+      minmax(0, 2.3fr) minmax(0, 1.4fr) minmax(3rem, 0.65fr)
+      minmax(3.75rem, 0.8fr) minmax(4.25rem, 0.85fr) minmax(3.5rem, 0.75fr);
     gap: var(--space-3);
     align-items: center;
     min-height: 48px;
@@ -4827,6 +4829,8 @@
   }
 
   .virtual-row-inner {
+    height: 100%;
+    padding-block: 0.5rem;
     border-bottom: 1px solid var(--border);
     background: var(--surface);
     font-size: var(--font-sm);
@@ -4844,9 +4848,11 @@
   }
 
   .header-row .col-cost,
+  .header-row .col-base,
   .header-row .col-score,
   .header-row .col-eff,
   .virtual-row-inner .col-cost,
+  .virtual-row-inner .col-base,
   .virtual-row-inner .col-score,
   .virtual-row-inner .col-eff {
     text-align: right;
@@ -5548,9 +5554,9 @@
 
   .virtual-row-inner {
     grid-template-areas:
-      'name name type'
-      'cost score efficiency';
-    grid-template-columns: minmax(0, 1fr) auto auto;
+      'name name type type'
+      'cost base score efficiency';
+    grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: minmax(2rem, auto) minmax(2.4rem, auto);
     height: 100%;
     min-height: 6.5rem;
@@ -5561,15 +5567,25 @@
   .virtual-row-inner .col-name {
     grid-area: name;
     align-self: center;
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    white-space: normal;
+    line-height: 1.1;
   }
 
   .virtual-row-inner .col-type {
     grid-area: type;
+    justify-self: end;
     align-self: center;
   }
 
   .virtual-row-inner .col-cost {
     grid-area: cost;
+  }
+
+  .virtual-row-inner .col-base {
+    grid-area: base;
   }
 
   .virtual-row-inner .col-score {
@@ -5581,6 +5597,7 @@
   }
 
   .virtual-row-inner .col-cost,
+  .virtual-row-inner .col-base,
   .virtual-row-inner .col-score,
   .virtual-row-inner .col-eff {
     display: grid;
@@ -5588,6 +5605,10 @@
     gap: 0.15rem;
     overflow: visible;
     text-align: left;
+  }
+
+  .virtual-row-inner [data-label]::before {
+    white-space: normal;
   }
 
   .virtual-row-inner [data-label]::before,

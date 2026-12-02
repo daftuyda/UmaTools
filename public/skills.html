@@ -6,7 +6,7 @@
     <title>Uma Musume Skill Database | UmaTools</title>
     <meta
       name="description"
-      content="Search the Uma Musume skill database by name or type, then compare skill point cost, rating score, and rating efficiency."
+      content="Compare Uma Musume skills by server, base rating, SP cost, and estimated rating at S or A aptitude."
     />
     <link rel="canonical" href="https://daftuyda.moe/skills" />
     <meta name="robots" content="index, follow" />
@@ -19,7 +19,7 @@
     <meta property="og:title" content="Uma Musume Skill Database | UmaTools" />
     <meta
       property="og:description"
-      content="Search the Uma Musume skill database by name or type, then compare skill point cost, rating score, and rating efficiency."
+      content="Compare Uma Musume skills by server, base rating, SP cost, and estimated rating at S or A aptitude."
     />
     <meta property="og:url" content="https://daftuyda.moe/skills" />
     <meta property="og:image" content="https://daftuyda.moe/api/og/v1/skills.png" />
@@ -31,7 +31,7 @@
     <meta name="twitter:title" content="Uma Musume Skill Database | UmaTools" />
     <meta
       name="twitter:description"
-      content="Search the Uma Musume skill database by name or type, then compare skill point cost, rating score, and rating efficiency."
+      content="Compare Uma Musume skills by server, base rating, SP cost, and estimated rating at S or A aptitude."
     />
     <meta name="twitter:image" content="https://daftuyda.moe/api/og/v1/skills.png" />
     <meta name="twitter:image:alt" content="Uma Musume Skill Database | UmaTools" />
@@ -128,7 +128,7 @@
             "@id": "https://daftuyda.moe/skills#webpage",
             "url": "https://daftuyda.moe/skills",
             "name": "Uma Musume Skill Database",
-            "description": "Search the Uma Musume skill database by name or type, then compare skill point cost, rating score, and rating efficiency.",
+            "description": "Compare Uma Musume skills by server, base rating, SP cost, and estimated rating at S or A aptitude.",
             "isPartOf": { "@id": "https://daftuyda.moe/#website" },
             "about": { "@id": "https://daftuyda.moe/#organization" },
             "inLanguage": "en"
@@ -280,6 +280,7 @@
 
       <div class="skills-info">
         <span id="skillCount"></span>
+        <small id="skill-data-source" class="muted" role="status"></small>
       </div>
 
       <div id="skillTableWrap" class="skills-table-wrap">
@@ -289,12 +290,22 @@
       </div>
 
       <section class="card tool-guide" aria-labelledby="skills-guide-title">
-        <h2 id="skills-guide-title" data-i18n="skills.guideTitle">
-          How to use the Uma Musume Skill Library
-        </h2>
+        <h2 id="skills-guide-title" data-i18n="skills.guideTitle">How to read skill ratings</h2>
         <p data-i18n="skills.guideIntro">
-          Search and filter skills by type, then open a row to compare skill-point cost, rating
-          value, efficiency, effect details, and known sources before spending your points.
+          Base rating and SP cost come from the selected server’s game data. SP cost covers this
+          skill step before hint discounts. Prerequisites cost extra. For a removable negative
+          skill, SP is the cost to remove it. The game data also lists skills unavailable for
+          purchase.
+        </p>
+        <p data-i18n="skills.guideEstimate">
+          The S/A estimate assumes S or A in every distance and running style tagged for the skill.
+          Efficiency is the estimated rating per SP when buying the skill and its prerequisites from
+          scratch, without hint discounts. Special skills and regional differences can affect the
+          final rating.
+        </p>
+        <p data-i18n="skills.guideUnique">
+          A native unique’s rating depends on its level. Inherited and evolved inherited skills have
+          their own entries. A dash means a value is unavailable or does not apply.
         </p>
         <h3 data-i18n="seo.relatedTools">Related tools</h3>
         <p data-i18n-html="skills.guideRelated">

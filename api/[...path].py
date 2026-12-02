@@ -173,7 +173,18 @@ def master_skills(
 @app.get("/data/v1/{server}/catalog")
 def master_catalog(server: Literal["global", "jp"]):
     snapshot = _master_snapshot(server)
-    fields = ("id", "name", "grade_value", "need_skill_point")
+    fields = (
+        "id",
+        "name",
+        "grade_value",
+        "need_skill_point",
+        "tag_id",
+        "rarity",
+        "unique_skill_id_1",
+        "icon_id",
+        "group_id",
+        "group_rate",
+    )
     return {
         **_master_metadata(snapshot),
         "skills": [{key: skill.get(key) for key in fields} for skill in snapshot["skills"]],
