@@ -10351,6 +10351,10 @@ main.container {
   --cat-orange: rgb(241 170 111);
 }
 
+:root.dark.oled .skills-page .skills-filter-btn[data-cat]:not([data-cat='all']).active {
+  color: rgb(var(--library-category-rgb));
+}
+
 /* Umadle's comparison colors are functional: exact, higher, and lower must
    remain distinguishable in every theme, including OLED. */
 .umadle-page {
