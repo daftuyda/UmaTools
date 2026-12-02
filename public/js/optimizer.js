@@ -4515,6 +4515,39 @@
     );
   }
 
+  function groupResultRows(byId, lowerToGold, inputOrder) {
+    // Both solvers list each purchase's component row IDs in prerequisite order.
+    const ownerById = new Map();
+    for (const item of byId.values()) {
+      for (const id of item.components || []) {
+        if (id !== item.id) ownerById.set(id, item);
+      }
+    }
+    for (const [id, gold] of lowerToGold) {
+      if (!ownerById.has(id)) ownerById.set(id, ownerById.get(gold.id) || gold);
+    }
+
+    const groups = new Map();
+    for (const item of byId.values()) {
+      if (!ownerById.has(item.id)) {
+        groups.set(item.id, {
+          item,
+          evoParent: getEvolutionResultParent(item, byId),
+          children: [],
+        });
+      }
+    }
+    for (const [id, owner] of ownerById) {
+      const group = groups.get(owner.id);
+      const child = byId.get(id);
+      // The gold skill is already named in the evolution heading.
+      if (group && child && child !== group.evoParent) group.children.push(child);
+    }
+    const position = ({ item, evoParent }) =>
+      inputOrder.get(evoParent?.id || item.id) ?? Number.MAX_SAFE_INTEGER;
+    return [...groups.values()].sort((a, b) => position(a) - position(b));
+  }
+
   function renderResults(result, budget) {
     resultsEl.hidden = false;
     usedPointsEl.textContent = String(result.used);
@@ -4536,7 +4569,7 @@
     let totalAptitudeScore = 0;
     const totalPurplePenalty = Math.max(0, Number(result.purpleTotalPenalty) || 0);
     let removedPurplePenalty = 0;
-    const lowerIdsInGoldCombos = new Set();
+    const lowerToGold = new Map();
     const chosenById = new Map(chosen.map((it) => [it.id, it]));
     const chosenBySkillId = new Map();
     chosen.forEach((it) => {
@@ -4548,17 +4581,14 @@
     // First pass: identify lower skills that are part of gold combos
     chosen.forEach((it) => {
       if (!isGoldCategory(it.category)) return;
-      if (it.lowerRowId && chosenById.has(it.lowerRowId)) {
-        lowerIdsInGoldCombos.add(it.lowerRowId);
-      }
-      if (it.lowerSkillId !== undefined && it.lowerSkillId !== null) {
-        const lower = chosenBySkillId.get(String(it.lowerSkillId));
-        if (lower) lowerIdsInGoldCombos.add(lower.id);
-      }
+      const lower =
+        chosenById.get(it.lowerRowId) ||
+        (it.lowerSkillId && chosenBySkillId.get(String(it.lowerSkillId)));
+      if (lower && lower.id !== it.id) lowerToGold.set(lower.id, it);
     });
     chosen.forEach((it) => {
       if (it.parentGoldId && chosenById.has(it.parentGoldId)) {
-        lowerIdsInGoldCombos.add(it.id);
+        lowerToGold.set(it.id, chosenById.get(it.parentGoldId));
       }
     });
 
@@ -4577,11 +4607,7 @@
     // Lower skills in gold combos don't count (gold score includes the upgrade)
     // Circle ○ base skills don't count when ◎ upgrade is also chosen (◎ replaces ○)
     chosen.forEach((it) => {
-      if (
-        !it.comboComponent &&
-        !lowerIdsInGoldCombos.has(it.id) &&
-        !circleBaseIdsInCombos.has(it.id)
-      ) {
+      if (!it.comboComponent && !lowerToGold.has(it.id) && !circleBaseIdsInCombos.has(it.id)) {
         totalRatingScore += it.ratingScore || 0;
         totalAptitudeScore += it.aptitudeScore || 0;
         if (canonicalCategory(it.category || '') === 'purple') {
@@ -4740,97 +4766,33 @@
       ratingEngine.updateRatingDisplay(showCareerOwned());
       return;
     }
-    const resultById = new Map(chosen.map((it) => [it.id, it]));
-    const ordered = chosen.map((it) => {
-      const parent = getEvolutionResultParent(it, resultById);
-      return parent ? { ...it, isEvo: true, parentEvoId: parent.id } : it;
+    const inputOrder = new Map();
+    rowsEl?.querySelectorAll('.optimizer-row').forEach((row, index) => {
+      inputOrder.set(row.dataset.rowId, index);
     });
-    const indexMap = new Map(ordered.map((it, idx) => [it.id, idx]));
-    const inputOrderMap = new Map();
-    if (rowsEl) {
-      Array.from(rowsEl.querySelectorAll('.optimizer-row')).forEach((row, idx) => {
-        const rowId = row?.dataset?.rowId;
-        if (rowId && !inputOrderMap.has(rowId)) inputOrderMap.set(rowId, idx);
-      });
-    }
-    const byId = new Map(ordered.map((it) => [it.id, it]));
-    const bySkillId = new Map();
-    ordered.forEach((it) => {
-      if (it.skillId !== undefined && it.skillId !== null) {
-        bySkillId.set(String(it.skillId), it);
+    const resultSkill = (item) =>
+      skillIdIndex.get(String(item.skillId)) || findSkillByName(item.name);
+    const displayItem = (item) => {
+      const exact = item.careerGroup && careerLibrary.get(Number(item.skillId));
+      return exact ? careerLabel(exact) : formatSkillDisplayName(item.name);
+    };
+    const ordered = groupResultRows(chosenById, lowerToGold, inputOrder).flatMap(
+      ({ item, evoParent, children }) => {
+        // A selected ◎ already includes its ○ in the same result row.
+        const doubleCircle = item.combo && resultSkill(item)?.circleUpgradeOf;
+        const included = children
+          .filter((child) => !doubleCircle || !resultSkill(child)?.circleUpgrade)
+          .map((child) => ({ it: child, includedBy: item }));
+        return [{ it: item, evoParent }, ...included];
       }
-    });
-    const evoByParentId = new Map();
-    ordered.forEach((it) => {
-      if (!it?.isEvo || !it.parentEvoId || !it.combo) return;
-      evoByParentId.set(it.parentEvoId, it);
-    });
-    const lowerToGold = new Map();
-    const goldToLower = new Map();
-    ordered.forEach((it) => {
-      if (!isGoldCategory(it.category)) return;
-      if (it.lowerRowId && byId.has(it.lowerRowId)) {
-        lowerToGold.set(it.lowerRowId, it);
-        goldToLower.set(it.id, byId.get(it.lowerRowId));
-        return;
-      }
-      if (it.lowerSkillId !== undefined && it.lowerSkillId !== null) {
-        const lower = bySkillId.get(String(it.lowerSkillId));
-        if (lower) {
-          lowerToGold.set(lower.id, it);
-          goldToLower.set(it.id, lower);
-        }
-      }
-    });
-    // Build circle pair mapping for display
-    // In combos, ◎ is the base item (combo: true), ○ is the component (comboComponent: true)
-    const circleComboBaseIds = new Set(); // ◎ items that are circle combo bases
-    const circleComponentIds = new Set(); // ○ items that are circle combo components
-    ordered.forEach((it) => {
-      if (!it.combo) return;
-      const skill = findSkillByName(it.name);
-      if (skill?.circleUpgradeOf) {
-        // This is a ◎ base item in a circle combo
-        circleComboBaseIds.add(it.id);
-        (it.components || []).forEach((cid) => {
-          const comp = byId.get(cid);
-          const compSkill = comp ? findSkillByName(comp.name) : null;
-          if (compSkill?.circleUpgrade) circleComponentIds.add(cid);
-        });
-      }
-    });
-    ordered.sort((a, b) => {
-      const aOrderId = a.isEvo && a.parentEvoId ? a.parentEvoId : a.id;
-      const bOrderId = b.isEvo && b.parentEvoId ? b.parentEvoId : b.id;
-      const aInputOrder = inputOrderMap.has(aOrderId)
-        ? inputOrderMap.get(aOrderId)
-        : Number.MAX_SAFE_INTEGER;
-      const bInputOrder = inputOrderMap.has(bOrderId)
-        ? inputOrderMap.get(bOrderId)
-        : Number.MAX_SAFE_INTEGER;
-      if (aInputOrder !== bInputOrder) return aInputOrder - bInputOrder;
-      if (a.isEvo && a.parentEvoId === b.id) return -1;
-      if (b.isEvo && b.parentEvoId === a.id) return 1;
-      const ag = lowerToGold.get(a.id);
-      const bg = lowerToGold.get(b.id);
-      if (ag && ag.id === b.id) return 1;
-      if (bg && bg.id === a.id) return -1;
-      return (indexMap.get(a.id) || 0) - (indexMap.get(b.id) || 0);
-    });
+    );
     const formatCircleDisplayName = (name, marker) => {
       const base = (name || '').replace(/\s[○◎]$/, '');
       return base ? `${base} ${marker}` : marker;
     };
-    ordered.forEach((it) => {
-      // Skip ○ components of circle combos — the ◎ base shows the combined result
-      if (circleComponentIds.has(it.id)) return;
-      if (it.comboComponent && evoByParentId.has(it.id)) return;
+    ordered.forEach(({ it, evoParent, includedBy }) => {
       const li = document.createElement('li');
-      li.className = 'result-item';
-      // Mark standalone/parent items vs "included with" children for visual grouping
-      const isChild = it.comboComponent || lowerToGold.has(it.id);
-      if (isChild) li.classList.add('result-child');
-      else li.classList.add('result-primary');
+      li.className = includedBy ? 'result-item result-child' : 'result-item result-primary';
       if (mode === TEAM_TRIALS_MODE) li.classList.add('team-trials');
       const cat = it.category || 'unknown';
       const canon = (function (v) {
@@ -4842,25 +4804,13 @@
       if (canon) li.classList.add(`cat-${canon}`);
       const baseCategory = getBaseCategoryForResult(it);
       if (baseCategory) li.dataset.baseCategory = baseCategory;
-      const linkedGold = lowerToGold.get(it.id);
-      const linkedEvo = linkedGold ? evoByParentId.get(linkedGold.id) : null;
-      const includedWithRaw = it.comboComponent
-        ? it.comboParentName
-        : linkedEvo
-          ? linkedEvo.name
-          : linkedGold?.name || '';
-      const includedWith = includedWithRaw ? formatSkillDisplayName(includedWithRaw) : '';
-      const displayItem = (item) => {
-        const exact = item.careerGroup && careerLibrary.get(Number(item.skillId));
-        return exact ? careerLabel(exact) : formatSkillDisplayName(item.name);
-      };
-      const evoParent = it.isEvo && it.parentEvoId ? byId.get(it.parentEvoId) : null;
+      const includedWith = includedBy ? displayItem(includedBy) : '';
       const evoDisplayName = evoParent ? `${displayItem(evoParent)} → ${displayItem(it)}` : '';
       if (evoParent) li.classList.add('result-evo-upgrade');
       if (mode === TEAM_TRIALS_MODE) {
         const breakdown = teamBreakdownMap.get(it.id) || {};
         if (includedWith) {
-          li.innerHTML = `<span class="res-name" data-skill-name="${attrEsc(it.name)}"${it.skillId ? ` data-skill-id="${attrEsc(String(it.skillId))}"` : ''} tabindex="0" role="button">${formatSkillDisplayName(it.name)}</span> <span class="res-meta">${t('optimizer.includedWith', { name: includedWith })}</span>`;
+          li.innerHTML = `<span class="res-name" data-skill-name="${attrEsc(it.name)}"${it.skillId ? ` data-skill-id="${attrEsc(String(it.skillId))}"` : ''} tabindex="0" role="button">${displayItem(it)}</span> <span class="res-meta">${t('optimizer.includedWith', { name: includedWith })}</span>`;
         } else {
           const rating = Number.isFinite(breakdown.ratingScore)
             ? breakdown.ratingScore
@@ -4923,12 +4873,10 @@
         const displayScore = it.ratingScore !== undefined ? it.ratingScore : it.score;
         // For circle skills, show which tier was chosen
         let displayName = displayItem(it);
-        const skill = it.careerGroup
-          ? careerLibrary.get(Number(it.skillId))
-          : findSkillByName(it.name);
+        const skill = it.careerGroup ? careerLibrary.get(Number(it.skillId)) : resultSkill(it);
         if (evoParent) {
           displayName = evoDisplayName;
-        } else if (circleComboBaseIds.has(it.id) && skill?.circleBaseName) {
+        } else if (it.combo && skill?.circleUpgradeOf && skill.circleBaseName) {
           // ◎ upgrade was chosen (combo) — show localized base name with ◎
           displayName = formatCircleDisplayName(formatSkillDisplayName(skill.circleBaseName), '◎');
         } else if (skill?.circleUpgrade) {

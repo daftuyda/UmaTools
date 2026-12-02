@@ -553,6 +553,46 @@ async function main() {
       /couldn.t import/i.test(document.querySelector('#career-import-status').textContent)
     );
     assert.deepEqual(await optimizerBuild(), planned);
+
+    // Hints can precede the gold or awakening that includes them by many input rows.
+    await uploadTurn('grouped-purchases.json', {
+      ...optimizerTurn,
+      card_id: 100402,
+      talent_level: 5,
+      skill_point: 3000,
+      skill_array: [{ skill_id: 110041, level: 4 }],
+      skill_tips_array: [
+        { group_id: 20001, rarity: 1, level: 2 }, // Right-Handed
+        { group_id: 20033, rarity: 1, level: 2 }, // Corner Adept
+        { group_id: 20068, rarity: 1, level: 0 }, // Productive Plan
+        { group_id: 20033, rarity: 2, level: 2 }, // Professor of Curvature
+      ],
+      skill_upgrade_info_array: [10040204, 10040205].map((condition_id) => ({
+        condition_id,
+        current_count: 1,
+        total_count: 1,
+      })),
+    });
+    for (const [mode, ready] of [
+      ['rating', '#selected-list [data-skill-id="100402211"]'],
+      ['aptitude-test', '#aptitude-score-pill'],
+      ['team_trials', '#selected-list .team-trials'],
+    ]) {
+      await session.page.select('#optimize-mode', mode);
+      await session.page.waitForSelector(ready, { visible: true });
+      const purchases = await session.page.$$eval('#selected-list > li', (rows) => {
+        const groups = [];
+        for (const row of rows) {
+          const id = row.querySelector('.res-name').dataset.skillId;
+          if (row.classList.contains('result-primary')) groups.push([id]);
+          else groups.at(-1).push(id);
+        }
+        return Object.fromEntries(groups.map(([id, ...included]) => [id, included]));
+      });
+      assert.deepEqual(purchases['200331'], ['200332'], mode + ': Professor of Curvature');
+      assert.deepEqual(purchases['100402211'], ['200682'], mode + ': Queen of the Stage');
+      assert.equal(purchases['200681'], undefined, mode + ': gold folded into evolution');
+    }
     await session.close();
 
     // Required prerequisite + cheaper gold must not reduce the displayed rating.
