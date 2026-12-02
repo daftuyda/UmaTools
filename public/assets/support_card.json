@@ -690,52 +690,52 @@
     }
   },
   {
-    "EventName": "“幻”（ゴースト）と“踊”（はし）れ",
+    "EventName": "Spirited Racing",
     "EventOptions": {
       "": "Speed +7\nPower +7\nEager hint +2\nBond +5"
     }
   },
   {
-    "EventName": "“追いつ追われつ”（チェイス）は上等",
+    "EventName": "To Chase and Be Chased",
     "EventOptions": {
       "Top Option": "Speed +15\nStraightaway Spurt hint +3\nBond +5\nSpeed +10\nStraightaway Spurt hint +1\nBond +5",
       "Bottom Option": "Energy +20\nMotivation +1\nBond +5"
     }
   },
   {
-    "EventName": "頼れる先輩",
+    "EventName": "A Reliable Upperclassman",
     "EventOptions": {
       "Top Option": "Guts +15\nSkill Pts +10\nBond +5",
       "Bottom Option": "See details"
     }
   },
   {
-    "EventName": "ドーベルといっしょ",
+    "EventName": "Together With Dober",
     "EventOptions": {
       "": "Skill Pts +30\nKyoto Racecourse ○ hint +2\nBond +5"
     }
   },
   {
-    "EventName": "流行りを極めし者たち",
+    "EventName": "Keeping with the Trends",
     "EventOptions": {
       "Top Option": "Stamina +10\nBond +5",
       "Bottom Option": "Wit +10\nBond +5"
     }
   },
   {
-    "EventName": "“皇帝”の小さなお友だち",
+    "EventName": "The Emperor's Little Friend",
     "EventOptions": {
       "": "brp 1\nStamina +20\nCorner Recovery ○ hint +1\nBond +5\nbrp 2\nWit +20\nRight-Handed ○ hint +1\nBond +5"
     }
   },
   {
-    "EventName": "考察・科学者はお世話を望むのか",
+    "EventName": "Case Study: Does a Researcher Need Caretakers?",
     "EventOptions": {
       "": "Power +10\nRisky Business hint +3\nBond +5"
     }
   },
   {
-    "EventName": "結論・タキオン、甘味を語る",
+    "EventName": "Conclusion: Sweet-Talking Tachyon",
     "EventOptions": {
       "Top Option": "Speed +40\nPower -15\nBond +5",
       "Bottom Option": "Speed -15\nPower +40\nBond +5",
@@ -743,13 +743,13 @@
     }
   },
   {
-    "EventName": "ヒシアケボノ、プロレスを観る",
+    "EventName": "Pro Wrestling Gets a New Fan",
     "EventOptions": {
       "": "Energy +10\nPower +10\nBond +5"
     }
   },
   {
-    "EventName": "ボーノの恩返し",
+    "EventName": "Buono Gratitude",
     "EventOptions": {
       "Top Option": "Power +15\nGuts +10\nSprint Straightaways ○ hint +1\nBond +5",
       "Bottom Option": "Energy +20\nSkill Pts +20\nBond +5"
@@ -3631,7 +3631,7 @@
     }
   },
   {
-    "EventName": "灰簾石の瞳",
+    "EventName": "Eyes of Tanzanite",
     "EventOptions": {
       "Top Option": "Motivation +1\nEnergy +15\nSpeed +5\nBond +5",
       "Bottom Option": "Skill Pts +30\nUnyielding Spirit hint +1\nFighting Spirit hint +1\nBond +5",
@@ -3639,13 +3639,13 @@
     }
   },
   {
-    "EventName": "水晶越しに覗く",
+    "EventName": "Through the Crystalline Glass",
     "EventOptions": {
       "": "Speed +5\nStamina +5\nWit +5\nSkill Pts +15\nBond +5"
     }
   },
   {
-    "EventName": "金剛石を履き潰して",
+    "EventName": "Diamond-Adorned Turf",
     "EventOptions": {
       "": "Wit +10\nSpeed +7\nStamina +7\nSuperb Gait hint +1\nBond +5"
     }
@@ -3664,26 +3664,26 @@
     }
   },
   {
-    "EventName": "Through Telepathy",
+    "EventName": "Kindred Connection",
     "EventOptions": {
       "": "Speed +10\nGuts +10\nUnyielding hint +1\nBond +5"
     }
   },
   {
-    "EventName": "トレセン学園の奇妙な日常",
+    "EventName": "A Strange Day at Tracen Academy",
     "EventOptions": {
       "Top Option": "Energy +10\nBond +5",
       "Bottom Option": "Stamina +5\nGuts +10\nBond +5"
     }
   },
   {
-    "EventName": "トレセン学園の非日常",
+    "EventName": "An Unexpected Day at Tracen Academy",
     "EventOptions": {
       "": "Stamina +7\nGuts +7\nHawkeye hint +1\nBond +5"
     }
   },
   {
-    "EventName": "ようこそトレセン学園へ",
+    "EventName": "Welcome to Tracen Academy",
     "EventOptions": {
       "": "Stamina +7\nGuts +7\nSkill Pts +10\nBurning Soul hint +1\nBond +5"
     }

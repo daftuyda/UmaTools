@@ -10992,6 +10992,439 @@
     "id": 204722
   },
   {
+    "n": "如才なし",
+    "e": "レース後半に追い抜こうとするか近寄られるとしばらくの間速度がちょっと上がる＜中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==3&distance_rate>=50&is_overtake==1@distance_type==3&distance_rate>=50&overtake_target_time>=1",
+    "qty": 500,
+    "dur": 40000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [
+      "is_overtake",
+      "overtake_target_time"
+    ],
+    "rv": [],
+    "unc": 4,
+    "id": 204732
+  },
+  {
+    "n": "直感力",
+    "e": "レース序盤または中盤に追い抜かれるか競り合うとわずかに前に出る＜長距離＞",
+    "dt": [
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==4&phase<=1&change_order_onetime>0&accumulatetime>=5@distance_type==4&phase<=1&blocked_side_continuetime>=2&accumulatetime>=5",
+    "qty": 1500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [
+      "blocked_side_continuetime",
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 4,
+    "id": 204742
+  },
+  {
+    "n": "主導権",
+    "e": "レース中盤が迫ったどこかで前方だと速度がわずかに上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "phase_laterhalf_random==0&order_rate<=50",
+    "qty": 1500,
+    "dur": 24000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204752
+  },
+  {
+    "n": "狼煙を上げて",
+    "e": "レース中盤のどこかで速度がわずかに上がる＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "running_style==3&phase_random==1",
+    "qty": 1500,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204772
+  },
+  {
+    "n": "勝利の糸口",
+    "e": "レース中盤のどこかで中団以降だと速度がわずかに上がる＜差し・長距離＞",
+    "dt": [
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "phase_random==1&running_style==3&distance_type==4&order_rate>=40",
+    "qty": 1500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204782
+  },
+  {
+    "n": "規格外",
+    "e": "レース中盤に追い抜くとわずかに前に出る＜作戦・追込＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==4&phase==1&change_order_onetime<0",
+    "qty": 1500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 204802
+  },
+  {
+    "n": "弧を描いて",
+    "e": "いずれかのコーナーのどこかで速度がわずかに上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "all_corner"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "all_corner"
+      }
+    ],
+    "raw": "all_corner_random==1",
+    "qty": 1500,
+    "dur": 24000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204812
+  },
+  {
+    "n": "軌道に乗って",
+    "e": "いずれかのコーナーのどこかで前方だとわずかに前に出る＜作戦・先行＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "all_corner"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "all_corner"
+      }
+    ],
+    "raw": "running_style==2&all_corner_random==1&order_rate<=50",
+    "qty": 1500,
+    "dur": 24000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204822
+  },
+  {
+    "n": "直情",
+    "e": "レース中盤のどこかで速度がわずかに上がる、出遅れていない場合速度が少し上がる＜作戦・逃げ＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      },
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "running_style==1&phase_random==1&is_badstart==0@running_style==1&phase_random==1",
+    "qty": 2500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204892
+  },
+  {
+    "n": "静寂を裂いて",
+    "e": "レース終盤が迫ったどこかで中団以降だとしばらくの間速度がちょっと上がる＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "running_style==3&phase_laterhalf_random==1&order_rate>=40",
+    "qty": 500,
+    "dur": 40000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204912
+  },
+  {
+    "n": "誠実な一歩",
+    "e": "レース後半のどこかでわずかに前に出る＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "after50"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "after50"
+      }
+    ],
+    "raw": "running_style==3&distance_rate_after_random==50",
+    "qty": 1500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204922
+  },
+  {
+    "n": "閃脚気鋭・破",
+    "e": "レース終盤始めの早めのどこかで加速力がわずかに上がる＜差し・中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fq"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fq"
+      }
+    ],
+    "raw": "running_style==3&distance_type==3&phase_firstquarter_random==2",
+    "qty": 2000,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204942
+  },
+  {
+    "n": "閃脚気鋭・序",
+    "e": "レース終盤始めのどこかで加速力がわずかに上がる＜差し・中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "running_style==3&distance_type==3&phase_firsthalf_random==2",
+    "qty": 2000,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204943
+  },
+  {
     "n": "アオハル点火・速",
     "e": "レース中盤のどこかでアオハル魂が燃えレース中のチームメンバーのスピード合計が高いほど速度がわずかに上がる",
     "dt": [],
@@ -11829,6 +12262,37 @@
     "rv": [],
     "unc": 0,
     "id": 210392
+  },
+  {
+    "n": "彼方の呼び声",
+    "e": "レース最終盤始めのどこかでラストスパートの最中なら速度がわずかに上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "is_lastspurt==1&phase_firsthalf_random==3",
+    "qty": 1500,
+    "dur": 24000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 210402
   },
   {
     "n": "シューティングスター",
@@ -12685,7 +13149,7 @@
   },
   {
     "n": "G00 1st.F∞;",
-    "e": "出遅れていない場合最終直線で\\n3番手以内だと速度がわずかに上がる\\n先団をキープしていた場合は少し上がる",
+    "e": "最終直線で3番手以内だと\\n速度がわずかに上がる\\n前方をキープしていた場合は少し上がる",
     "dt": [],
     "gt": [],
     "gc": [],
@@ -12708,7 +13172,7 @@
         "fixed_point": "finalstraight"
       }
     ],
-    "raw": "is_badstart==0&order<=3&is_last_straight==1&order_rate_in20_continue==1@is_badstart==0&order<=3&is_last_straight==1",
+    "raw": "order<=3&is_last_straight==1&order_rate_in50_continue==1@order<=3&is_last_straight==1",
     "qty": 2500,
     "dur": 30000,
     "rar": 1,
@@ -14338,6 +14802,43 @@
     "rv": [],
     "unc": 0,
     "id": 900741
+  },
+  {
+    "n": "灰雪の冠",
+    "e": "終盤が迫ったとき、中間地点、最終盤の\\n3回、短い間速度がちょっと上がる\\n＜芝＞",
+    "dt": [],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "phase_laterhalf==1&ground_type==1@is_activate_other_skill_detail==1&distance_rate>=50&distance_rate<=51",
+    "qty": 500,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 900751
   },
   {
     "n": "花開き、世界",
@@ -19830,6 +20331,37 @@
     "id": 911071
   },
   {
+    "n": "かくて宿りし血は目覚め",
+    "e": "終盤が迫ったどこかで中団だと\\n少しの間速度が少し上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "phase_laterhalf_random==1&order_rate<=90&order_rate>=30",
+    "qty": 2500,
+    "dur": 24000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 911081
+  },
+  {
     "n": "ずっとずっと輝いて",
     "e": "トリプルティアラのコースだと\\n終盤以降のコーナーで少しの間\\nちょっと前に出る",
     "dt": [],
@@ -19908,6 +20440,45 @@
     "rv": [],
     "unc": 0,
     "id": 911101
+  },
+  {
+    "n": "夜空結ぶribbon",
+    "e": "中盤に追い抜かれて中団以降にいると\\nレース後半にほんのわずかに前に\\n出続ける、中距離ならその後終盤以降に\\n追い抜くと短い間少し前に出る",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "phase==1&change_order_onetime>0&order_rate>=40&distance_rate>=50@is_activate_other_skill_detail==1&distance_type==3&change_order_up_end_after>=1",
+    "qty": 2500,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 911111
   },
   {
     "n": "渚のヴィーナスタイム♡",
@@ -20022,6 +20593,39 @@
     "rv": [],
     "unc": 2,
     "id": 911191
+  },
+  {
+    "n": "届くは天使のオベーション",
+    "e": "レース後半に中団以降だと\\n短い間わずかに前に出る＜追込・芝＞",
+    "dt": [],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==4&distance_rate>=50&order_rate>=40&ground_type==1",
+    "qty": 1500,
+    "dur": 18000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 911211
   },
   {
     "n": "暁霞を拓き、朝を掴む",
@@ -20374,6 +20978,39 @@
     "id": 920071
   },
   {
+    "n": "究竟の弓勢",
+    "e": "中盤始めのどこかで先団だと\\n速度をわずかに上げ続ける\\n＜逃げ・芝＞",
+    "dt": [],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "running_style==1&ground_type==1&phase_firsthalf_random==1&order_rate<=40",
+    "qty": 1500,
+    "dur": 36000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 920091
+  },
+  {
     "n": "Have S'more Love!",
     "e": "中盤が迫ったどこかで中団だと\\n少しの間速度がわずかに上がる\\n＜作戦・先行＞",
     "dt": [],
@@ -20682,6 +21319,39 @@
     "rv": [],
     "unc": 2,
     "id": 920241
+  },
+  {
+    "n": "今ぞ刈りどき祝祭の季",
+    "e": "レース中盤始めに追い抜こうとすると\\n速度がわずかに上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "phase_firsthalf==1&is_overtake==1",
+    "qty": 1500,
+    "dur": 30000,
+    "rar": 1,
+    "rarj": "白スキル",
+    "rr": [
+      "is_overtake"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 920291
   },
   {
     "n": "あおぞらクッキング♪",
@@ -30555,6 +31225,371 @@
     "id": 204721
   },
   {
+    "n": "機転",
+    "e": "レース後半に追い抜こうとするか近寄られるとしばらくの間速度が少し上がる＜中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==3&distance_rate>=50&is_overtake==1@distance_type==3&distance_rate>=50&overtake_target_time>=1",
+    "qty": 2500,
+    "dur": 40000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [
+      "is_overtake",
+      "overtake_target_time"
+    ],
+    "rv": [],
+    "unc": 4,
+    "id": 204731
+  },
+  {
+    "n": "希代の才覚",
+    "e": "レース序盤または中盤に追い抜かれるか競り合うと前に出る＜長距離＞",
+    "dt": [
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==4&phase<=1&change_order_onetime>0&accumulatetime>=5@distance_type==4&phase<=1&blocked_side_continuetime>=2&accumulatetime>=5",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [
+      "blocked_side_continuetime",
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 4,
+    "id": 204741
+  },
+  {
+    "n": "アドバンテージ",
+    "e": "レース中盤が迫ったどこかで前方だと速度が上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "phase_laterhalf_random==0&order_rate<=50",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204751
+  },
+  {
+    "n": "出陣",
+    "e": "レース中盤のどこかで速度が上がる＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "running_style==3&phase_random==1",
+    "qty": 3500,
+    "dur": 18000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204771
+  },
+  {
+    "n": "最適解",
+    "e": "レース中盤のどこかで中団以降だと速度が上がる＜差し・長距離＞",
+    "dt": [
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "phase_random==1&running_style==3&distance_type==4&order_rate>=40",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204781
+  },
+  {
+    "n": "抜山蓋世",
+    "e": "レース中盤に追い抜くと前に出る＜作戦・追込＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==4&phase==1&change_order_onetime<0",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 204801
+  },
+  {
+    "n": "螺旋のエキスパート",
+    "e": "いずれかのコーナーのどこかで速度が上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "all_corner"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "all_corner"
+      }
+    ],
+    "raw": "all_corner_random==1",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204811
+  },
+  {
+    "n": "好循環",
+    "e": "いずれかのコーナーのどこかで前方だと前に出る＜作戦・先行＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "all_corner"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "all_corner"
+      }
+    ],
+    "raw": "running_style==2&all_corner_random==1&order_rate<=50",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204821
+  },
+  {
+    "n": "ワイルドハント",
+    "e": "レース終盤が迫ったどこかで中団以降だとしばらくの間速度が少し上がる＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "running_style==3&phase_laterhalf_random==1&order_rate>=40",
+    "qty": 2500,
+    "dur": 40000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204911
+  },
+  {
+    "n": "面壁九年",
+    "e": "レース後半のどこかで前に出る＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "after50"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "after50"
+      }
+    ],
+    "raw": "running_style==3&distance_rate_after_random==50",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204921
+  },
+  {
+    "n": "閃脚気鋭・急",
+    "e": "ラストスパートの最中なら加速力がわずかに上がる＜差し・中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "fixed",
+      "fixed_point": "ls"
+    },
+    "segs": [
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      }
+    ],
+    "raw": "running_style==3&distance_type==3&is_lastspurt==1",
+    "qty": 2000,
+    "dur": 18000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 204941
+  },
+  {
     "n": "アオハル燃焼・速",
     "e": "レース中盤のどこかでアオハル魂が燃えレース中のチームメンバーのスピード合計が高いほど速度が上がる",
     "dt": [],
@@ -31141,6 +32176,37 @@
     "rv": [],
     "unc": 0,
     "id": 210391
+  },
+  {
+    "n": "名にし負う夢",
+    "e": "レース最終盤始めのどこかでラストスパートの最中なら速度が上がる合計演目Lvが30以上なら効果が増える",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "is_lastspurt==1&phase_firsthalf_random==3",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 2,
+    "rarj": "金スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 210401
   },
   {
     "n": "鮮明になる畏怖",
@@ -33230,7 +34296,7 @@
         "fixed_point": "finalstraight"
       }
     ],
-    "raw": "is_badstart==0&order<=3&is_last_straight==1&order_rate_in20_continue==1@is_badstart==0&order<=3&is_last_straight==1",
+    "raw": "order<=3&is_last_straight==1&order_rate_in50_continue==1@order<=3&is_last_straight==1",
     "qty": 4500,
     "dur": 50000,
     "rar": 5,
@@ -34464,6 +35530,43 @@
     "rv": [],
     "unc": 0,
     "id": 100741
+  },
+  {
+    "n": "灰雪の冠",
+    "e": "終盤が迫ったとき、中間地点、最終盤の3回、短い間速度が少し上がるマイルか中距離なら効果が増える＜芝＞",
+    "dt": [],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "phase_laterhalf==1&ground_type==1@is_activate_other_skill_detail==1&distance_rate>=50&distance_rate<=51",
+    "qty": 2500,
+    "dur": 30000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 100751
   },
   {
     "n": "花開き、世界",
@@ -40198,6 +41301,43 @@
     "id": 111071
   },
   {
+    "n": "かくて宿りし血は目覚め",
+    "e": "終盤が迫ったどこかで中団だと少しの間速度がすごく上がる中距離レースなら少しの間ものすごく上がる",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      },
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "phase_laterhalf_random==1&order_rate<=90&order_rate>=30&distance_type==3@phase_laterhalf_random==1&order_rate<=90&order_rate>=30",
+    "qty": 5500,
+    "dur": 40000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 111081
+  },
+  {
     "n": "ずっとずっと輝いて",
     "e": "トリプルティアラのコースだと終盤以降のコーナーで少しの間少し前に出るさらにそこが下り坂なら加速力がわずかに上がる",
     "dt": [],
@@ -40293,6 +41433,45 @@
     "rv": [],
     "unc": 0,
     "id": 111101
+  },
+  {
+    "n": "夜空結ぶribbon",
+    "e": "中盤に追い抜かれて中団以降にいるとレース後半にわずかに前に出続ける中距離ならその後終盤以降に追い抜くと短い間すごく前に出る",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "phase==1&change_order_onetime>0&order_rate>=40&distance_rate>=50@is_activate_other_skill_detail==1&distance_type==3&change_order_up_end_after>=1",
+    "qty": 4500,
+    "dur": 30000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 111111
   },
   {
     "n": "渚のヴィーナスタイム♡",
@@ -40415,6 +41594,52 @@
     "rv": [],
     "unc": 2,
     "id": 111191
+  },
+  {
+    "n": "届くは天使のオベーション",
+    "e": "レース後半に中団以降だと短い間前に出る、短距離かマイルレースならその後追い抜こうとすると持久力を少し使って短い間前に出る＜追込・芝＞",
+    "dt": [
+      1,
+      2
+    ],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==4&distance_rate>=50&order_rate>=40&ground_type==1@is_activate_other_skill_detail==1&is_overtake==1&distance_type==1@is_activate_other_skill_detail==1&is_overtake==1&distance_type==2",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [
+      "is_overtake"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 111211
   },
   {
     "n": "暁霞を拓き、朝を掴む",
@@ -40802,6 +42027,45 @@
     "id": 120071
   },
   {
+    "n": "究竟の弓勢",
+    "e": "中盤始めのどこかで先団だと速度を上げ続ける、長距離レースならその後全開スパート中どこかで3番手以内だと短い間少し伸びを見せる＜逃げ・芝＞",
+    "dt": [
+      4
+    ],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==1&ground_type==1&phase_firsthalf_random==1&order_rate<=40@is_activate_other_skill_detail==1&run_at_full_speed_random==1&order<=3&distance_type==4",
+    "qty": 3500,
+    "dur": 60000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 120091
+  },
+  {
     "n": "Have S'more Love!",
     "e": "中盤が迫ったどこかで中団だと少しの間速度が上がる芝のマイルレースなら少しの間ものすごく上がる＜作戦・先行＞",
     "dt": [
@@ -41185,6 +42449,50 @@
     "rv": [],
     "unc": 0,
     "id": 120251
+  },
+  {
+    "n": "今ぞ刈りどき祝祭の季",
+    "e": "レース中盤始めに追い抜こうとすると速度が上がるマイルか中距離レースなら効果が増える",
+    "dt": [
+      2,
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==2@distance_type==3&phase_firsthalf==1&is_overtake==1@phase_firsthalf==1&is_overtake==1",
+    "qty": 4000,
+    "dur": 50000,
+    "rar": 5,
+    "rarj": "固有スキル",
+    "rr": [
+      "is_overtake"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 120291
   },
   {
     "n": "あおぞらクッキング♪",
@@ -43682,6 +44990,205 @@
     "id": 414061
   },
   {
+    "n": "急之舞",
+    "e": "レース後半のどこかですごく前に出て持久力をわずかに回復する",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "after50"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "after50"
+      }
+    ],
+    "raw": "distance_rate_after_random==50",
+    "qty": 4500,
+    "dur": 30000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415011
+  },
+  {
+    "n": "吉兆の駆け手",
+    "e": "レース中盤のどこかでしばらくの間前に出る",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "phase1"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "phase_random==1",
+    "qty": 3500,
+    "dur": 40000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415021
+  },
+  {
+    "n": "満願成就",
+    "e": "レース中盤のコーナーのどこかでしばらくの間速度が少し上がるその後最終盤始めのどこかでわずかに前に出る",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "phase_corner_random==1@is_activate_other_skill_detail==1&phase_firsthalf_random==3",
+    "qty": 2500,
+    "dur": 40000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415031
+  },
+  {
+    "n": "捧ぐる願い",
+    "e": "レース最終盤始めのどこかでラストスパートの最中なら速度がすごく上がる",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "is_lastspurt==1&phase_firsthalf_random==3",
+    "qty": 4500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415041
+  },
+  {
+    "n": "祈りの篝火",
+    "e": "レース終盤始めのどこかですごく前に出る＜マイル/中距離＞",
+    "dt": [
+      2,
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      },
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "distance_type==2&phase_firsthalf_random==2@distance_type==3&phase_firsthalf_random==2",
+    "qty": 4500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415051
+  },
+  {
+    "n": "常磐なる誓い",
+    "e": "レース終盤が迫ったどこかで中団以降だと速度がすごく上がる＜短距離＞",
+    "dt": [
+      1
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      }
+    ],
+    "raw": "distance_type==1&phase_laterhalf_random==1&order_rate>=40",
+    "qty": 4500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 415061
+  },
+  {
     "n": "はらぺこ大将",
     "e": "レース中盤のどこかで持久力を回復し速度がわずかに上がる＜先行/差し＞",
     "dt": [],
@@ -45529,6 +47036,81 @@
     "rv": [],
     "unc": 2,
     "id": 100902211
+  },
+  {
+    "n": "神代も聞かず、この御業",
+    "e": "中盤のどこかで前方だとしばらくの間速度が少し上がる、出遅れていない場合その後最終直線に入ったとき3番手以内だと速度が上がる＜中距離/長距離＞",
+    "dt": [
+      3,
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "phase1"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==3@distance_type==4&phase_random==1&order_rate<=50@is_badstart==0&is_activate_other_skill_detail==1&is_last_straight_onetime==1&order<=3",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 100903111
+  },
+  {
+    "n": "御覧じろ、緋色の疾風",
+    "e": "2000m以上のレースならラストスパートの最中に加速力が上がる＜逃げ・芝＞",
+    "dt": [],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": 2000,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "fixed",
+      "fixed_point": "ls"
+    },
+    "segs": [
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      }
+    ],
+    "raw": "running_style==1&ground_type==1&course_distance>=2000&is_lastspurt==1",
+    "qty": 4000,
+    "dur": 9000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 100903211
   },
   {
     "n": "狙い撃ちデス！",
@@ -48607,10 +50189,14 @@
     "gt": [],
     "gc": [],
     "mv": null,
-    "track": [],
+    "track": [
+      10006
+    ],
     "cd_ge": null,
     "cd_le": null,
-    "cd_eq": null,
+    "cd_eq": [
+      2400
+    ],
     "tm": {
       "type": "random",
       "subtype": "other"
@@ -48619,10 +50205,14 @@
       {
         "type": "random",
         "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
       }
     ],
-    "raw": "running_style==1&always==1",
-    "qty": 5000,
+    "raw": "running_style==1&always==1&track_id==10006&course_distance==2400@running_style==1&always==1",
+    "qty": 6000,
     "dur": 12000,
     "rar": 6,
     "rarj": "進化スキル",
@@ -48646,15 +50236,19 @@
     "cd_eq": null,
     "tm": {
       "type": "random",
-      "subtype": "phase1"
+      "subtype": "other"
     },
     "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
       {
         "type": "random",
         "subtype": "phase1"
       }
     ],
-    "raw": "distance_type==3&phase_random==1&order<=3",
+    "raw": "distance_type==3&distance_rate>=16&distance_rate<=18@is_activate_other_skill_detail==1&phase_random==1&order_rate<=50",
     "qty": 1500,
     "dur": 30000,
     "rar": 6,
@@ -48663,6 +50257,45 @@
     "rv": [],
     "unc": 0,
     "id": 102601211
+  },
+  {
+    "n": "“常識”を超えて",
+    "e": "中盤始めのどこかで持久力をすごく使って速度がすごく上がる、東京レース場の2400mのレースならその後終盤に加速力がわずかに上がる＜作戦・逃げ＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [
+      10006
+    ],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": [
+      2400
+    ],
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      },
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      }
+    ],
+    "raw": "phase_firsthalf_random==1&running_style==1@is_activate_other_skill_detail==1&track_id==10006&course_distance==2400&phase==2",
+    "qty": 2000,
+    "dur": 9000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 102601311
   },
   {
     "n": "完璧なエラー対処術",
@@ -49263,6 +50896,81 @@
     "rv": [],
     "unc": 0,
     "id": 102902221
+  },
+  {
+    "n": "もっす、通してくなンしぇ！",
+    "e": "レース後半に追い抜こうとすると速度が上がる、さらにスキル発動時前方だと自身を含むチームメンバーの速度がわずかに上がる＜作戦・先行＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==2&distance_rate>=50&is_overtake==1&order_rate<=50@running_style==2&distance_rate>=50&is_overtake==1",
+    "qty": 3500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [
+      "is_overtake"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 102903111
+  },
+  {
+    "n": "万果豊穣",
+    "e": "レース最終盤始めのどこかでラストスパートの最中なら速度が上がりさらに自身を含むチームメンバーの速度がわずかに上がる＜マイル/中距離＞",
+    "dt": [
+      2,
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "distance_type==2@distance_type==3&is_lastspurt==1&phase_firsthalf_random==3",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 102903211
   },
   {
     "n": "決意のヒーロー",
@@ -51954,6 +53662,41 @@
     "rv": [],
     "unc": 0,
     "id": 104503111
+  },
+  {
+    "n": "淀にて大河となりて",
+    "e": "京都レース場なら中盤の直線のどこかで速度がものすごく上がる＜先行・長距離＞",
+    "dt": [
+      4
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [
+      10008
+    ],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "straight_random"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "straight_random"
+      }
+    ],
+    "raw": "distance_type==4&running_style==2&track_id==10008&phase_straight_random==1",
+    "qty": 5500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 104503121
   },
   {
     "n": "神仙蝶変の術",
@@ -56723,6 +58466,122 @@
     "id": 107403211
   },
   {
+    "n": "ディアナの弓矢",
+    "e": "終盤が迫ったどこかでしばらくの間速度が上がる、マイルか中距離ならその後全開スパート中どこかで中団だと伸びを見せる＜作戦・差し＞",
+    "dt": [
+      2,
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "lh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "lh"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==3&phase_laterhalf_random==1@distance_type==2@distance_type==3&is_activate_other_skill_detail==1&run_at_full_speed_random==1&order_rate>=20&order_rate<=70",
+    "qty": 3500,
+    "dur": 40000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 107501111
+  },
+  {
+    "n": "雪中の松柏",
+    "e": "ラストスパートの最中なら加速力が少し上がる、その後レース最終盤始めのどこかですごく前に出る＜差し・中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "fixed",
+      "fixed_point": "ls"
+    },
+    "segs": [
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      },
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "running_style==3&distance_type==3&is_lastspurt==1@is_activate_other_skill_detail==1&phase_firsthalf_random==3",
+    "qty": 3000,
+    "dur": 9000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 107501211
+  },
+  {
+    "n": "忘れじの雪景色",
+    "e": "レース終盤始めのどこかで加速力が上がる、その後レース最終盤始めのどこかでわずかに前に出る＜差し・マイル＞",
+    "dt": [
+      2
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "fh"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "fh"
+      },
+      {
+        "type": "random",
+        "subtype": "fh"
+      }
+    ],
+    "raw": "running_style==3&distance_type==2&phase_firsthalf_random==2@is_activate_other_skill_detail==1&phase_firsthalf_random==3",
+    "qty": 4000,
+    "dur": 9000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 107501221
+  },
+  {
     "n": "桜前線進行中！",
     "e": "レース中盤のどこかで速度がすごく上がる＜作戦・差し＞",
     "dt": [],
@@ -60775,6 +62634,98 @@
     "id": 110801211
   },
   {
+    "n": "魔の刻、来たれり",
+    "e": "レース中盤のどこかで前に出る中距離レースでスキル発動時中団以降だとものすごく前に出る＜差し/追込＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "phase1"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "phase1"
+      }
+    ],
+    "raw": "running_style==3@running_style==4&phase_random==1&order_rate>=40&distance_type==3@running_style==3@running_style==4&phase_random==1",
+    "qty": 5500,
+    "dur": 24000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 110802111
+  },
+  {
+    "n": "喰らえども、喰らえども",
+    "e": "レース中盤に追い抜くと前に出るさらに中距離レースなら加えてわずかに前に出る＜差し/追込＞",
+    "dt": [
+      3
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "running_style==3@running_style==4&phase==1&change_order_onetime<0&distance_type==3@running_style==3@running_style==4&phase==1&change_order_onetime<0",
+    "qty": 3500,
+    "dur": 30000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [
+      "change_order_onetime"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 110802211
+  },
+  {
     "n": "未来を拓け！",
     "e": "レース終盤が迫ったどこかで前方だと速度がすごく上がる＜マイル＞",
     "dt": [
@@ -61157,6 +63108,76 @@
     "rv": [],
     "unc": 0,
     "id": 111101211
+  },
+  {
+    "n": "百研一踏",
+    "e": "レース後半のどこかですごく前に出る＜作戦・差し＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "after50"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "after50"
+      }
+    ],
+    "raw": "running_style==3&distance_rate_after_random==50",
+    "qty": 4500,
+    "dur": 30000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 111102111
+  },
+  {
+    "n": "Sparkling Steps",
+    "e": "ラストスパートの最中なら加速力がわずかに上がるさらに芝のレースなら少し前に出る＜差し・中距離＞",
+    "dt": [
+      3
+    ],
+    "gt": [
+      1
+    ],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "fixed",
+      "fixed_point": "ls"
+    },
+    "segs": [
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      },
+      {
+        "type": "fixed",
+        "fixed_point": "ls"
+      }
+    ],
+    "raw": "running_style==3&distance_type==3&is_lastspurt==1&ground_type==1@running_style==3&distance_type==3&is_lastspurt==1",
+    "qty": 2000,
+    "dur": 18000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 111102211
   },
   {
     "n": "Rush to Catch Me!",
@@ -61904,6 +63925,46 @@
     "id": 111801211
   },
   {
+    "n": "暮れに刻む誉れ",
+    "e": "中山の2500mならスピードとパワーが上がる、その後残り1000mまで後方をキープするとラストスパートの最中なら加速力がわずかに上がる＜作戦・追込＞",
+    "dt": [],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [
+      10005
+    ],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": [
+      2500
+    ],
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "remain_lte",
+        "rv": 1000
+      }
+    ],
+    "raw": "track_id==10005&course_distance==2500&running_style==4@is_activate_other_skill_detail==1&remain_distance<=1000&order_rate_out50_continue==1&is_lastspurt==1",
+    "qty": 2000,
+    "dur": 9000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 111901121
+  },
+  {
     "n": "夢見心地",
     "e": "レース終盤以降のコーナーで追い抜こうとするとしばらくの間前に出る中山レース場で賢さが十二分に高いと効果が増える＜作戦・追込＞",
     "dt": [],
@@ -62203,6 +64264,100 @@
     "rv": [],
     "unc": 2,
     "id": 112101211
+  },
+  {
+    "n": "エクラドレの剣閃",
+    "e": "レース終盤のどこかで加速力がすごく上がる、または全開スパート発動時にしばらくの間前に出る＜短距離/マイル＞",
+    "dt": [
+      1,
+      2
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "phase2"
+      }
+    ],
+    "raw": "distance_type==1@distance_type==2&is_run_at_full_speed==1@distance_type==1@distance_type==2&phase_random==2",
+    "qty": 5000,
+    "dur": 30000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [],
+    "rv": [],
+    "unc": 0,
+    "id": 112102111
+  },
+  {
+    "n": "聖なるサーベラージュ",
+    "e": "レース終盤以降に追い抜こうとすると加速力がすごく上がる、または全開スパート発動時にしばらくの間前に出る＜短距離/マイル＞",
+    "dt": [
+      1,
+      2
+    ],
+    "gt": [],
+    "gc": [],
+    "mv": null,
+    "track": [],
+    "cd_ge": null,
+    "cd_le": null,
+    "cd_eq": null,
+    "tm": {
+      "type": "random",
+      "subtype": "other"
+    },
+    "segs": [
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      },
+      {
+        "type": "random",
+        "subtype": "other"
+      }
+    ],
+    "raw": "distance_type==1@distance_type==2&is_run_at_full_speed==1@distance_type==1@distance_type==2&phase>=2&is_overtake==1",
+    "qty": 5000,
+    "dur": 20000,
+    "rar": 6,
+    "rarj": "進化スキル",
+    "rr": [
+      "is_overtake"
+    ],
+    "rv": [],
+    "unc": 2,
+    "id": 112102211
   },
   {
     "n": "俊傑の悠",

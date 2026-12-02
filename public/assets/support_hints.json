@@ -16461,7 +16461,7 @@
     "SupportName": "Mejiro Ramonu (R)",
     "SupportNameJP": "メジロラモーヌ (R)",
     "SupportRarity": "R",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Wit",
     "SupportEffects": [
       {
@@ -16652,7 +16652,7 @@
     "SupportName": "Jungle Pocket (R)",
     "SupportNameJP": "ジャングルポケット (R)",
     "SupportRarity": "R",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Speed",
     "SupportEffects": [
       {
@@ -17073,7 +17073,7 @@
     "SupportName": "Katsuragi Ace (R)",
     "SupportNameJP": "カツラギエース (R)",
     "SupportRarity": "R",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Speed",
     "SupportEffects": [
       {
@@ -41765,7 +41765,7 @@
     "SupportName": "Jungle Pocket (SR)",
     "SupportNameJP": "ジャングルポケット (SR)",
     "SupportRarity": "SR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Speed",
     "SupportEffects": [
       {
@@ -42003,7 +42003,7 @@
     "SupportName": "Mejiro Dober (SR)",
     "SupportNameJP": "メジロドーベル (SR)",
     "SupportRarity": "SR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Guts",
     "SupportEffects": [
       {
@@ -42241,7 +42241,7 @@
     "SupportName": "Symboli Rudolf (SR)",
     "SupportNameJP": "シンボリルドルフ (SR)",
     "SupportRarity": "SR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Stamina",
     "SupportEffects": [
       {
@@ -42502,7 +42502,7 @@
     "SupportName": "Agnes Tachyon (SR)",
     "SupportNameJP": "アグネスタキオン (SR)",
     "SupportRarity": "SR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Power",
     "SupportEffects": [
       {
@@ -42768,7 +42768,7 @@
     "SupportName": "Hishi Akebono (SR)",
     "SupportNameJP": "ヒシアケボノ (SR)",
     "SupportRarity": "SR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Power",
     "SupportEffects": [
       {
@@ -83108,7 +83108,7 @@
     "SupportName": "Mejiro Ramonu (SSR)",
     "SupportNameJP": "メジロラモーヌ (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Wit",
     "SupportEffects": [
       {
@@ -83363,7 +83363,7 @@
     "SupportName": "Katsuragi Ace (SSR)",
     "SupportNameJP": "カツラギエース (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Speed",
     "SupportEffects": [
       {
@@ -83605,7 +83605,7 @@
     "SupportName": "Symboli Kris S (SSR)",
     "SupportNameJP": "シンボリクリスエス (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Guts",
     "SupportEffects": [
       {
@@ -83819,7 +83819,7 @@
     "SupportName": "Ancestors & Guides (SSR)",
     "SupportNameJP": "祖にして導く者 (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Group",
     "SupportEffects": [
       {
