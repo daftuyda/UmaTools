@@ -118,6 +118,16 @@
       // ── Calculator ──
       'calculator.title': 'Rating Calculator',
       'calculator.helpTutorial': 'Help / Tutorial',
+      'calculator.careerImportButton': 'Import career turn',
+      'calculator.careerImportPreparing': 'Loading skill data…',
+      'calculator.careerImportLoading': 'Reading career turn…',
+      'calculator.careerImportSuccess': 'Imported turn {turn}.',
+      'calculator.careerImportComplete': 'Imported career turn.',
+      'calculator.careerImportRegion':
+        'Wait for the selected server’s game data to load, then try again.',
+      'calculator.careerImportMissingSkill':
+        'Rating data is unavailable for skill ID {id} on this server.',
+      'calculator.careerImportError': 'Couldn’t import the career turn. {reason}',
       'calculator.statsRating': 'Stats & Rating',
       'calculator.selectedSkills': 'Selected Skills',
       'calculator.skillCount': 'Skills:',
@@ -228,6 +238,11 @@
       'optimizer.imageEnhancement': 'Image Enhancement',
       'optimizer.debugMode': 'Debug Mode',
       'optimizer.importJSON': 'Import JSON',
+      'optimizer.careerImported': 'Imported turn {turn} with {hints} purchase options.',
+      'optimizer.careerImportedNoTurn': 'Imported career with {hints} purchase options.',
+      'optimizer.invalidImportJSON': 'Select a valid JSON file.',
+      'optimizer.careerOwnedSummary': 'Learned skills ({count}) · {score} rating · {names}',
+      'optimizer.careerOwnedEmpty': 'No learned skills.',
       'optimizer.getSkillTreeJSON': 'Get skill_tree.json',
       'optimizer.skillTreeHelpTitle': 'Get skill_tree.json',
       'optimizer.skillTreeHelpIntro':
@@ -886,6 +901,16 @@
       // ── Calculator ──
       'calculator.title': 'レーティング計算機',
       'calculator.helpTutorial': 'ヘルプ / チュートリアル',
+      'calculator.careerImportButton': '育成ターンを読み込む',
+      'calculator.careerImportPreparing': 'スキルデータを読み込んでいます…',
+      'calculator.careerImportLoading': '育成ターンを読み込んでいます…',
+      'calculator.careerImportSuccess': '{turn}ターン目のデータを読み込みました。',
+      'calculator.careerImportComplete': '育成ターンを読み込みました。',
+      'calculator.careerImportRegion':
+        '選択中のサーバーのデータを読み込んでから、もう一度お試しください。',
+      'calculator.careerImportMissingSkill':
+        'このサーバーにはスキルID {id} の評価点データがありません。',
+      'calculator.careerImportError': '育成ターンを読み込めませんでした。{reason}',
       'calculator.statsRating': 'ステータス & レーティング',
       'calculator.selectedSkills': '選択中のスキル',
       'calculator.skillCount': 'スキル数:',
@@ -990,6 +1015,11 @@
       'optimizer.imageEnhancement': '画像補正',
       'optimizer.debugMode': 'デバッグモード',
       'optimizer.importJSON': 'JSONインポート',
+      'optimizer.careerImported': '{turn}ターン目を読み込みました。購入候補は{hints}件です。',
+      'optimizer.careerImportedNoTurn': '育成データを読み込みました。購入候補は{hints}件です。',
+      'optimizer.invalidImportJSON': '有効なJSONファイルを選択してください。',
+      'optimizer.careerOwnedSummary': '習得済みスキル（{count}件）· 評価点 {score} · {names}',
+      'optimizer.careerOwnedEmpty': '習得済みスキルはありません。',
       'optimizer.getSkillTreeJSON': 'skill_tree.jsonを取得',
       'optimizer.skillTreeHelpTitle': 'skill_tree.jsonを取得',
       'optimizer.skillTreeHelpIntro':

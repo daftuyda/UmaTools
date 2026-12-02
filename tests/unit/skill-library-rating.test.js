@@ -94,19 +94,24 @@ test('missing rating metadata and level-dependent native uniques have no fixed S
   assert.equal(estimateLibraryRating({ ...skill, grade_value: -174 }, 'global'), -174);
 });
 
-test('a cached base-only catalog can use the updated API and still works offline', async (t) => {
+test('cached catalogs can use the API for career offers and still supply base ratings offline', async (t) => {
   const { master } = require('../../public/js/skill-data.js');
   const old = { id: 201432, name: 'Studious', grade_value: 85, need_skill_point: 120 };
   const full = { ...old, rarity: 1, tag_id: '103/302/405', group_rate: 1 };
+  const startingSkills = { 100001: [{ skill_id: full.id, need_rank: 0 }] };
   const requests = [];
   t.mock.method(global, 'fetch', async (url) => {
     requests.push(url);
     const server = url.includes('global') ? 'global' : 'jp';
     const api = url.startsWith('/api/');
     if (api && server === 'jp') throw Error('offline');
-    return { ok: true, json: async () => ({ server, skills: [api ? full : old] }) };
+    const snapshot = { server, skills: [server === 'global' ? full : old] };
+    if (api) snapshot.career_card_skills = startingSkills;
+    return { ok: true, json: async () => snapshot };
   });
-  assert.deepEqual((await master('global')).skills, [full]);
+  const updated = await master('global');
+  assert.deepEqual(updated.skills, [full]);
+  assert.deepEqual(updated.career_card_skills, startingSkills);
   assert.deepEqual((await master('jp')).skills, [old]);
   assert.equal(requests.length, 4);
 });

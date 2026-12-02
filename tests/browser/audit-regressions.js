@@ -192,6 +192,75 @@ async function main() {
     assert.deepEqual(await readSelections(), expectedSelections);
     await session.page.reload({ waitUntil: 'networkidle0' });
     assert.deepEqual(await readSelections(), expectedSelections);
+
+    // The two Global skills named Glittering Star have different IDs and ratings.
+    const runner = {
+      turn: 9,
+      rarity: 3,
+      speed: 900,
+      stamina: 600,
+      power: 700,
+      guts: 500,
+      wiz: 800,
+      proper_ground_turf: 7,
+      proper_ground_dirt: 1,
+      proper_distance_short: 4,
+      proper_distance_mile: 7,
+      proper_distance_middle: 7,
+      proper_distance_long: 3,
+      proper_running_style_nige: 2,
+      proper_running_style_senko: 7,
+      proper_running_style_sashi: 5,
+      proper_running_style_oikomi: 1,
+      skill_array: [
+        { skill_id: 110031, level: 4 },
+        { skill_id: 210062, level: 1 },
+        { skill_id: 100502211, level: 1 },
+      ],
+    };
+    const uploadTurn = async (name, data) => {
+      const file = path.join(chromeProfile, name);
+      fs.writeFileSync(file, JSON.stringify({ chara_info: data }));
+      await (await session.page.$('#career-import-file')).uploadFile(file);
+    };
+    const importedBuild = () =>
+      session.page.evaluate(() => ({
+        skills: [...document.querySelectorAll('.calculator-row')]
+          .filter((row) => row.querySelector('.skill-name').value)
+          .map((row) => [
+            row.querySelector('.skill-name').value,
+            Number(row.querySelector('.skill-score-display').textContent),
+          ]),
+        popupIds: [...document.querySelectorAll('#selected-list .skill-chip')].map(
+          (chip) => chip.dataset.skillName
+        ),
+        speed: document.querySelector('#stat-speed').value,
+        earned: document.querySelector('#rating-skills-score').textContent,
+        total: document.querySelector('#rating-total').textContent,
+      }));
+    await uploadTurn('turn.json', runner);
+    await session.page.waitForFunction(() =>
+      document.querySelector('#career-import-status').textContent.includes('Imported turn 9')
+    );
+    const importedTurn = await importedBuild();
+    assert.deepEqual(importedTurn.skills, [
+      ['Glittering Star', 263],
+      ['Glittering Star', 696],
+    ]);
+    assert.deepEqual(importedTurn.popupIds, ['210062', '100502211']);
+    assert.equal(importedTurn.earned, '959');
+    assert.equal(importedTurn.speed, '900');
+    await session.page.reload({ waitUntil: 'networkidle0' });
+    assert.deepEqual(await importedBuild(), importedTurn);
+    await uploadTurn('unknown-skill.json', {
+      ...runner,
+      speed: 1,
+      skill_array: [...runner.skill_array, { skill_id: 999999999, level: 1 }],
+    });
+    await session.page.waitForFunction(() =>
+      document.querySelector('#career-import-status').textContent.includes('999999999')
+    );
+    assert.deepEqual(await importedBuild(), importedTurn);
     await session.close();
     // Exercise real consumers through a completed switch and a rapid switch pair.
     for (const route of ['/calculator', '/optimizer', '/skills']) {
@@ -427,6 +496,63 @@ async function main() {
       )
     );
     assert.ok(imported.some((row) => row.name.startsWith('Corner Recovery')));
+
+    // Buying the hinted double circle charges just the upgrade and replaces the owned rating.
+    const optimizerTurn = {
+      ...runner,
+      card_id: 100302,
+      talent_level: 1,
+      skill_point: 66,
+      skill_array: [
+        { skill_id: 110031, level: 4 },
+        { skill_id: 201032, level: 1 },
+      ],
+      skill_tips_array: [{ group_id: 20103, rarity: 1, level: 5 }],
+      chara_effect_id_array: [],
+      disable_skill_id_array: [],
+      skill_upgrade_info_array: [],
+    };
+    const optimizerBuild = () =>
+      session.page.evaluate(() => ({
+        budget: document.querySelector('#budget').value,
+        used: document.querySelector('#used-points').textContent,
+        skills: document.querySelector('#rating-skills-score').textContent,
+        unique: document.querySelector('#rating-unique-bonus').textContent,
+        total: document.querySelector('#rating-total').textContent,
+        owned: document.querySelector('#career-owned-summary').textContent,
+        candidates: [...document.querySelectorAll('.optimizer-row[data-career-skill-id]')].map(
+          (row) => [
+            row.dataset.careerSkillId,
+            row.querySelector('.hint-level').value,
+            row.querySelector('.cost').value,
+          ]
+        ),
+      }));
+    await uploadTurn('optimizer-turn.json', optimizerTurn);
+    await session.page.waitForFunction(
+      () => document.querySelector('#used-points').textContent === '66'
+    );
+    const planned = await optimizerBuild();
+    assert.equal(planned.budget, '66');
+    assert.equal(planned.skills, '288');
+    assert.equal(planned.unique, '680');
+    assert.match(planned.owned, /239/);
+    assert.deepEqual(
+      [...planned.candidates].sort((a, b) => a[0].localeCompare(b[0])),
+      [
+        ['200452', '0', '120'],
+        ['200572', '0', '180'],
+        ['201031', '5', '66'],
+        ['201142', '0', '160'],
+      ]
+    );
+    await session.page.reload({ waitUntil: 'networkidle0' });
+    assert.deepEqual(await optimizerBuild(), planned);
+    await uploadTurn('invalid-optimizer-turn.json', { ...optimizerTurn, skill_point: -1 });
+    await session.page.waitForFunction(() =>
+      /couldn.t import/i.test(document.querySelector('#career-import-status').textContent)
+    );
+    assert.deepEqual(await optimizerBuild(), planned);
     await session.close();
 
     // Required prerequisite + cheaper gold must not reduce the displayed rating.

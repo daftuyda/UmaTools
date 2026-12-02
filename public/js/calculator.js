@@ -69,6 +69,9 @@
   });
 
   let skillsByCategory = {};
+  let careerCatalog = null;
+  let careerSkills = new Map();
+  let manualSkillIds = new Map();
   let skillIndex = new Map();
   let skillLookupLoose = new Map();
   let allSkillNames = [];
@@ -258,12 +261,12 @@
       if (!nameInput) return;
       const name = (nameInput.value || '').trim();
       if (!name) return;
-      const skill = findSkillByName(name);
+      const skill = getRowSkill(row, name);
       if (!skill) return;
       const score = getEffectiveRatingScore(skill, skill.category || '');
       skills.push({
         name: skill.name,
-        popupName: skill.jpName || skill.name,
+        popupName: skill.skillId ? String(skill.skillId) : skill.jpName || skill.name,
         displayName: formatSkillDisplayName(skill),
         score,
         category: skill.category || '',
@@ -381,6 +384,17 @@
 
     skillIndex = nextIndex;
     skillLookupLoose = nextLooseLookup;
+    manualSkillIds = new Map();
+    for (const skill of careerSkills.values()) {
+      const manual = findSkillByName(skill.jpName || skill.name);
+      if (
+        manual &&
+        canonicalCategory(manual.category) === skill.category &&
+        !manualSkillIds.has(manual)
+      ) {
+        manualSkillIds.set(manual, skill.skillId);
+      }
+    }
     for (const group of groups.values()) {
       for (const skill of group) {
         if (siteLanguage === 'jp') {
@@ -430,6 +444,15 @@
     const looseKey = normalizeLooseSkillKey(name);
     if (!looseKey) return null;
     return skillLookupLoose.get(looseKey) || null;
+  }
+
+  // A manually edited row uses name lookup. Imported rows keep the game ID,
+  // including when two distinct skills have the same display name.
+  function getRowSkill(row, name) {
+    if (row.dataset.careerSkillId && name === row.dataset.careerSkillLabel) {
+      return careerSkills.get(Number(row.dataset.careerSkillId)) || null;
+    }
+    return findSkillByName(name);
   }
 
   function formatSkillDisplayName(skillOrName) {
@@ -776,6 +799,25 @@
       .catch((error) => ({ lang, url, text: '', error }));
   }
 
+  async function loadCalculatorLibrary() {
+    const language = getSkillLanguage();
+    const region = language === 'jp' ? 'jp' : 'global';
+    const csv = preloadSkillsCSV();
+    const [catalog] = await Promise.all([
+      window.SkillData.master(region),
+      loadOfficialEnglishSkillSet(),
+    ]);
+    if (language !== getSkillLanguage()) return;
+    careerCatalog = catalog;
+    careerSkills =
+      window.CareerSkillLibrary?.build(
+        catalog?.skills || [],
+        window.__skillsAllData || [],
+        region
+      ) || new Map();
+    await loadSkillsCSV(csv);
+  }
+
   async function loadSkillsCSV(preloadedCSV = null) {
     const lang = getSkillLanguage();
     const candidates = getSkillsCSVCandidates(lang);
@@ -945,7 +987,7 @@
 
   function isRowFilled(row) {
     const name = (row.querySelector('.skill-name')?.value || '').trim();
-    return !!findSkillByName(name);
+    return !!getRowSkill(row, name);
   }
 
   function scrollRowIntoView(row, { focus = true } = {}) {
@@ -1047,8 +1089,8 @@
     let dupWarningTimer = null;
 
     function getSkillIdentity(name) {
-      const skill = findSkillByName(name);
-      const id = skill?.skillId ?? skill?.id ?? '';
+      const skill = getRowSkill(row, name);
+      const id = skill?.skillId ?? manualSkillIds.get(skill) ?? '';
       const canonicalName = skill ? qualifiedSkillName(skill) : name;
       return { id: id ? String(id) : '', name: canonicalName, skill };
     }
@@ -1176,7 +1218,7 @@
           const fallback = row.dataset.lastSkillName || '';
           if (fallback) {
             skillInput.value = fallback;
-            const prev = findSkillByName(fallback);
+            const prev = getRowSkill(row, fallback);
             const prevCategory = prev ? prev.category : '';
             updateSkillNameMeta(prev || null);
             setCategoryDisplay(prevCategory);
@@ -1192,6 +1234,10 @@
         row.dataset.lastSkillName = rawName;
         updateSkillKeyTracking(identity);
       }
+      if (rawName !== row.dataset.careerSkillLabel) {
+        delete row.dataset.careerSkillId;
+        delete row.dataset.careerSkillLabel;
+      }
       clearDupWarning();
       const category = skill ? skill.category : '';
       updateSkillNameMeta(skill || null);
@@ -1205,7 +1251,7 @@
     }
 
     row.syncSkillCategory = syncSkillCategory;
-    row.refreshScore = () => updateScoreDisplay(findSkillByName(skillInput.value.trim()));
+    row.refreshScore = () => updateScoreDisplay(getRowSkill(row, skillInput.value.trim()));
     row.cleanupSkillTracking = removeSkillKeyTracking;
     setCategoryDisplay(row.dataset.skillCategory || '');
 
@@ -1277,7 +1323,12 @@
       const skills = [];
       rowsEl.querySelectorAll('.calculator-row').forEach((row) => {
         const name = row.querySelector('.skill-name')?.value?.trim();
-        if (name) skills.push(name);
+        if (name) {
+          const id = row.dataset.careerSkillId;
+          skills.push(
+            id && name === row.dataset.careerSkillLabel ? { id: Number(id), name } : name
+          );
+        }
       });
       const raceConfig = {};
       Object.entries(cfg).forEach(([key, sel]) => {
@@ -1294,6 +1345,83 @@
     } catch (e) {
       console.warn('Failed to save calculator state', e);
     }
+  }
+
+  function applyBuildFields(raceConfig, rating, skills) {
+    if (raceConfig) {
+      for (const [key, value] of Object.entries(raceConfig)) {
+        if (cfg[key]) cfg[key].value = value;
+      }
+      updateAffinityStyles();
+    }
+    if (rating) ratingEngine.applyRatingState(rating);
+    if (Array.isArray(skills)) {
+      rowsEl.replaceChildren();
+      activeSkillKeys.clear();
+      for (const selection of skills) {
+        const name = typeof selection === 'string' ? selection : selection?.name;
+        if (typeof name !== 'string' || !name) continue;
+        const row = makeRow();
+        if (Number.isInteger(selection.id)) {
+          row.dataset.careerSkillId = String(selection.id);
+          row.dataset.careerSkillLabel = name;
+        }
+        row.querySelector('.skill-name').value = name;
+        rowsEl.appendChild(row);
+        row.syncSkillCategory({ triggerUpdate: false });
+      }
+      ensureOneEmptyRow();
+    }
+    updateSelectedSkillsDisplay();
+  }
+
+  function initCareerImport(ready) {
+    const button = document.getElementById('career-import-button');
+    const input = document.getElementById('career-import-file');
+    const status = document.getElementById('career-import-status');
+    if (!button || !input || !status) return;
+    button.addEventListener('click', () => input.click());
+    let latestRequest = 0;
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
+      if (!file) return;
+      input.value = '';
+      const request = ++latestRequest;
+      const language = getSkillLanguage();
+      status.textContent = t(
+        _initComplete ? 'calculator.careerImportLoading' : 'calculator.careerImportPreparing'
+      );
+      try {
+        const [text] = await Promise.all([file.text(), ready]);
+        if (request !== latestRequest) return;
+        if (
+          language !== getSkillLanguage() ||
+          (language === 'jp' ? 'jp' : 'global') !== careerCatalog?.server
+        ) {
+          throw new Error(t('calculator.careerImportRegion'));
+        }
+        const turn = window.CareerTurnImport.parse(text, careerCatalog.skills);
+        const selections = turn.skillIds.map((id) => {
+          const skill = careerSkills.get(id);
+          if (!skill) throw new Error(t('calculator.careerImportMissingSkill', { id }));
+          const name = getSiteLanguage() === 'jp' && skill.jpName ? skill.jpName : skill.name;
+          return { id, name };
+        });
+        applyBuildFields(
+          turn.aptitudes,
+          { stats: turn.stats, star: turn.star, unique: turn.uniqueLevel },
+          selections
+        );
+        saveState();
+        status.textContent =
+          turn.turn === null
+            ? t('calculator.careerImportComplete')
+            : t('calculator.careerImportSuccess', { turn: turn.turn });
+      } catch (error) {
+        if (request === latestRequest)
+          status.textContent = t('calculator.careerImportError', { reason: error.message });
+      }
+    });
   }
 
   function loadState() {
@@ -1317,29 +1445,7 @@
       }
       updateOfficialEnglishToggleState();
       rebuildSkillLibraryFromCache();
-      if (state.raceConfig) {
-        Object.entries(state.raceConfig).forEach(([key, val]) => {
-          if (cfg[key]) cfg[key].value = val;
-        });
-        updateAffinityStyles();
-      }
-      if (state.rating) {
-        ratingEngine.applyRatingState(state.rating);
-      }
-      if (Array.isArray(state.skills) && state.skills.length) {
-        Array.from(rowsEl.querySelectorAll('.calculator-row')).forEach((n) => n.remove());
-        state.skills.forEach((skillName) => {
-          const row = makeRow();
-          rowsEl.appendChild(row);
-          const nameInput = row.querySelector('.skill-name');
-          if (nameInput) nameInput.value = skillName;
-          if (typeof row.syncSkillCategory === 'function') {
-            row.syncSkillCategory({ triggerUpdate: false });
-          }
-        });
-        ensureOneEmptyRow();
-        updateSelectedSkillsDisplay();
-      }
+      applyBuildFields(state.raceConfig, state.rating, state.skills);
     } catch (e) {
       console.warn('Failed to load calculator state', e);
     } finally {
@@ -1475,9 +1581,7 @@
   // Initialize
   async function init() {
     // Load skills library
-    const skillsCSVPreload = preloadSkillsCSV();
-    await loadOfficialEnglishSkillSet();
-    await loadSkillsCSV(skillsCSVPreload);
+    await loadCalculatorLibrary();
     if (libStatus && /loading/i.test(libStatus.textContent || '')) {
       libStatus.textContent = t('calculator.skillReady');
     }
@@ -1527,8 +1631,7 @@
     }
     window.SkillData.onServerChange(async () => {
       updateOfficialEnglishToggleState();
-      await loadOfficialEnglishSkillSet();
-      await loadSkillsCSV();
+      await loadCalculatorLibrary();
       ensureOneEmptyRow();
       updateSelectedSkillsDisplay();
     });
@@ -1550,5 +1653,5 @@
     updateSelectedSkillsDisplay();
   });
 
-  init();
+  initCareerImport(init());
 })();

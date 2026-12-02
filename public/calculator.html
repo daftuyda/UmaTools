@@ -267,7 +267,25 @@
 
     <main id="main" class="container">
       <h1 data-i18n="calculator.title">Rating Calculator</h1>
-      <div class="tutorial-help-row">
+      <div class="toolbar tutorial-help-row">
+        <button
+          id="career-import-button"
+          class="btn btn-secondary"
+          type="button"
+          aria-describedby="career-import-status"
+          data-i18n="calculator.careerImportButton"
+        >
+          Import career turn
+        </button>
+        <input id="career-import-file" type="file" accept=".json,application/json" hidden />
+        <span
+          id="career-import-status"
+          class="status"
+          role="status"
+          aria-live="polite"
+          aria-atomic="true"
+        ></span>
+        <span class="spacer" aria-hidden="true"></span>
         <button
           id="tutorial-open"
           class="btn btn-secondary tutorial-open-link"
@@ -697,6 +715,8 @@
     <script src="/js/rating-shared.js" defer></script>
     <script src="/js/tutorial.js" defer></script>
     <script src="/js/skill-data.js" defer></script>
+    <script src="/js/career-turn-import.js" defer></script>
+    <script src="/js/career-skill-library.js" defer></script>
     <script src="/js/calculator.js" defer></script>
 
     <script src="/js/scroll-nav.js" defer></script>

@@ -1025,7 +1025,14 @@
       }
       // Expected SV uses activation probability and base activation value.
       // Cost is already handled by the SP budget constraint.
-      var skillSV = isGold(it.category) ? 12 : 5;
+      var removing = isCareerRemoval(it);
+      if (removing) {
+        activationRate = 0;
+        trackConditionRate = 0;
+        conditionalRate = 0;
+        scoreReasons = [];
+      }
+      var skillSV = removing ? 0 : isGold(it.category) ? 12 : 5;
       var expected = skillSV * activationRate;
       return Object.assign({}, it, {
         consistencyScore: activationRate,
@@ -1346,6 +1353,38 @@
     return groups;
   }
 
+  // The page supplies legal purchase paths. Team Trials values only the terminal skill in
+  // each path. Keeping an owned lower tier is itself a scoring alternative that costs 0 SP.
+  function scorePurchaseGroups(groups, items, owned) {
+    return groups.map(function (group) {
+      var retained;
+      for (const option of group) {
+        const index = option.combo?.at(-1) ?? option.pick;
+        const previousId = items[index]?.careerOwnedId;
+        if (previousId != null && owned.has(String(previousId))) {
+          retained = owned.get(String(previousId));
+          break;
+        }
+      }
+      return group.map(function (option) {
+        const index = option.combo?.at(-1) ?? option.pick;
+        const terminal = option.none ? retained : items[index];
+        const active = terminal && !isCareerRemoval(terminal) ? terminal : null;
+        return {
+          ...option,
+          value: active?.expectedValueInt ?? 0,
+          sv: active?.svInt ?? 0,
+          consistency: active?.consistencyInt ?? 0,
+          rating: option.ratingScore ?? 0,
+        };
+      });
+    });
+  }
+
+  function isCareerRemoval(item) {
+    return item.careerRemoval === true;
+  }
+
   function optimizeGroups(groups, items, budget) {
     if (!Number.isSafeInteger(budget) || budget < 0) throw new RangeError('Invalid budget');
     var required = new Set(
@@ -1555,7 +1594,7 @@
         }
       } else if (opt && opt.pick != null) {
         var p = items[opt.pick];
-        if (p) chosen.push(Object.assign({}, p));
+        if (p) chosen.push(Object.assign({}, p, { cost: opt.cost }));
       }
       cb = Math.max(0, cb - Math.max(0, Math.floor(num(opt && opt.cost, 0))));
     }
@@ -1706,7 +1745,23 @@
     var warnings = [];
     var budget = Math.max(0, Math.floor(num(cfg.budget, 0)));
     var src = Array.isArray(cfg.items) ? cfg.items.slice() : [];
-    if (!src.length) {
+    var owned = new Map();
+    var allowedContext = deriveAllowedContext(cfg);
+    if (Array.isArray(cfg.ownedItems)) {
+      const ownedItems = cfg.ownedItems
+        .filter((item) => lower(item.category) !== 'purple')
+        .map((item) => ({
+          ...item,
+          id: 'owned-' + item.skillId,
+          ratingScore: 0,
+          cost: 0,
+        }));
+      for (const held of applyTeamMetrics(ownedItems, cfg, w).items) {
+        if (skillIsApplicableToContext(held.normalizedSkill, allowedContext, !!held.calibration))
+          owned.set(String(held.skillId), held);
+      }
+    }
+    if (!src.length && !owned.size) {
       return {
         error: 'no_items',
         chosen: [],
@@ -1721,7 +1776,6 @@
     }
     var met = applyTeamMetrics(src, cfg, w),
       items = met.items;
-    var allowedContext = deriveAllowedContext(cfg);
     var filteredOutCount = 0;
     var lowCoverageGreenCount = 0;
     var requiredMismatch = [];
@@ -1765,7 +1819,7 @@
         })
       );
     }
-    if (!items.length) {
+    if (!items.length && !owned.size) {
       return {
         error: 'no_applicable_skills',
         chosen: [],
@@ -1797,7 +1851,11 @@
       warnings.push(
         'No matching simulation calibration for these candidates; activation rates use heuristic estimates.'
       );
-    var groupResult = optimizeGroups(buildGroups(items), items, budget);
+    var purchaseGroups =
+      typeof opts.buildGroups === 'function'
+        ? scorePurchaseGroups(opts.buildGroups(items), items, owned)
+        : buildGroups(items);
+    var groupResult = optimizeGroups(purchaseGroups, items, budget);
     if (groupResult.error) {
       return {
         error: groupResult.error,
@@ -1822,9 +1880,18 @@
         chosen.push(it);
       }
     });
-    var t = totals(chosen);
+    const replaced = new Set(chosen.map((item) => String(item.careerOwnedId)));
+    const activationBuild = chosen
+      .filter((item) => !isCareerRemoval(item))
+      .concat(Array.from(owned.values()).filter((item) => !replaced.has(String(item.skillId))));
+    var t = totals(activationBuild);
+    var ratingGain = chosen.some(isCareerRemoval) ? totals(chosen).rating : t.rating;
+    if (cfg.ownedItems) {
+      t.totalCost = groupResult.used;
+      t.svPerSP = t.totalCost ? t.totalSV / t.totalCost : 0;
+    }
     if (t.count === 0) warnings.push(window.t('teamTrials.noScoredSkills'));
-    var phases = detectPhaseDiversity(chosen);
+    var phases = detectPhaseDiversity(activationBuild);
     var adjustedExpected = t.expected;
     var perSkill = chosen.map(function (it) {
       var rating = Math.max(0, Math.floor(num(it.ratingScore, 0)));
@@ -1857,10 +1924,11 @@
     return {
       error: null,
       chosen: chosen,
+      activationBuild: activationBuild,
       used: groupResult.used,
-      best: t.rating,
-      totalRatingScore: t.rating,
-      totalExpectedValue: Math.max(0, groupResult.value / 10000),
+      best: ratingGain,
+      totalRatingScore: ratingGain,
+      totalExpectedValue: owned.size ? t.expected : Math.max(0, groupResult.value / 10000),
       consistencyScore: clamp(t.consistency, 0, 1),
       consistencySum: t.cSum,
       consistentGoldCount: t.consistentGoldCount,
@@ -1872,7 +1940,7 @@
       adjustedExpectedValue: Number(adjustedExpected.toFixed(4)),
       perSkillBreakdown: perSkill,
       warnings: warnings,
-      explain: explain(chosen, t, warnings),
+      explain: explain(activationBuild, t, warnings),
     };
   }
 

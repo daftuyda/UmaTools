@@ -806,3 +806,97 @@ console.log('Team Trials optimizer tests passed.');
   assert.strictEqual(withoutEvolution.totalRatingScore,400);
 }
 console.log('Evolution replacement tests passed.');
+
+// Career purchase groups carry the cost of prerequisites and the value of keeping an owned tier.
+{
+  const skill = (id, category, cost, ratingScore) => ({
+    id: String(id),
+    skillId: id,
+    name: String(id),
+    category,
+    cost,
+    ratingScore,
+    skillMeta: { id: String(id), name: String(id), conditionGroups: [{ condition: 'always==1' }] },
+  });
+  const none = { none: true, items: [] };
+  const owned = skill(1, 'yellow', 0, 100);
+  const replacement = { ...skill(2, 'yellow', 100, 900), careerOwnedId: 1 };
+  const fresh = skill(3, 'yellow', 100, 10);
+  const buildGroups = (items) =>
+    items.map((item, index) => {
+      assert.ok(item.expectedValueInt > 0);
+      return [
+        none,
+        { pick: index, items: [index], cost: item.cost, ratingScore: item.ratingScore },
+      ];
+    });
+  const cfg = { budget: 100, wisdom: 900, items: [replacement, fresh], ownedItems: [owned] };
+  const result = TeamTrialsOptimizer.optimizeTeamTrialsBuild(cfg, { buildGroups });
+  assert.deepStrictEqual(nonComboIds(result), ['3']);
+  assert.strictEqual(result.totalRatingScore, 10);
+  assert.strictEqual(result.totalSV, 10);
+  assert.strictEqual(result.expectedActivations, 1.8);
+  assert.strictEqual(TeamTrialsOptimizer.predictActivationScore(result.activationBuild, 900), 900);
+  const needed = TeamTrialsOptimizer.optimizeTeamTrialsBuild(
+    {
+      ...cfg,
+      items: [{ ...replacement, required: true }, fresh],
+    },
+    { buildGroups }
+  );
+  assert.deepStrictEqual(nonComboIds(needed), ['2']);
+  assert.strictEqual(needed.totalSV, 5);
+  assert.strictEqual(needed.totalRatingScore, 900);
+  const noPurchases = TeamTrialsOptimizer.optimizeTeamTrialsBuild(
+    { ...cfg, items: [] },
+    { buildGroups }
+  );
+  assert.strictEqual(noPurchases.totalSV, 5);
+  assert.strictEqual(noPurchases.used, 0);
+  const purple = skill(5, 'purple', 0, -100);
+  const removal = {
+    ...purple,
+    careerOwnedId: 5,
+    careerRemoval: true,
+    cost: 80,
+    ratingScore: 100,
+    required: true,
+  };
+  const removed = TeamTrialsOptimizer.optimizeTeamTrialsBuild(
+    { ...cfg, items: [removal], ownedItems: [purple, owned] },
+    {
+      buildGroups: (items) => [
+        [none, { pick: 0, items: [0], cost: 80, ratingScore: items[0].ratingScore }],
+      ],
+    }
+  );
+  assert.strictEqual(removed.totalRatingScore, 100);
+  assert.strictEqual(removed.totalSV, 5);
+  assert.strictEqual(removed.used, 80);
+  assert.strictEqual(removed.perSkillBreakdown[0].expectedValue, 0);
+  assert.deepStrictEqual(
+    removed.activationBuild.map((item) => item.skillId),
+    [1]
+  );
+
+  const gold = skill(4, 'gold', 10, 180);
+  const plan = () => [
+    [
+      none,
+      { pick: 0, items: [0], cost: 20, ratingScore: 10 },
+      { combo: [0, 1], items: [0, 1], cost: 85, ratingScore: 180 },
+    ],
+  ];
+  for (const [budget, chosen, spent] of [
+    [84, ['3'], 20],
+    [85, ['4'], 85],
+  ]) {
+    const solved = TeamTrialsOptimizer.optimizeTeamTrialsBuild(
+      { budget, wisdom: 900, items: [fresh, gold] },
+      { buildGroups: plan }
+    );
+    assert.deepStrictEqual(nonComboIds(solved), chosen);
+    assert.strictEqual(solved.used, spent);
+    assert.strictEqual(solved.chosen.find((item) => !item.comboComponent).cost, spent);
+  }
+}

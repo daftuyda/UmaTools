@@ -452,6 +452,16 @@
         <div class="optimizer-intro-actions">
           <div class="tutorial-help-row">
             <button
+              id="career-import-button"
+              class="btn btn-secondary"
+              type="button"
+              aria-describedby="career-import-status"
+              data-i18n="calculator.careerImportButton"
+            >
+              Import career turn
+            </button>
+            <input id="career-import-file" type="file" accept=".json,application/json" hidden />
+            <button
               id="tutorial-open"
               class="btn btn-secondary tutorial-open-link"
               type="button"
@@ -461,6 +471,13 @@
               <span data-i18n="optimizer.helpTutorial">Help / Tutorial</span>
             </button>
           </div>
+          <span
+            id="career-import-status"
+            class="status"
+            role="status"
+            aria-live="polite"
+            aria-atomic="true"
+          ></span>
         </div>
       </header>
 
@@ -505,6 +522,7 @@
             </label>
             <div id="lib-status" class="status" aria-live="polite"></div>
           </div>
+          <div id="career-owned-summary" class="status" hidden></div>
         </section>
 
         <!-- Race configuration + Ideal builder -->
@@ -1105,7 +1123,7 @@
                   id="json-import-input"
                   accept=".json"
                   style="display: none"
-                  aria-label="Import JSON skill tree"
+                  aria-label="Import skill tree or career turn JSON"
                 />
                 <button
                   id="json-import-btn"
@@ -1589,6 +1607,8 @@
     <script src="/js/team-trials-optimizer.js" defer></script>
     <script src="/js/skill-scorer.js" defer></script>
     <script src="/js/skill-data.js" defer></script>
+    <script src="/js/career-turn-import.js" defer></script>
+    <script src="/js/career-skill-library.js" defer></script>
     <script src="/js/optimizer.js" defer></script>
     <!-- OCR scripts lazy-loaded on first use -->
     <script>

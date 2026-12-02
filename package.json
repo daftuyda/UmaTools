@@ -37,7 +37,7 @@
     "lint:py": "python -m ruff check api scripts/data",
     "lint": "npm run lint:js && npm run lint:py",
     "test:team-trials": "node tests/unit/team-trials-optimizer.test.js && node tests/unit/team-trials-calibration.test.js",
-    "test:rating-shared": "node tests/unit/rating-shared.test.js && node --test tests/unit/skill-library-rating.test.js",
+    "test:rating-shared": "node tests/unit/rating-shared.test.js && node --test tests/unit/skill-library-rating.test.js tests/unit/career-turn-import.test.js",
     "test:token-planner": "node tests/unit/token-planner.test.js",
     "test:api": "python -m unittest discover -s tests/unit -p test_api.py",
     "test:data": "node scripts/audit/validate-data.js",

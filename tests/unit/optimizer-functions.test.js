@@ -16,7 +16,7 @@ function loadFunctions(file, names, globals = {}) {
 }
 const rating = loadFunctions(
   'optimizer.js',
-  ['buildGroups', 'optimizeGrouped', 'optimizeRatingBuild'],
+  ['buildCareerGroups', 'buildGroups', 'optimizeGrouped', 'optimizeRatingBuild'],
   {
     normalize: (x) =>
       String(x || '')
@@ -93,6 +93,25 @@ for (const cost of [300, 250, 200, 150]) {
   // Import/row order must not break prerequisite grouping.
   assert.equal(rating.optimizeRatingBuild([...items].reverse(), 350).best, result.best);
 }
+// Career rows quote step prices and gains above the owned rank. An evolution
+// can replace its gold only after every unowned prerequisite is purchased.
+const careerFamily = [
+  { id: 'circle', careerRank: 2, cost: 60, score: 45 },
+  { id: 'gold', skillId: 72, careerRank: 3, cost: 100, score: 300 },
+  { id: 'evolution', careerRank: 3, careerEvoParent: 72, cost: 0, score: 430 },
+].map((item) => ({ ...item, careerGroup: 7, careerHeldRank: 1, ratingScore: item.score }));
+for (const [budget, gain, used] of [
+  [59, 0, 0],
+  [60, 45, 60],
+  [159, 45, 60],
+  [160, 430, 160],
+]) {
+  const plan = rating.optimizeRatingBuild(careerFamily, budget);
+  assert.equal(plan.best, gain);
+  assert.equal(plan.used, used);
+}
+assert.equal(rating.optimizeRatingBuild(careerFamily.slice(1), 160).best, 0);
+
 // Required gold: lower cost is already included; its rating must not be added twice.
 let items = fixture(300).map((x) => ({ ...x, required: x.id === 'gold' }));
 assert.equal(rating.optimizeRatingBuild(items, 300).best, 400);
@@ -308,6 +327,9 @@ function inputRow(id, skill, dataset = {}) {
 const goldRow = inputRow('gold', goldSkill, { evoRowIds: 'evolution' });
 const evolutionRow = inputRow('evolution', exactEvolution, { parentEvoId: 'gold' });
 const collection = loadFunctions('optimizer.js', ['getAptitudeTestScore', 'collectItems'], {
+  careerContext: null,
+  careerOwnedSkills: () => [],
+  getCareerRowSkill: () => null,
   rowsEl: {
     querySelectorAll: () => [goldRow, evolutionRow],
     querySelector: () => goldRow,

@@ -132,6 +132,10 @@
   let skillIndex = new Map(); // normalized name -> { name, score, checkType, category }
   let skillLookupLoose = new Map(); // punctuation-insensitive lookup key -> skill
   let skillIdIndex = new Map(); // id string -> skill object
+  let careerCatalog = null;
+  let careerRegion = '';
+  let careerLibrary = new Map();
+  let careerContext = null; // Only game IDs are persisted from the source file.
   let evosByParentName = new Map(); // normalized parent name -> [evo skill objects]
   let _restoringState = false; // suppress save/optimize during state restoration
   let _initComplete = false; // prevent saves before state is loaded
@@ -457,6 +461,29 @@
         if (requestedLanguage !== getSkillLanguage()) return false;
         if (!Array.isArray(list) || !list.length) continue;
         cachedRawSkillsList = list;
+        const region = requestedLanguage === 'jp' ? 'jp' : 'global';
+        const catalog = await window.SkillData.master(region);
+        if (requestedLanguage !== getSkillLanguage()) return false;
+        careerCatalog = catalog;
+        careerRegion = region;
+        careerLibrary = window.CareerSkillLibrary.build(catalog?.skills || [], list, region);
+        for (const skill of catalog?.skills || []) {
+          const descriptor = careerLibrary.get(skill.id);
+          if (descriptor) {
+            descriptor.baseCost = skill.need_skill_point;
+            descriptor.groupId = skill.group_id;
+            descriptor.groupRate = skill.group_rate;
+            descriptor.standalone = skill.unique_skill_id_1 > 0 || skill.id === 202051;
+          }
+        }
+        for (const card of Object.values(catalog?.career_card_skills || {})) {
+          for (const source of card) {
+            for (const evolution of source.evolutions || []) {
+              const skill = careerLibrary.get(evolution.skill_id);
+              if (skill) skill.evoParentId = source.skill_id;
+            }
+          }
+        }
         skillCostMapExact.clear();
         skillCostMapNormalized.clear();
         skillCostMapByJP.clear();
@@ -735,7 +762,146 @@
     autoHighlightTimer = setTimeout(() => clearAutoHighlights(), 4000);
   }
 
+  function careerLabel(skill) {
+    return getSiteLanguage() === 'jp' ? skill.jpName || skill.name : skill.name;
+  }
+
+  function getCareerRowSkill(row, name) {
+    if (careerContext && row.dataset.careerSkillLabel === name)
+      return careerLibrary.get(Number(row.dataset.careerSkillId));
+    return null;
+  }
+
+  function refreshCareerLabels() {
+    if (!careerContext) return;
+    for (const row of rowsEl.querySelectorAll('.optimizer-row[data-career-skill-id]')) {
+      const input = row.querySelector('.skill-name');
+      const skill = getCareerRowSkill(row, input.value);
+      if (skill) input.value = row.dataset.careerSkillLabel = careerLabel(skill);
+    }
+    showCareerOwned();
+  }
+
+  function careerOwnedSkills() {
+    const families = new Map();
+    for (const id of careerContext?.ownedIds || []) {
+      const skill = careerLibrary.get(id);
+      if (!skill) continue;
+      const parent = careerLibrary.get(skill.evoParentId) || skill;
+      const prior = families.get(parent.groupId);
+      if (!prior || skill.evoParentId || (!prior.evoParentId && skill.groupRate > prior.groupRate))
+        families.set(parent.groupId, skill);
+    }
+    return Array.from(families.values());
+  }
+
+  function showCareerOwned() {
+    const owned = careerOwnedSkills();
+    const score = owned.reduce((sum, skill) => sum + evaluateSkillScore(skill), 0);
+    const el = document.getElementById('career-owned-summary');
+    if (el) {
+      el.hidden = !careerContext;
+      el.textContent = !careerContext
+        ? ''
+        : owned.length
+          ? t('optimizer.careerOwnedSummary', {
+              count: owned.length,
+              score,
+              names: owned.map(careerLabel).join(', '),
+            })
+          : t('optimizer.careerOwnedEmpty');
+    }
+    return score;
+  }
+
+  function restoreCareerRows({ ownedIds, evolutions = [], rows }) {
+    const ids = [
+      ...ownedIds,
+      ...rows.map((r) => r.id).filter(Boolean),
+      ...evolutions.flatMap((e) => [e.parentId, e.skillId]),
+    ];
+    for (const id of ids) {
+      if (!careerLibrary.has(id)) throw new Error(t('calculator.careerImportMissingSkill', { id }));
+    }
+    for (const r of rows) {
+      if (
+        r.id &&
+        careerLibrary.get(r.id).category !== 'evo' &&
+        !Number.isFinite(careerLibrary.get(r.id).baseCost)
+      )
+        throw new Error(`The selected server has no purchase cost for skill ID ${r.id}.`);
+    }
+    careerContext = { ownedIds: [...new Set(ownedIds)], evolutions };
+    activeSkillKeys.clear();
+    rowsEl.replaceChildren();
+    for (const entry of rows) {
+      const row = makeRow();
+      const exact = careerLibrary.get(entry.id);
+      const name = exact ? careerLabel(exact) : entry.name;
+      if (exact) {
+        row.dataset.careerSkillId = String(exact.skillId);
+        row.dataset.careerSkillLabel = name;
+      }
+      row.querySelector('.skill-name').value = name;
+      row.querySelector('.hint-level').value = String(entry.level || 0);
+      row.querySelector('.required-skill').checked = !!entry.required;
+      if (entry.customCost && Number.isSafeInteger(entry.cost))
+        row.dataset.careerCustomCost = String(entry.cost);
+      row.classList.toggle('required', !!entry.required);
+      rowsEl.appendChild(row);
+      row.syncSkillCategory({ allowLinking: !exact, updateCost: true });
+      if (Number.isSafeInteger(entry.cost) && entry.cost >= 0)
+        row.querySelector('.cost').value = String(entry.cost);
+      if (exact?.category === 'evo') {
+        row.querySelector('.cost').value = '0';
+        row.querySelector('.cost').readOnly = true;
+        row.querySelector('.hint-level').disabled = true;
+      }
+    }
+    ensureOneEmptyRow();
+    showCareerOwned();
+  }
+
+  function applyCareerTurn(turn) {
+    const evolutions = turn.eligibleEvolutions || [];
+    const rows = [...turn.hints];
+    for (const id of turn.skillIds) {
+      const skill = careerLibrary.get(id);
+      if (skill?.category === 'purple' && skill.baseCost > 0) rows.push({ id, level: 0 });
+    }
+    for (const evo of evolutions) rows.push({ id: evo.skillId, level: 0 });
+    // Resolve every row before changing the runner's existing form.
+    restoreCareerRows({ ownedIds: turn.skillIds, evolutions, rows });
+    budgetInput.value = String(turn.budget);
+    fastLearnerToggle.checked = turn.fastLearner;
+    ratingEngine.applyRatingState({ stats: turn.stats, star: turn.star, unique: turn.uniqueLevel });
+    for (const [role, grade] of Object.entries(turn.aptitudes)) cfg[role].value = grade;
+    updateAffinityStyles();
+    updateHintOptionLabels();
+    refreshAllRowCosts();
+    clearAutoHighlights();
+    tryAutoOptimize();
+    saveState();
+  }
+
   function serializeRows() {
+    if (careerContext) {
+      const rows = Array.from(rowsEl.querySelectorAll('.optimizer-row'))
+        .filter(isTopLevelRow)
+        .filter((row) => row.querySelector('.skill-name').value.trim())
+        .map((row) => ({
+          id:
+            row.dataset.careerSkillLabel === row.querySelector('.skill-name').value
+              ? Number(row.dataset.careerSkillId) || null
+              : null,
+          name: row.querySelector('.skill-name').value,
+          level: Number(row.querySelector('.hint-level').value),
+          cost: Number(row.querySelector('.cost').value),
+          ...(row.dataset.careerCustomCost != null && { customCost: true }),
+          required: row.querySelector('.required-skill').checked,
+        }));
+      return JSON.stringify({ type: 'career-optimizer', ...careerContext, rows });
+    }
     const rows = [];
     rowsEl.querySelectorAll('.optimizer-row').forEach((row) => {
       // Skip auto-generated sub-rows
@@ -759,6 +925,15 @@
   }
 
   function loadRowsFromString(str) {
+    if (str?.trimStart().startsWith('{')) {
+      const saved = JSON.parse(str);
+      if (saved?.type === 'career-optimizer') {
+        restoreCareerRows(saved);
+        return;
+      }
+    }
+    careerContext = null;
+    showCareerOwned();
     const normalized = (str || '').replace(/\r\n?/g, '\n');
     const entries = normalized
       .split(/\n+/)
@@ -1462,7 +1637,7 @@
 
     // Add budget
     const budget = parseInt(budgetInput.value, 10) || 0;
-    if (budget) p.set('k', String(budget));
+    p.set('k', String(budget));
 
     // Add fast learner
     if (fastLearnerToggle?.checked) {
@@ -1472,9 +1647,7 @@
     if (getSkillLanguage() === 'en' && officialEnglishToggle && !officialEnglishToggle.checked) {
       p.set('oe', '0');
     }
-    if (getSkillLanguage() === 'jp') {
-      p.set('sl', 'jp');
-    }
+    p.set('sl', getSkillLanguage());
 
     // Add optimize mode
     const mode = getOptimizeMode();
@@ -1676,8 +1849,7 @@
     if (teamDensityPill) teamDensityPill.style.display = 'none';
     if (teamPredictedScorePill) teamPredictedScorePill.style.display = 'none';
     if (teamExplainPanel) teamExplainPanel.style.display = 'none';
-    lastSkillScore = 0;
-    ratingEngine.updateRatingDisplay(0);
+    ratingEngine.updateRatingDisplay(showCareerOwned());
   }
 
   // ---------- Live optimize helpers ----------
@@ -1697,7 +1869,8 @@
     }
     const { items } = collectItems();
     if (!items.length) {
-      clearResults();
+      if (careerContext) renderResults({ chosen: [], used: 0 }, budget);
+      else clearResults();
       return;
     }
     if (getOptimizeMode() === TEAM_TRIALS_MODE) {
@@ -2574,7 +2747,7 @@
     const name = (row.querySelector('.skill-name')?.value || '').trim();
     const costVal = row.querySelector('.cost')?.value;
     const cost = typeof costVal === 'string' && costVal.length ? parseInt(costVal, 10) : NaN;
-    const skillKnown = !!findSkillByName(name);
+    const skillKnown = !!(getCareerRowSkill(row, name) || findSkillByName(name));
     return skillKnown && !isNaN(cost) && cost >= 0;
   }
   function scrollRowIntoView(row, { focus = true } = {}) {
@@ -2612,6 +2785,10 @@
   }
 
   function clearAllRows() {
+    careerContext = null;
+    showCareerOwned();
+    const status = document.getElementById('career-import-status');
+    if (status) status.textContent = '';
     // Clean up skill key tracking and remove all rows
     Array.from(rowsEl.querySelectorAll('.optimizer-row')).forEach((n) => {
       if (typeof n.cleanupSkillTracking === 'function') {
@@ -2809,6 +2986,10 @@
 
     function applyHintedCost(skill) {
       if (!costInput) return;
+      if (getCareerRowSkill(row, skillInput.value) && row.dataset.careerCustomCost != null) {
+        costInput.value = row.dataset.careerCustomCost;
+        return;
+      }
       const baseCost = (() => {
         if (skill && typeof skill.baseCost === 'number' && !isNaN(skill.baseCost))
           return skill.baseCost;
@@ -2822,7 +3003,7 @@
       const discounted = calculateDiscountedCost(baseCost, getHintLevel());
       if (isNaN(discounted)) return;
       const isGoldRow = isGoldCategory(row.dataset.skillCategory || '');
-      if (isGoldRow && skill) {
+      if (isGoldRow && skill && !getCareerRowSkill(row, skillInput.value)) {
         const lowerDiscounted = getLowerDiscountedCost(skill);
         if (!isNaN(lowerDiscounted)) {
           costInput.value = discounted + lowerDiscounted;
@@ -2865,6 +3046,8 @@
     }
 
     function getSkillIdentity(name) {
+      const exact = getCareerRowSkill(row, name);
+      if (exact) return { id: String(exact.skillId), name, skill: exact };
       let skill = findSkillByName(name);
       // For any circle variant (○ or ◎), resolve to ○ and use base name
       if (skill?.circleBaseName) {
@@ -3304,6 +3487,13 @@
     } = {}) {
       if (!skillInput) return;
       const rawName = (skillInput.value || '').trim();
+      if (row.dataset.careerSkillId && rawName !== row.dataset.careerSkillLabel) {
+        if (costInput) costInput.readOnly = false;
+        if (hintSelect) hintSelect.disabled = false;
+        delete row.dataset.careerSkillId;
+        delete row.dataset.careerSkillLabel;
+        delete row.dataset.careerCustomCost;
+      }
       if (!rawName) {
         delete row.dataset.lastSkillName;
         if (!row.dataset.dupWarningHold) clearDupWarning();
@@ -3358,10 +3548,12 @@
       setCategoryDisplay(category);
       setBaseCategory(row, skill);
       updateBaseCostDisplay(skill);
-      ensureLinkedLowerForGold(category, { allowCreate: allowLinking });
-      ensureLinkedLowerForParent(skill, { allowCreate: allowLinking });
-      ensureLinkedCircleUpgrade(skill, { allowCreate: allowLinking });
-      ensureEvoOptions(skill, { allowCreate: allowLinking });
+      if (!getCareerRowSkill(row, rawName)) {
+        ensureLinkedLowerForGold(category, { allowCreate: allowLinking });
+        ensureLinkedLowerForParent(skill, { allowCreate: allowLinking });
+        ensureLinkedCircleUpgrade(skill, { allowCreate: allowLinking });
+        ensureEvoOptions(skill, { allowCreate: allowLinking });
+      }
       if (updateCost) applyHintedCost(skill);
       if (triggerOptimize) {
         saveStateDebounced();
@@ -3453,7 +3645,10 @@
     }
     if (hintSelect) {
       hintSelect.addEventListener('change', () => {
-        const skill = skillInput ? findSkillByName(skillInput.value) : null;
+        delete row.dataset.careerCustomCost;
+        const skill = skillInput
+          ? getCareerRowSkill(row, skillInput.value) || findSkillByName(skillInput.value)
+          : null;
         applyHintedCost(skill);
         // Mirror hint level to linked ◎ upgrade row BEFORE updating gold parent
         // so the gold's cost recalculation includes the updated ◎ cost
@@ -3528,6 +3723,11 @@
     const items = [];
     const rows = rowsEl.querySelectorAll('.optimizer-row');
     const mode = getOptimizeMode();
+    const heldByGroup = new Map();
+    for (const owned of careerOwnedSkills()) {
+      const parent = careerLibrary.get(owned.evoParentId) || owned;
+      heldByGroup.set(parent.groupId, owned);
+    }
     rows.forEach((row) => {
       const nameInput = row.querySelector('.skill-name');
       const costEl = row.querySelector('.cost');
@@ -3542,7 +3742,7 @@
       const parentGoldId = row.dataset.parentGoldId || '';
       const parentCircleId = row.dataset.parentCircleId || '';
       const parentEvoId = row.dataset.parentEvoId || '';
-      const cost = parentEvoId
+      let cost = parentEvoId
         ? 0
         : !isNaN(rawCost)
           ? rawCost
@@ -3550,7 +3750,8 @@
             ? calculateDiscountedCost(baseCostStored, hintLevel)
             : NaN;
       if (!name || isNaN(cost)) return;
-      let skill = findSkillByName(name);
+      const exact = getCareerRowSkill(row, name);
+      let skill = exact || findSkillByName(name);
       if (parentEvoId) {
         const parentRow = rowsEl.querySelector(
           `.optimizer-row[data-row-id="${CSS.escape(parentEvoId)}"]`
@@ -3562,14 +3763,49 @@
         if (exactEvo) skill = exactEvo;
       }
       if (!skill) return;
+      const careerSkill = careerContext && (exact || careerLibrary.get(Number(skill.skillId)));
+      const evoParent = careerSkill && careerLibrary.get(careerSkill.evoParentId);
+      const family = evoParent || careerSkill;
+      const held = family && heldByGroup.get(family.groupId);
+      const removal = careerSkill?.category === 'purple' && held?.skillId === careerSkill.skillId;
+      if (careerSkill && !removal) {
+        if (
+          careerSkill.category === 'purple' ||
+          held?.evoParentId ||
+          (held &&
+            (held.groupRate > family.groupRate ||
+              (held.groupRate === family.groupRate && !evoParent)))
+        )
+          return;
+        if (evoParent && !careerContext.evolutions.some((e) => e.skillId === careerSkill.skillId))
+          return;
+      }
+      if (careerSkill && !exact && row.dataset.lowerRowId && isGoldCategory(skill.category)) {
+        // Manual gold rows display the whole chain. The career solver prices each tier once.
+        const lower = rowsEl.querySelector(`[data-row-id="${CSS.escape(row.dataset.lowerRowId)}"]`);
+        const circle =
+          lower?.dataset.circleRowId &&
+          rowsEl.querySelector(`[data-row-id="${CSS.escape(lower.dataset.circleRowId)}"]`);
+        cost = Math.max(
+          0,
+          cost -
+            Number(lower?.querySelector('.cost').value || 0) -
+            Number(circle?.querySelector('.cost').value || 0)
+        );
+      }
+      if (careerSkill) skill = careerSkill;
       const category = parentEvoId || skill.isEvo ? 'evo' : skill.category || '';
       const isLowerForGold = !!parentGoldId; // This row is a lower skill linked to a gold
 
       // Always calculate both scores
-      const ratingScore = getEffectiveRatingScore(skill, category);
-      const purplePenalty = getPurplePenaltyValue(skill, category);
+      const ratingScore =
+        getEffectiveRatingScore(skill, category) - (held ? evaluateSkillScore(held) : 0);
+      const purplePenalty = removal ? 0 : getPurplePenaltyValue(skill, category);
       const optimizeRatingScore = ratingScore + purplePenalty;
-      const aptitudeScore = getAptitudeTestScore(category, isLowerForGold);
+      const aptitudeScore = removal
+        ? 0
+        : getAptitudeTestScore(category, isLowerForGold && !careerSkill) -
+          (held ? getAptitudeTestScore(held.category) : 0);
 
       // For optimization: in aptitude mode, use combined score (aptitude * large multiplier + rating as tiebreaker)
       // This ensures aptitude is maximized first, then rating among equal aptitude options
@@ -3592,6 +3828,13 @@
           ? skill.evoParentNames
           : [];
       items.push({
+        careerGroup: family?.groupId,
+        careerRank: family?.groupRate,
+        careerStandalone: careerSkill?.standalone || removal,
+        careerHeldRank: held?.groupRate || 0,
+        careerOwnedId: held?.skillId,
+        careerEvoParent: evoParent?.skillId,
+        careerRemoval: removal,
         id: rowId,
         name: skill.name,
         cost,
@@ -3618,6 +3861,48 @@
       });
     });
     return { items };
+  }
+
+  function buildCareerGroups(items, used) {
+    const families = new Map();
+    items.forEach((item, index) => {
+      if (!item.careerGroup) return;
+      used[index] = true;
+      if (!families.has(item.careerGroup)) families.set(item.careerGroup, []);
+      families.get(item.careerGroup).push(index);
+    });
+    return Array.from(families.values(), (members) => {
+      const options = [{ none: true, items: [] }];
+      const byRank = new Map();
+      for (const index of members) {
+        const item = items[index];
+        if (!item.careerEvoParent && !byRank.has(item.careerRank))
+          byRank.set(item.careerRank, index);
+      }
+      for (const index of members) {
+        const item = items[index];
+        const steps = [];
+        if (!item.careerStandalone) {
+          const last = item.careerEvoParent ? item.careerRank : item.careerRank - 1;
+          for (let rank = Math.max(0, item.careerHeldRank) + 1; rank <= last; rank++) {
+            const prerequisite = byRank.get(rank);
+            if (prerequisite === undefined) break;
+            steps.push(prerequisite);
+          }
+          if (steps.length !== Math.max(0, last - Math.max(0, item.careerHeldRank))) continue;
+        }
+        steps.push(index);
+        options.push({
+          ...(steps.length === 1 ? { pick: index } : { combo: steps }),
+          items: steps,
+          cost: steps.reduce((sum, i) => sum + items[i].cost, 0),
+          score: item.score,
+          ratingScore: item.ratingScore,
+          aptitudeScore: item.aptitudeScore,
+        });
+      }
+      return options;
+    });
   }
 
   function buildGroups(items) {
@@ -3652,7 +3937,7 @@
       return indexes;
     }
     const used = new Array(items.length).fill(false);
-    const groups = [];
+    const groups = items.some((item) => item.careerGroup) ? buildCareerGroups(items, used) : [];
     const priority = (it) => {
       if (it.isEvo || canonicalCategory(it.category) === 'evo') return it.parentEvoId ? 5 : 0;
       if (isGoldCategory(it.category)) return 1;
@@ -4199,9 +4484,11 @@
         skillMetaByName: teamTrialsSkillMetaByName,
         tierById: teamTrialsTierById,
         tierByName: teamTrialsTierByName,
+        ownedItems: careerOwnedSkills(),
       },
       {
         weights: api.DEFAULT_WEIGHTS || undefined,
+        ...(careerContext && { buildGroups }),
       }
     );
     if (!result || typeof result !== 'object') {
@@ -4309,7 +4596,7 @@
       totalRatingScore = Math.max(0, Math.floor(result.totalRatingScore));
     }
 
-    totalRatingScore -= outstandingPurplePenalty;
+    totalRatingScore += showCareerOwned() - outstandingPurplePenalty;
 
     // Rating stays visible in every mode; other objectives have separate score pills.
     bestScoreEl.textContent = String(totalRatingScore);
@@ -4378,7 +4665,7 @@
     }
     if (teamPredictedScorePill && teamPredictedScoreEl) {
       if (mode === TEAM_TRIALS_MODE && window.TeamTrialsOptimizer?.predictActivationScore) {
-        lastTTChosen = result.chosen || [];
+        lastTTChosen = result.activationBuild || result.chosen || [];
         const wisdomEl = document.getElementById('stat-wisdom');
         const wisdom = wisdomEl ? Number(wisdomEl.value) || 900 : 900;
         const predicted = window.TeamTrialsOptimizer.predictActivationScore(lastTTChosen, wisdom);
@@ -4450,7 +4737,7 @@
       li.className = 'result-item';
       li.textContent = message;
       selectedListEl.appendChild(li);
-      ratingEngine.updateRatingDisplay(0);
+      ratingEngine.updateRatingDisplay(showCareerOwned());
       return;
     }
     const resultById = new Map(chosen.map((it) => [it.id, it]));
@@ -4563,10 +4850,12 @@
           ? linkedEvo.name
           : linkedGold?.name || '';
       const includedWith = includedWithRaw ? formatSkillDisplayName(includedWithRaw) : '';
+      const displayItem = (item) => {
+        const exact = item.careerGroup && careerLibrary.get(Number(item.skillId));
+        return exact ? careerLabel(exact) : formatSkillDisplayName(item.name);
+      };
       const evoParent = it.isEvo && it.parentEvoId ? byId.get(it.parentEvoId) : null;
-      const evoDisplayName = evoParent
-        ? `${formatSkillDisplayName(evoParent.name)} → ${formatSkillDisplayName(it.name)}`
-        : '';
+      const evoDisplayName = evoParent ? `${displayItem(evoParent)} → ${displayItem(it)}` : '';
       if (evoParent) li.classList.add('result-evo-upgrade');
       if (mode === TEAM_TRIALS_MODE) {
         const breakdown = teamBreakdownMap.get(it.id) || {};
@@ -4594,7 +4883,7 @@
           if (it.skillId) nameEl.setAttribute('data-skill-id', String(it.skillId));
           nameEl.setAttribute('tabindex', '0');
           nameEl.setAttribute('role', 'button');
-          nameEl.textContent = evoDisplayName || formatSkillDisplayName(it.name);
+          nameEl.textContent = evoDisplayName || displayItem(it);
           const metricsEl = document.createElement('span');
           metricsEl.className = 'res-metrics';
           metricsEl.textContent = metrics;
@@ -4633,8 +4922,10 @@
         // Show rating score in the meta, not the combined optimization score
         const displayScore = it.ratingScore !== undefined ? it.ratingScore : it.score;
         // For circle skills, show which tier was chosen
-        let displayName = formatSkillDisplayName(it.name);
-        const skill = findSkillByName(it.name);
+        let displayName = displayItem(it);
+        const skill = it.careerGroup
+          ? careerLibrary.get(Number(it.skillId))
+          : findSkillByName(it.name);
         if (evoParent) {
           displayName = evoDisplayName;
         } else if (circleComboBaseIds.has(it.id) && skill?.circleBaseName) {
@@ -4669,6 +4960,7 @@
       officialEnglishOnly: officialEnglishToggle ? !!officialEnglishToggle.checked : true,
       skillLanguage: getSkillLanguage(),
       optimizeMode: getOptimizeMode(),
+      ...(careerContext && { careerBuild: serializeRows() }),
     };
     Object.entries(cfg).forEach(([k, el]) => {
       state.cfg[k] = el ? el.value : 'A';
@@ -4678,7 +4970,7 @@
         .filter((input) => input.checked)
         .map((input) => input.value);
     }
-    const rows = rowsEl.querySelectorAll('.optimizer-row');
+    const rows = careerContext ? [] : rowsEl.querySelectorAll('.optimizer-row');
     rows.forEach((row) => {
       // Skip circle upgrade and evo sub-rows — they're auto-generated
       if (row.dataset.parentCircleId) return;
@@ -4751,6 +5043,11 @@
         ratingEngine.updateRatingDisplay();
       } else {
         ratingEngine.updateRatingDisplay();
+      }
+      if (state.careerBuild) {
+        loadRowsFromString(state.careerBuild);
+        _restoringState = false;
+        return true;
       }
       Array.from(rowsEl.querySelectorAll('.optimizer-row')).forEach((n) => n.remove());
       const created = new Map();
@@ -5422,7 +5719,8 @@
       }
       const { items } = collectItems();
       if (!items.length) {
-        alert(t('optimizer.addAtLeastOne'));
+        if (careerContext) renderResults({ chosen: [], used: 0 }, budget);
+        else alert(t('optimizer.addAtLeastOne'));
         return;
       }
       if (getOptimizeMode() === TEAM_TRIALS_MODE) {
@@ -5648,7 +5946,9 @@
         } catch {}
         updateOfficialEnglishToggleState();
         if (changed) {
-          await loadSkillsCSV();
+          const csv = preloadSkillsCSV();
+          await loadSkillCostsJSON();
+          await loadSkillsCSV(csv);
         } else {
           rebuildSkillLibraryFromCache();
         }
@@ -5658,7 +5958,7 @@
       if (build.data) {
         loadRowsFromString(build.data);
       } else {
-        Array.from(rowsEl.querySelectorAll('.optimizer-row')).forEach((n) => n.remove());
+        clearAllRows();
       }
       if (build.budget !== undefined) budgetInput.value = build.budget;
       if (build.fastLearner !== undefined && fastLearnerToggle) {
@@ -5687,6 +5987,7 @@
       saveState();
       autoOptimizeDebounced();
       setAutoStatus(t('optimizer.buildLoaded', { name: build.name }));
+      if (careerImportStatus) careerImportStatus.textContent = '';
       closeBuildsListModal();
     } catch (err) {
       console.error('Failed to load build', err);
@@ -5706,7 +6007,7 @@
         if (encoded) p.set('b', encoded);
       }
 
-      if (build.budget) p.set('k', String(build.budget));
+      if (build.budget != null) p.set('k', String(build.budget));
       if (build.fastLearner) p.set('f', '1');
       if (
         Object.prototype.hasOwnProperty.call(build, 'officialEnglishOnly') &&
@@ -5714,9 +6015,7 @@
       ) {
         p.set('oe', '0');
       }
-      if (normalizeSkillLanguage(build.skillLanguage) === 'jp') {
-        p.set('sl', 'jp');
-      }
+      if (build.skillLanguage) p.set('sl', normalizeSkillLanguage(build.skillLanguage));
       if (build.optimizeMode && build.optimizeMode !== 'rating') {
         p.set('m', build.optimizeMode);
       }
@@ -6356,6 +6655,7 @@
   window.SkillData.onServerChange(async () => {
     updateOfficialEnglishToggleState();
     await loadSkillCostsJSON();
+    refreshCareerLabels();
     await loadSkillsCSV();
     updateHintOptionLabels();
     refreshAllRowCosts();
@@ -6366,6 +6666,7 @@
     await backgroundHydrateFullData();
   }, startupReady);
   window.addEventListener('umatools:site-language-change', () => {
+    refreshCareerLabels();
     rebuildSkillCaches();
     updateHintOptionLabels();
     refreshAllRowCosts();
@@ -6386,6 +6687,11 @@
   const persistIfRelevant = (e) => {
     const t = e.target;
     if (!t) return;
+    if (t.classList?.contains('cost')) {
+      const row = t.closest('.optimizer-row');
+      if (row?.dataset.careerSkillId && t.value !== '' && Number.isSafeInteger(Number(t.value)))
+        row.dataset.careerCustomCost = t.value;
+    }
     const isInputEvent = e.type === 'input';
     const isSkillName = !!(t.classList && t.classList.contains('skill-name'));
     const isCostField = !!(t.classList && t.classList.contains('cost'));
@@ -6536,26 +6842,73 @@
     });
   }
 
-  if (jsonImportBtn && jsonImportInput) {
-    jsonImportBtn.addEventListener('click', () => jsonImportInput.click());
-    jsonImportInput.addEventListener('change', (e) => {
-      const file = e.target.files?.[0];
+  const careerImportStatus = document.getElementById('career-import-status');
+  let fileImportRequest = 0;
+  function bindImportPicker(button, input, acceptSkillTree) {
+    if (!button || !input) return;
+    button.addEventListener('click', () => input.click());
+    input.addEventListener('change', async () => {
+      const file = input.files[0];
       if (!file) return;
-      const reader = new FileReader();
-      reader.onload = (ev) => {
+      input.value = '';
+      const request = ++fileImportRequest;
+      const language = getSkillLanguage();
+      if (!acceptSkillTree && careerImportStatus) {
+        careerImportStatus.textContent = t(
+          _initComplete ? 'calculator.careerImportLoading' : 'calculator.careerImportPreparing'
+        );
+      }
+      try {
+        const [text] = await Promise.all([file.text(), startupReady]);
+        if (request !== fileImportRequest) return;
+        let data;
         try {
-          const data = JSON.parse(ev.target.result);
-          applyJSONImport(data);
-        } catch (err) {
-          console.error('JSON import failed:', err);
-          alert('Invalid JSON file.');
+          data = JSON.parse(text.replace(/^\uFEFF/, ''));
+        } catch {
+          throw new Error(t('optimizer.invalidImportJSON'));
         }
-      };
-      reader.readAsText(file);
-      // Reset so re-importing the same file triggers change
-      jsonImportInput.value = '';
+        if (
+          acceptSkillTree &&
+          (Array.isArray(data?.buyable_skills) || Array.isArray(data?.acquired_skills))
+        ) {
+          applyJSONImport(data);
+          if (careerImportStatus) careerImportStatus.textContent = '';
+          return;
+        }
+        if (
+          language !== getSkillLanguage() ||
+          (language === 'jp' ? 'jp' : 'global') !== careerRegion
+        ) {
+          throw new Error(t('calculator.careerImportRegion'));
+        }
+        const turn = window.CareerTurnImport.parseOptimizer(
+          data,
+          careerCatalog.skills,
+          careerCatalog.career_card_skills
+        );
+        applyCareerTurn(turn);
+        if (careerImportStatus) {
+          careerImportStatus.textContent =
+            turn.turn === null
+              ? t('optimizer.careerImportedNoTurn', { hints: turn.hints.length })
+              : t('optimizer.careerImported', { turn: turn.turn, hints: turn.hints.length });
+        }
+      } catch (error) {
+        if (request !== fileImportRequest) return;
+        if (careerImportStatus)
+          careerImportStatus.textContent = t('calculator.careerImportError', {
+            reason: error.message,
+          });
+        if (acceptSkillTree) setAutoStatus(error.message);
+      }
     });
   }
+  bindImportPicker(
+    document.getElementById('career-import-button'),
+    document.getElementById('career-import-file'),
+    false
+  );
+  bindImportPicker(jsonImportBtn, jsonImportInput, true);
 
   function applyJSONImport(data) {
     const skills = [];

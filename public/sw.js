@@ -26,6 +26,8 @@ const STATIC_ASSETS = [
   '/js/hints.js',
   '/js/random.js',
   '/js/optimizer.js',
+  '/js/career-turn-import.js',
+  '/js/career-skill-library.js',
   '/js/calculator.js',
   '/js/stamina.js',
   '/js/token-planner.js',

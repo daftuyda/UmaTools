@@ -174,6 +174,39 @@ class BundledApiTests(unittest.TestCase):
 
 
 class MasterImportTests(unittest.TestCase):
+    def test_card_awakening_and_evolution_condition_groups(self):
+        importer = runpy.run_path(str(PROJECT_ROOT / "scripts/data/import-master.py"))
+        db = sqlite3.connect(":memory:")
+        self.addCleanup(db.close)
+        db.executescript("""
+            CREATE TABLE card_data (id, available_skill_set_id);
+            INSERT INTO card_data VALUES (91, 4), (92, 0);
+            CREATE TABLE available_skill_set (available_skill_set_id, skill_id, need_rank);
+            INSERT INTO available_skill_set VALUES (4, 31, 3), (4, 21, 0);
+            CREATE TABLE skill_data (id, rarity);
+            INSERT INTO skill_data VALUES (21, 1), (31, 2), (41, 6), (42, 6);
+            CREATE TABLE skill_upgrade_description (id, card_id, rank, skill_id);
+            INSERT INTO skill_upgrade_description VALUES (61, 91, 3, 41), (62, 91, 3, 42);
+            CREATE TABLE skill_upgrade_condition (id, description_id, num, sub_num);
+            INSERT INTO skill_upgrade_condition VALUES
+                (73, 61, 2, 1), (72, 61, 1, 2), (71, 61, 1, 1), (74, 62, 1, 1);
+        """)
+        result = importer["read_career_card_skills"](db)
+        self.assertEqual(result["92"], [])
+        starting, gold = result["91"]
+        self.assertEqual(starting, {"skill_id": 21, "need_rank": 0})
+        self.assertEqual(
+            gold,
+            {
+                "skill_id": 31,
+                "need_rank": 3,
+                "evolutions": [
+                    {"skill_id": 41, "condition_groups": [[71, 72], [73]]},
+                    {"skill_id": 42, "condition_groups": [[74]]},
+                ],
+            },
+        )
+
     def test_import_preserves_raw_values_and_is_repeatable(self):
         importer = runpy.run_path(str(PROJECT_ROOT / "scripts/data/import-master.py"))
         with tempfile.TemporaryDirectory() as temporary:
@@ -189,6 +222,10 @@ class MasterImportTests(unittest.TestCase):
                     INSERT INTO text_data VALUES (47, 201432, 'Studious'), (48, 201432, 'Description'), (47, 2, 'Penalty');
                     CREATE TABLE single_mode_skill_need_point (id INTEGER, need_skill_point INTEGER);
                     INSERT INTO single_mode_skill_need_point VALUES (201432, 120);
+                    CREATE TABLE card_data (id INTEGER PRIMARY KEY, available_skill_set_id INTEGER);
+                    INSERT INTO card_data VALUES (100101, 8), (900000, 0);
+                    CREATE TABLE available_skill_set (available_skill_set_id INTEGER, skill_id INTEGER, need_rank INTEGER);
+                    INSERT INTO available_skill_set VALUES (8, 201432, 3);
                 """)
             finally:
                 database.close()
@@ -203,6 +240,10 @@ class MasterImportTests(unittest.TestCase):
             self.assertIsNone(data["skills"][0]["need_skill_point"])
             self.assertEqual(data["skills"][1]["grade_value"], 85)
             self.assertEqual(data["skills"][1]["description"], "Description")
+            self.assertEqual(
+                data["career_card_skills"],
+                {"100101": [{"skill_id": 201432, "need_rank": 3}], "900000": []},
+            )
             self.assertIsNone(data["source"]["game_version"])
             self.assertNotIn(str(root), saved.decode())
             self.assertFalse(export(master, "global", root / "out")[2])
