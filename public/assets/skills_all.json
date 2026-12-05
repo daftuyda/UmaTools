@@ -73145,9 +73145,7 @@
         30233,
         30290
       ],
-      [
-        10141
-      ]
+      []
     ],
     "tid": "b1",
     "type": [
@@ -96219,9 +96217,7 @@
         30256,
         30323
       ],
-      [
-        10149
-      ]
+      []
     ],
     "tid": "gm",
     "type": [
@@ -139650,7 +139646,7 @@
     ],
     "desc_ko": "스피드와 파워가 상승하며 교류 대상경주 레이스라면 많이 상승한다 ＜더트＞",
     "desc_tw": "速度和力量上升若在交流主要競賽的競賽上會大幅上升＜沙地＞",
-    "endesc": "Your Speed and Power stats are increased by 80 in exchange races (Kawasaki, Funabashi, Morioka, and Ooi racetracks), and by 60 in other races",
+    "endesc": "Dirt・Your Speed and Power stats are increased by 80 in exchange races (Kawasaki, Funabashi, Morioka, and Ooi racetracks), and by 60 in other races",
     "enname": "Lucky Race Charm",
     "iconid": 10016,
     "id": 109802211,
@@ -141521,9 +141517,7 @@
           [
             30257
           ],
-          [
-            10128
-          ]
+          []
         ]
       },
       "zh_tw": {
@@ -141531,9 +141525,7 @@
           [
             30257
           ],
-          [
-            10128
-          ]
+          []
         ]
       }
     },
@@ -141546,9 +141538,7 @@
         30291,
         30304
       ],
-      [
-        10128
-      ]
+      []
     ],
     "tid": "rD",
     "type": [
