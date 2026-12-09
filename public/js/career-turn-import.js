@@ -35,7 +35,9 @@
       }
     }
     const data = payload?.data ?? payload;
-    const runner = data?.single_mode_load_common?.chara_info ?? data?.chara_info;
+    // Independent Training end/result responses nest the finished runner under end_info.
+    const runner =
+      data?.single_mode_load_common?.chara_info ?? data?.end_info?.chara_info ?? data?.chara_info;
     if (!runner || !Array.isArray(runner.skill_array)) {
       throw new Error('Select a career turn containing chara_info and its learned skill_array.');
     }

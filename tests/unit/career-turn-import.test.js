@@ -65,6 +65,10 @@ test('career import reads the snapshot and keeps all non-native learned forms by
   assert.deepEqual(parse(packet, catalog), expected);
   assert.deepEqual(parse({ data: packet }, catalog), expected);
   assert.deepEqual(parse('\uFEFF' + JSON.stringify({ chara_info }), catalog), expected);
+  // Independent Training end/result responses, as umadump exports them.
+  const idle = { progress_info: {}, progress_log_info: {}, end_info: { chara_info } };
+  assert.deepEqual(parse(idle, catalog), expected);
+  assert.deepEqual(parse({ data: idle }, catalog), expected);
 });
 
 test('incomplete, out-of-range and unrecognized exports fail before yielding an import', () => {
