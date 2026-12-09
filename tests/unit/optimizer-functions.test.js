@@ -400,3 +400,49 @@ assert.equal(
   null
 );
 console.log('Evolution result parent grouping tests passed.');
+
+// Use the same affinity helpers as the Ideal Skill Builder.
+require('../../public/js/rating-shared.js');
+const aptitudes = {
+  sprint: { value: 'A' },
+  mile: { value: 'A' },
+  medium: { value: 'A' },
+  long: { value: 'A' },
+  pace: { value: 'A' },
+  late: { value: 'A' },
+};
+const { matchesAutoTargets } = loadFunctions(
+  'optimizer.js',
+  ['matchesAutoTargets'],
+  window.RatingShared.createAffinityHelpers(aptitudes)
+);
+function matches(checkType, targets) {
+  return matchesAutoTargets({ checkType }, new Set(targets), false);
+}
+for (const [tag, first, second] of [
+  ['Mile/Medium', 'mile', 'medium'],
+  ['Sprint/Mile', 'sprint', 'mile'],
+]) {
+  assert(matches(tag, [first]));
+  assert(matches(tag, [second]));
+  assert(matches(tag, Object.keys(aptitudes)));
+  assert(!matches(tag, ['long']));
+}
+aptitudes.mile.value = 'G';
+assert(!matches('Mile/Medium', ['mile']));
+assert(matches('Mile/Medium', ['mile', 'medium']));
+
+const { parseCSV } = require('../../public/js/skill-data.js');
+const catalogText = fs.readFileSync(path.join(__dirname, '../../public/assets/uma_skills.csv'), 'utf8');
+const [columns, ...catalogRows] = parseCSV(catalogText);
+for (const name of ['Heart All Set', 'All Set']) {
+  const row = catalogRows.find((entry) => entry[columns.indexOf('name')] === name);
+  assert(row, `Missing ${name} from the English catalog`);
+  const tag = row[columns.indexOf('affinity_role')];
+  assert(matches(tag, ['long', 'pace']), name);
+  assert(!matches(tag, ['medium', 'pace']), name);
+  assert(!matches(tag, ['long', 'late']), name);
+  aptitudes.pace.value = 'C';
+  assert(!matches(tag, ['long', 'pace']), name);
+  aptitudes.pace.value = 'A';
+}

@@ -118,8 +118,13 @@
     end: document.getElementById('cfg-end'),
   };
 
-  const { normalize, updateAffinityStyles, getBucketForSkill, evaluateSkillScore } =
-    RatingShared.createAffinityHelpers(cfg);
+  const {
+    normalize,
+    updateAffinityStyles,
+    getBucketForSkill,
+    getAffinityRoleGroups,
+    evaluateSkillScore,
+  } = RatingShared.createAffinityHelpers(cfg);
   const ratingEngine = RatingShared.createRatingEngine({
     ratingInputs,
     ratingDisplays,
@@ -706,10 +711,11 @@
   let autoHighlightTimer = null;
 
   function matchesAutoTargets(item, targetSet, includeGeneral) {
-    const check = normalize(item.checkType);
-    if (!check) return includeGeneral;
-    if (!targetSet.has(check)) return false;
-    return getBucketForSkill(item.checkType) === 'good';
+    const groups = getAffinityRoleGroups(item.checkType);
+    if (!groups.length) return includeGeneral;
+    return groups.every((roles) =>
+      roles.some((role) => targetSet.has(role) && getBucketForSkill(role) === 'good')
+    );
   }
 
   function replaceRowsWithItems(items) {

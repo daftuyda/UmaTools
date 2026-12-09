@@ -99,6 +99,16 @@
       return getBucketForGrade(sel.value);
     }
 
+    function getAffinityRoleGroups(checkType) {
+      const groups = new Map();
+      for (const role of normalize(checkType).split('/').map(normalize).filter(Boolean)) {
+        const group = ROLE_GROUP[role] || role;
+        if (!groups.has(group)) groups.set(group, []);
+        groups.get(group).push(role);
+      }
+      return Array.from(groups.values());
+    }
+
     function getRoleMultiplier(roleKey) {
       if (!ROLE_GROUP[roleKey]) return null;
       const map = {
@@ -130,25 +140,16 @@
             : 0;
       const checkTypeRaw = normalize(skill.checkType);
       if (checkTypeRaw && checkTypeRaw.includes('/')) {
-        const roles = checkTypeRaw
-          .split('/')
-          .map((part) => normalize(part))
-          .filter(Boolean);
-        const groupMax = new Map();
-        roles.forEach((roleKey) => {
-          const mult = getRoleMultiplier(roleKey);
-          if (mult === null) return;
-          const group = ROLE_GROUP[roleKey] || roleKey;
-          const prev = groupMax.get(group);
-          if (prev === undefined || mult > prev) groupMax.set(group, mult);
-        });
-        if (groupMax.size > 0) {
-          let value = Math.fround(baseScore);
-          groupMax.forEach((mult) => {
-            value = Math.fround(value * Math.fround(mult));
-          });
-          return Math.round(value);
+        let value = Math.fround(baseScore);
+        let scaled = false;
+        for (const roles of getAffinityRoleGroups(checkTypeRaw)) {
+          const multipliers = roles.map(getRoleMultiplier).filter(Number.isFinite);
+          if (multipliers.length) {
+            value = Math.fround(value * Math.fround(Math.max(...multipliers)));
+            scaled = true;
+          }
         }
+        if (scaled) return Math.round(value);
       }
       const bucket = getBucketForSkill(skill.checkType);
       const val = skill.score[bucket];
@@ -161,6 +162,7 @@
       getBucketForGrade,
       updateAffinityStyles,
       getBucketForSkill,
+      getAffinityRoleGroups,
       evaluateSkillScore,
     };
   }

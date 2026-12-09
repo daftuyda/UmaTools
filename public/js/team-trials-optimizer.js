@@ -206,6 +206,20 @@
     var p = typeof g.precondition === 'string' ? g.precondition : '';
     return [c, p].filter(Boolean).join(' & ');
   }
+  function conditionBranches(group) {
+    // The condition and precondition must both hold. Each can contain alternatives.
+    var or = /@|\|{1,2}/;
+    var conditions = String(group?.condition || '').split(or);
+    var preconditions = String(group?.precondition || '').split(or);
+    return conditions.flatMap(function (condition) {
+      return preconditions.map(function (precondition) {
+        var branch = condition + '&' + precondition;
+        // A branch that requires Runaway (202051) to have activated requires Front Runner.
+        if (/\bis_used_skill_id\s*==\s*202051\b/i.test(branch)) return branch + '&running_style==1';
+        return branch;
+      });
+    });
+  }
   function cmpCount(t) {
     var m = String(t || '').match(/==|>=|<=|>|</g);
     return m ? m.length : 0;
@@ -491,23 +505,13 @@
     }
     return true;
   }
-  function keyAllowsAnyAllowed(text, key, valueMap, allowedSet) {
+  function keyAllowsAnyAllowed(branch, key, valueMap, allowedSet) {
     if (!allowedSet || !allowedSet.size) return true;
-    var src = String(text || '');
-    if (!hasKeyComparator(src, key)) return true;
-    var segments = src.split(/\|{1,2}/g);
-    for (var s = 0; s < segments.length; s += 1) {
-      var comps = parseComparators(segments[s], key);
-      if (!comps.length) continue;
-      for (var raw in valueMap) {
-        if (!Object.prototype.hasOwnProperty.call(valueMap, raw)) continue;
-        var val = parseInt(raw, 10);
-        var mapped = valueMap[raw];
-        if (!allowedSet.has(mapped)) continue;
-        if (valueMatchesComparators(val, comps)) return true;
-      }
-    }
-    return false;
+    var comps = parseComparators(branch, key);
+    if (!comps.length) return true;
+    return Object.keys(valueMap).some(function (raw) {
+      return allowedSet.has(valueMap[raw]) && valueMatchesComparators(Number(raw), comps);
+    });
   }
   function selectFromAptitudes(raceConfig, keys) {
     var cfg = raceConfig || {};
@@ -793,7 +797,7 @@
     return false;
   }
 
-  function positionalStyleRestrictionPasses(skill, allowed) {
+  function positionalStyleRestrictionPasses(skill, allowed, branch) {
     var allowedStyles = allowed && allowed.style;
     if (!allowedStyles || !allowedStyles.size) return true;
 
@@ -819,28 +823,17 @@
     // band, so leave those skills to the exact tag/condition filters.
     if (hasStyleTag || hasRunningStyleCondition) return true;
 
-    var sawPositionRestriction = false;
-    for (var i = 0; i < groups.length; i += 1) {
-      var text = condText(groups[i]);
-      var orderRateComparators = parseComparators(text, 'order_rate');
-      var orderComparators = parseComparators(text, 'order');
-      if (!orderRateComparators.length && !orderComparators.length) {
-        // An alternative condition group with no position restriction can
-        // still activate for the selected strategy.
-        return true;
-      }
-      sawPositionRestriction = true;
-      var groupMatches = Array.from(allowedStyles).some(function (style) {
-        var bands = STRATEGY_POSITION_BANDS[style];
-        if (!bands) return true;
-        return (
-          bandMatchesComparators(bands.order_rate, orderRateComparators) &&
-          bandMatchesComparators(bands.order, orderComparators)
-        );
-      });
-      if (groupMatches) return true;
-    }
-    return !sawPositionRestriction;
+    var orderRateComparators = parseComparators(branch, 'order_rate');
+    var orderComparators = parseComparators(branch, 'order');
+    if (!orderRateComparators.length && !orderComparators.length) return true;
+    return Array.from(allowedStyles).some(function (style) {
+      var bands = STRATEGY_POSITION_BANDS[style];
+      if (!bands) return true;
+      return (
+        bandMatchesComparators(bands.order_rate, orderRateComparators) &&
+        bandMatchesComparators(bands.order, orderComparators)
+      );
+    });
   }
 
   function skillIsApplicableToContext(skill, allowed, calibrated) {
@@ -848,25 +841,16 @@
     // Type tags are global skill restrictions and must be checked even when
     // the skill also has explicit activation-condition groups.
     if (!typeTagRestrictionPasses(skill, allowed)) return false;
-    if (!calibrated && !positionalStyleRestrictionPasses(skill, allowed)) return false;
     var groups = Array.isArray(skill.conditionGroups) ? skill.conditionGroups : [];
-    if (!groups.length) return true;
-    var sawRestriction = false;
-    for (var i = 0; i < groups.length; i += 1) {
-      var text = condText(groups[i]);
-      var restricted =
-        hasKeyComparator(text, 'distance_type') ||
-        hasKeyComparator(text, 'ground_type') ||
-        hasKeyComparator(text, 'running_style');
-      if (restricted) sawRestriction = true;
-      var ok =
-        keyAllowsAnyAllowed(text, 'distance_type', DISTANCE_VALUE_TO_KEY, allowed.distance) &&
-        keyAllowsAnyAllowed(text, 'ground_type', GROUND_VALUE_TO_KEY, allowed.track) &&
-        keyAllowsAnyAllowed(text, 'running_style', STYLE_VALUE_TO_KEY, allowed.style);
-      if (ok) return true;
-    }
-    if (sawRestriction) return false;
-    return true;
+    var branches = groups.length ? groups.flatMap(conditionBranches) : [''];
+    return branches.some(function (branch) {
+      return (
+        keyAllowsAnyAllowed(branch, 'distance_type', DISTANCE_VALUE_TO_KEY, allowed.distance) &&
+        keyAllowsAnyAllowed(branch, 'ground_type', GROUND_VALUE_TO_KEY, allowed.track) &&
+        keyAllowsAnyAllowed(branch, 'running_style', STYLE_VALUE_TO_KEY, allowed.style) &&
+        (calibrated || positionalStyleRestrictionPasses(skill, allowed, branch))
+      );
+    });
   }
 
   function calibrationSignature(skill) {

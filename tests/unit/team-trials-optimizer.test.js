@@ -316,6 +316,69 @@ function testFiltersByAptitudesAndIdealTargets() {
   assert(/ignored.*required|ignoredRequired/i.test(warningText), 'Expected warning for ignored out-of-scope required skills.');
 }
 
+function assertSkillEligibility(skill, autoTargets, raceConfig, eligible) {
+  const result = TeamTrialsOptimizer.optimizeTeamTrialsBuild({
+    budget: 100,
+    autoTargets,
+    raceConfig,
+    items: [{ id: skill.id, name: skill.name, skillMeta: skill, category: 'yellow', cost: 100, ratingScore: 100 }]
+  });
+  const context = `${skill.name} with targets ${autoTargets.join(', ')} and aptitudes ${JSON.stringify(raceConfig)}`;
+  assert.deepStrictEqual(nonComboIds(result), eligible ? [skill.id] : [], context);
+  assert.strictEqual(result.warnings.includes('teamTrials.filteredSkills'), !eligible, context);
+}
+
+function testCatalogSkillTargets() {
+  const allTargets = ['turf', 'dirt', 'sprint', 'mile', 'medium', 'long', 'front', 'pace', 'late', 'end'];
+  const allAptitudes = Object.fromEntries(allTargets.map((target) => [target, 'A']));
+  const { byId } = TeamTrialsOptimizer.buildEnglishSkillIndex(require('../../public/assets/skills_all.json'));
+  for (const [id, distances] of [
+    ['202531', ['mile', 'medium']], // Superb Gait
+    ['202532', ['mile', 'medium']], // Graceful Gait
+    ['202401', ['sprint', 'mile']], // Lightning Surge
+    ['202402', ['sprint', 'mile']]  // Leap Forward
+  ]) {
+    const skill = byId.get(id);
+    assertSkillEligibility(skill, allTargets, allAptitudes, true);
+    for (const target of ['sprint', 'mile', 'medium', 'long']) {
+      assertSkillEligibility(skill, [target], allAptitudes, distances.includes(target));
+      assertSkillEligibility(skill, [], { [target]: 'A' }, distances.includes(target));
+    }
+  }
+  for (const id of ['202191', '202192']) { // Heart All Set and All Set
+    const skill = byId.get(id);
+    for (const [distance, style, eligible] of [
+      ['long', 'pace', true],
+      ['medium', 'pace', false],
+      ['long', 'late', false]
+    ]) {
+      assertSkillEligibility(skill, [distance, style], allAptitudes, eligible);
+      assertSkillEligibility(skill, [], { [distance]: 'A', [style]: 'A' }, eligible);
+    }
+  }
+  const runawayRequired = byId.get('106402211'); // Merry☆Christmas↑Party
+  assertSkillEligibility(runawayRequired, ['long', 'front'], allAptitudes, true);
+  assertSkillEligibility(runawayRequired, ['long', 'pace'], allAptitudes, false);
+  assertSkillEligibility(runawayRequired, ['medium', 'front'], allAptitudes, false);
+  const runawayOptional = byId.get('111041'); // Determined Stroke
+  assertSkillEligibility(runawayOptional, ['medium', 'pace'], allAptitudes, true);
+}
+
+function testAlternativeConditionsRespectSharedPrecondition() {
+  const skill = {
+    id: 'paired', name: 'Paired restrictions',
+    conditionGroups: [{
+      condition: 'distance_type==2&running_style==1@distance_type==3&running_style==2',
+      precondition: 'ground_type==1&distance_type<=2@ground_type==2&distance_type==3'
+    }]
+  };
+  assertSkillEligibility(skill, ['mile', 'front', 'turf'], {}, true);
+  assertSkillEligibility(skill, ['medium', 'pace', 'dirt'], {}, true);
+  assertSkillEligibility(skill, ['mile', 'front', 'dirt'], {}, false);
+  assertSkillEligibility(skill, ['mile', 'pace', 'turf'], {}, false);
+  assertSkillEligibility(skill, ['mile', 'medium', 'pace', 'turf'], {}, false);
+}
+
 function testFiltersStrategyTagsWithConditionGroups() {
   const input = {
     budget: 180,
@@ -761,6 +824,8 @@ testDeterministicFixtureOutput();
 testExplainIgnoresGoldPrereqSkills();
 testConsistencyIsPrimaryObjective();
 testFiltersByAptitudesAndIdealTargets();
+testCatalogSkillTargets();
+testAlternativeConditionsRespectSharedPrecondition();
 testFiltersStrategyTagsWithConditionGroups();
 testFiltersRearPositionSkillsForFrontRunner();
 testUsesMeasuredCoverageForGreenSkills();
