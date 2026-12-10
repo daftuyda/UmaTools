@@ -6,6 +6,13 @@ const launcher = require('chrome-launcher');
 const puppeteer = require('puppeteer-core');
 const { createServer } = require('../../scripts/audit/smoke-routes');
 
+function dismissChangelogOnLoad(page) {
+  return page.evaluateOnNewDocument(
+    (version) => localStorage.setItem('umatools.changelog.dismissed', version),
+    require('../../public/assets/changelog.json').version
+  );
+}
+
 async function main() {
   const server = createServer();
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
@@ -70,12 +77,7 @@ async function main() {
     assert.deepEqual(search, { newest: 'second', repeated: 'second' });
     await session.close();
 
-    session = await pageFor('/skills', (page) =>
-      page.evaluateOnNewDocument(
-        (version) => localStorage.setItem('umatools.changelog.dismissed', version),
-        require('../../public/assets/changelog.json').version
-      )
-    );
+    session = await pageFor('/skills', dismissChangelogOnLoad);
     await session.page.evaluate(() => {
       document.querySelector('#skillSearch').focus();
       window.SkillPopup.open('201432', document.querySelector('#skillSearch'));
@@ -334,7 +336,7 @@ async function main() {
     // Skill suggestions should track edits immediately without building thousands of options,
     // and a delayed update from the previous field must not replace the current suggestions.
     for (const route of ['/calculator', '/optimizer']) {
-      session = await pageFor(route);
+      session = await pageFor(route, dismissChangelogOnLoad);
       await session.page.focus('.skill-name');
       await session.page.waitForSelector('#skills-datalist-shared option');
       await session.page.evaluate(() => {
