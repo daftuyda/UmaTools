@@ -18944,7 +18944,7 @@
     "UmaNicknameJP": "華麗なる紅玉",
     "UmaSlug": "108501-daiichi-ruby",
     "UmaId": "108501",
-    "UmaServer": "jp",
+    "UmaServer": "global",
     "UmaBaseStars": 3,
     "UmaBaseStats": {
       "3★": {
@@ -19072,21 +19072,21 @@
     ],
     "UmaEvents": [
       {
-        "EventName": "その姿、華麗なりて",
+        "EventName": "Glorious in Form",
         "EventOptions": {
           "Top Option": "Motivation +1\nSpeed +15",
           "Bottom Option": "Power +20"
         }
       },
       {
-        "EventName": "その音、優美なりて",
+        "EventName": "Graceful in Sound",
         "EventOptions": {
           "Top Option": "Power +10\nWit +10",
           "Bottom Option": "Stamina +20"
         }
       },
       {
-        "EventName": "その心、高貴なりて",
+        "EventName": "Noble in Heart",
         "EventOptions": {
           "Top Option": "Power +10\nSkill Pts +15",
           "Bottom Option": "Speed +20"
@@ -27536,7 +27536,7 @@
       {
         "EventName": "あの日見た輝きは、胸に焦げついて",
         "EventOptions": {
-          "": "Speed +20\nWit +10\nPressure hint +2\nSpeed +15\nPressure hint +1\nPower +10\nGuts +20\nStart the Charge hint +2\nGuts +15\nStart the Charge hint +1"
+          "": "Speed +20\nWit +10\nCreeping Pressure hint +2\nSpeed +15\nCreeping Pressure hint +1\nPower +10\nGuts +20\nStart the Charge hint +2\nGuts +15\nStart the Charge hint +1"
         }
       },
       {
