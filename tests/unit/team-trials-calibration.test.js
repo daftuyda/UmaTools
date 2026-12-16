@@ -68,6 +68,37 @@ greenData.skills.probe.wisdomGated = false;
 const greenInput = input(greenData);
 greenInput.items[0].category = 'green';
 assert.equal(api.optimizeTeamTrialsBuild(greenInput).chosen[0].activationRate, 0.77);
+
+// Only ○ has calibration. Filtering it as a standalone pick must not waive its price.
+const circles = input(dataset(0));
+circles.items = [
+  {
+    ...circles.items[0],
+    name: 'Competitive Spirit ○',
+    category: 'green',
+    required: false,
+    cost: 54,
+    ratingScore: 129,
+    circleRowId: 'upgrade',
+  },
+  {
+    id: 'upgrade',
+    skillId: 'upgrade',
+    name: 'Competitive Spirit ◎',
+    category: 'green',
+    cost: 66,
+    ratingScore: 174,
+    parentCircleId: 'probe',
+  },
+];
+const upgraded = api.optimizeTeamTrialsBuild({ ...circles, budget: 120 });
+assert.equal(upgraded.used, 120);
+assert.equal(upgraded.totalRatingScore, 174);
+const purchase = upgraded.perSkillBreakdown.find((item) => item.id === 'upgrade');
+assert.equal(purchase.cost, 120);
+assert.equal(purchase.scorePerSP, 1.45);
+assert.deepEqual(api.optimizeTeamTrialsBuild({ ...circles, budget: 119 }).chosen, []);
+
 for (const bad of [
   dataset(0.5, { samples: 20 }),
   dataset(NaN),

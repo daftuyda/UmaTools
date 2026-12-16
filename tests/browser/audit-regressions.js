@@ -444,6 +444,31 @@ async function main() {
     }
     await session.close();
 
+    // With full Team Trials data, ○ can be filtered out as a pick but still costs 54 SP.
+    session = await pageFor('/optimizer');
+    const circles = session.page;
+    await circles.select('#optimize-mode', 'team_trials');
+    await circles.type('.skill-name', 'Competitive Spirit');
+    await circles.keyboard.press('Tab');
+    await circles.select('.hint-level', '5');
+    await circles.waitForSelector('#selected-list [data-skill-id="200281"]');
+    await circles.reload({ waitUntil: 'networkidle0' });
+    await circles.waitForSelector('#selected-list [data-skill-id="200281"]');
+    assert.equal(await circles.$eval('#used-points', (e) => e.textContent), '120');
+    assert.match(
+      await circles.$eval('#selected-list .res-metrics', (e) => e.textContent),
+      /cost 120, rating 174, score\/SP 1\.45,/
+    );
+    await circles.$eval('#budget', (field) => {
+      field.value = '119';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await circles.waitForFunction(
+      () => document.querySelector('#total-points').textContent === '119'
+    );
+    assert.equal(await circles.$('#selected-list [data-skill-id="200281"]'), null);
+    await session.close();
+
     // Import IDs take precedence over conflicting names, with name-only fallback.
     session = await pageFor('/optimizer');
     await session.page.evaluate(() => {

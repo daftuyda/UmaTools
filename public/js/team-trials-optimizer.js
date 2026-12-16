@@ -937,9 +937,6 @@
         input && input.raceConfig,
         tier
       );
-      var rating = Math.max(0, Math.floor(num(it.ratingScore, 0)));
-      var cost = Math.max(0, Math.floor(num(it.cost, 0)));
-      var ratio = perSp(rating, cost);
       var extraPen = 0;
       var scoreReasons = Array.isArray(c.reasons) ? c.reasons.slice() : [];
       var tierTags = Array.isArray(c.tierTags) ? c.tierTags : [];
@@ -1037,7 +1034,6 @@
         tierTags: tierTags,
         skillSV: skillSV,
         svInt: skillSV,
-        scorePerSP: ratio,
         expectedValue: expected,
         expectedValueInt: Math.round(expected * 10000),
         consistencyInt: Math.round(activationRate * 1000),
@@ -1764,27 +1760,31 @@
     var lowCoverageGreenCount = 0;
     var requiredMismatch = [];
     var minGreenCourseCoverage = clamp(num(w.minGreenCourseCoverage, 0.4), 0, 1);
-    items = items.filter(function (it) {
+    // A skill excluded as a final pick can still be a paid prerequisite of an upgrade.
+    const eligible = new Set();
+    let calibratedCount = 0;
+    items.forEach(function (it, index) {
       var applicable = skillIsApplicableToContext(
         it.normalizedSkill,
         allowedContext,
         !!it.calibration
       );
-      if (!applicable) {
-        filteredOutCount += 1;
-        if (it.required) requiredMismatch.push(it.name);
-        return false;
-      }
       var isLowCoverageGreen =
         isGreen(it.category) &&
         (it.hasUnmodeledCourseCondition ||
           (it.hasModeledCourseCondition &&
             num(it.courseConditionRate, 0) < minGreenCourseCoverage));
-      if (isLowCoverageGreen) {
+      if (!applicable) {
+        filteredOutCount += 1;
+        if (it.required) requiredMismatch.push(it.name);
+      } else if (isLowCoverageGreen) {
         lowCoverageGreenCount += 1;
-        return false;
+      } else {
+        eligible.add(index);
+        if (it.calibration) calibratedCount++;
+        return;
       }
-      return true;
+      it.required = false;
     });
     if (filteredOutCount > 0) {
       warnings.push(window.t('teamTrials.filteredSkills', { count: filteredOutCount }));
@@ -1803,7 +1803,7 @@
         })
       );
     }
-    if (!items.length && !owned.size) {
+    if (!eligible.size && !owned.size) {
       return {
         error: 'no_applicable_skills',
         chosen: [],
@@ -1820,15 +1820,12 @@
       };
     }
     if (met.missingMeta > 0) warnings.push(window.t('teamTrials.fallbackHeuristics'));
-    var calibratedCount = items.filter(function (it) {
-      return !!it.calibration;
-    }).length;
     if (calibratedCount)
       warnings.push(
         'Simulation/course evidence covers ' +
           calibratedCount +
           ' of ' +
-          items.length +
+          eligible.size +
           ' candidates. Other skills use heuristic estimates. Rates assume a balanced 12-runner field and a small background skill deck.'
       );
     else
@@ -1839,7 +1836,11 @@
       typeof opts.buildGroups === 'function'
         ? scorePurchaseGroups(opts.buildGroups(items), items, owned)
         : buildGroups(items);
-    var groupResult = optimizeGroups(purchaseGroups, items, budget);
+    // Build paths before filtering so each option retains all unowned tiers and their cost.
+    const eligibleGroups = purchaseGroups.map((group) =>
+      group.filter((option) => option.none || eligible.has(option.combo?.at(-1) ?? option.pick))
+    );
+    var groupResult = optimizeGroups(eligibleGroups, items, budget);
     if (groupResult.error) {
       return {
         error: groupResult.error,
@@ -1880,6 +1881,7 @@
     var perSkill = chosen.map(function (it) {
       var rating = Math.max(0, Math.floor(num(it.ratingScore, 0)));
       var cost = Math.max(0, Math.floor(num(it.cost, 0)));
+      it.scorePerSP = perSp(rating, cost);
       return {
         id: it.id,
         name: it.name,
@@ -1887,7 +1889,7 @@
         cost: cost,
         skillSV: num(it.skillSV, 5),
         ratingScore: rating,
-        scorePerSP: Number(perSp(rating, cost).toFixed(4)),
+        scorePerSP: Number(it.scorePerSP.toFixed(4)),
         consistencyScore: Number(clamp(num(it.consistencyScore, 0), 0, 1).toFixed(4)),
         trackConditionRate: Number(clamp(num(it.trackConditionRate, 0), 0, 1).toFixed(4)),
         courseConditionRate: Number(clamp(num(it.courseConditionRate, 1), 0, 1).toFixed(4)),
