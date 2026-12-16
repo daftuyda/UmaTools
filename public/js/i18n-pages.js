@@ -620,7 +620,8 @@
       'optimizer.requiredExceedBudget': 'Required skills exceed the current budget.',
       'optimizer.noMatchingRows': 'No existing rows match the selected targets with S-A affinity.',
       'optimizer.teamTrialsFailed': 'Team Trials optimization failed for the current constraints.',
-      'optimizer.budgetTooLow': 'Budget too low to purchase any matching Team Trials candidates.',
+      'optimizer.budgetTooLow':
+        'No matching purchase improves the estimated activation score within this budget.',
       'optimizer.highlightedSkills':
         'Highlighted {chosen}/{total} matching skills (cost {used}/{budget}).',
       'optimizer.budgetTooLowSkills':
@@ -730,6 +731,20 @@
         'Filtered {count} skills that do not match selected targets/aptitudes.',
       'teamTrials.filteredLowCoverageGreens':
         'Filtered {count} green skills below {rate}% selected-course coverage or tied to an unresolved racecourse.',
+      'teamTrials.evoInherited':
+        'Uses the estimate for {name}. Both skills have the same trigger and Wisdom check.',
+      'teamTrials.evoRating':
+        'Same expected activation points as {name} for {cost} SP. The higher rating breaks the tie.',
+      'teamTrials.evoActivation':
+        'For {cost} SP, this earns an estimated {selected} activation points versus {alternative} for {name}.',
+      'teamTrials.evoRequired': 'This skill is marked as required.',
+      'teamTrials.evoCompare':
+        'For {cost} SP, the alternative {name} has an estimated {alternative} activation points.',
+      'teamTrials.evoBudget':
+        'Skipped {name}. Its full {cost} SP purchase did not fit the selected build.',
+      'teamTrials.evoMismatch':
+        'Skipped {name} because it does not match the selected race targets.',
+      'teamTrials.zeroPicks': 'No activations predicted for {names}. Skipped as optional picks.',
       'teamTrials.ignoredRequired':
         'Ignored required skills outside selected targets/aptitudes: {names}.',
       'teamTrials.noMatchTargets': 'No skills match the selected Team Trials targets/aptitudes.',
@@ -1392,7 +1407,7 @@
       'optimizer.requiredExceedBudget': '必須スキルが現在の予算を超えています。',
       'optimizer.noMatchingRows': '選択したターゲットにS-A適性で一致する行がありません。',
       'optimizer.teamTrialsFailed': '現在の条件でチームレース最適化に失敗しました。',
-      'optimizer.budgetTooLow': 'チームレース候補を購入するには予算が不足しています。',
+      'optimizer.budgetTooLow': 'この予算内で発動スコアの期待値を上げる候補はありません。',
       'optimizer.highlightedSkills':
         '{chosen}/{total} の一致スキルをハイライト（コスト {used}/{budget}）。',
       'optimizer.budgetTooLowSkills': '入力されたスキルを購入するには予算が不足しています。',
@@ -1497,6 +1512,18 @@
       'teamTrials.filteredSkills': '選択したターゲット/適性に一致しない{count}件のスキルを除外。',
       'teamTrials.filteredLowCoverageGreens':
         '選択コースでの適合率が{rate}%未満、または未対応の競馬場条件を持つ緑スキルを{count}件除外。',
+      'teamTrials.evoInherited': '発動条件と賢さ判定が同じため、{name} の推定値を使用します。',
+      'teamTrials.evoRating':
+        '{name} と同じ {cost} SP で発動スコアの期待値も同じため、評価点の高い方を選択しました。',
+      'teamTrials.evoActivation':
+        '{cost} SP での発動スコアの期待値は {selected} 点です。{name} は {alternative} 点です。',
+      'teamTrials.evoRequired': '必須スキルとして指定されています。',
+      'teamTrials.evoCompare':
+        '同じ {cost} SP で取得できる {name} の発動スコアの期待値は {alternative} 点です。',
+      'teamTrials.evoBudget':
+        '{name} の取得には合計 {cost} SP が必要なため、今回の構成には含めませんでした。',
+      'teamTrials.evoMismatch': '{name} は選択したレース条件に合わないため除外しました。',
+      'teamTrials.zeroPicks': '発動の見込みがないため、任意の候補から除外しました：{names}。',
       'teamTrials.ignoredRequired': '選択したターゲット/適性外の必須スキルを無視: {names}。',
       'teamTrials.noMatchTargets':
         '選択したチームレースターゲット/適性に一致するスキルがありません。',

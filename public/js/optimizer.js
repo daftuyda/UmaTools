@@ -263,6 +263,24 @@
   let lastTTChosen = null; // store last TT result for live predicted score updates
   const TEAM_TRIALS_MODE = 'team_trials';
   let teamTrialsCalibration = null;
+  let evolutionCalibrationReady;
+  function loadEvolutionCalibration() {
+    if (!teamTrialsCalibration || getSkillLanguage() !== 'en') return;
+    evolutionCalibrationReady ??= fetch('/assets/team-trials-evolutions.json', {
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Evolution data unavailable: ' + response.status);
+        return response.json();
+      })
+      .then((data) => {
+        if (data.schemaVersion === 1 && data.method?.wisdomChecks === false) {
+          Object.assign(teamTrialsCalibration.skills, data.skills);
+        }
+      })
+      .catch((error) => console.warn('Using fallback evolution estimates', error));
+    return evolutionCalibrationReady;
+  }
   const teamTrialsSkillMetaById = new Map();
   const teamTrialsSkillMetaByName = new Map();
   const teamTrialsTierById = new Map();
@@ -6528,7 +6546,10 @@
     const candidates = ['/assets/skills_all.json', './assets/skills_all.json'];
     for (const url of candidates) {
       try {
-        const list = await window.SkillData.loadJSON(url);
+        const [list] = await Promise.all([
+          window.SkillData.loadJSON(url),
+          loadEvolutionCalibration(),
+        ]);
         if (!Array.isArray(list) || !list.length) continue;
         cachedRawSkillsList = list;
         loadedFullSkillData = true;

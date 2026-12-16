@@ -15,6 +15,7 @@ const engine = path.resolve(
 const seeds = Number(arg('--seeds', 32));
 const workerCount = Number(arg('--workers', 4));
 const audit = args.includes('--audit');
+const evolutions = args.includes('--evolutions');
 const isolated = audit || args.includes('--isolated');
 if (audit && !args.includes('--out'))
   throw Error('--audit requires an explicit scratch --out path.');
@@ -35,15 +36,57 @@ const table = example.skillData;
 const raw = read(path.join(root, 'public/assets/skills_all.json'));
 const styles = ['front', 'pace', 'late', 'end'];
 const strategies = ['Nige', 'Senkou', 'Sasi', 'Oikomi'];
+const groups = (s) =>
+  s.loc?.en?.condition_groups?.length ? s.loc.en.condition_groups : s.condition_groups || [];
 const signature = (s) =>
-  JSON.stringify(
-    (s.loc?.en?.condition_groups?.length
-      ? s.loc.en.condition_groups
-      : s.condition_groups || []
-    ).map((g) => [g.precondition || '', g.condition || ''])
-  );
+  JSON.stringify(groups(s).map((g) => [g.precondition || '', g.condition || '']));
 const sha = (p) => crypto.createHash('sha256').update(fs.readFileSync(p)).digest('hex');
-const candidates = raw.filter((s) => s.loc?.en && [1, 2].includes(s.rarity) && table[s.id]);
+const candidates = evolutions
+  ? evolutionCandidates()
+  : raw.filter((s) => s.loc?.en && [1, 2].includes(s.rarity) && table[s.id]);
+
+function evolutionCandidates() {
+  const base = read(path.join(root, 'public/assets/team-trials-calibration.json'));
+  const byId = new Map(raw.map((s) => [s.id, s]));
+  return raw.filter((s) => {
+    if (!s.loc?.en || s.rarity !== 6 || !groups(s).length) return false;
+    // Retail initialization cannot sample these windows. A fixed field also
+    // cannot estimate post draws or player-specific stat thresholds.
+    if (
+      /phase_(corner|firstquarter)_random|post_number|base_(speed|stamina|power|guts|wiz)/.test(
+        signature(s)
+      )
+    )
+      return false;
+    const parent = byId.get(s.pre_evo?.old);
+    const entry = parent && base.skills[parent.id];
+    if (
+      entry &&
+      signature(parent) === signature(s) &&
+      entry.signature === signature(s) &&
+      s.activation === parent.activation &&
+      entry.wisdomGated === !!s.activation
+    )
+      return false;
+    // The example roster predates evolutions. Use the Global definitions, including
+    // Global-specific conditions, rather than substituting the JP simulator table.
+    table[s.id] = {
+      rarity: s.rarity,
+      wisdomCheck: s.activation,
+      alternatives: groups(s).map((g) => ({
+        condition: g.condition || '',
+        precondition: g.precondition || '',
+        baseDuration: g.base_time,
+        effects: g.effects.map((effect) => ({
+          type: effect.type,
+          target: effect.target ?? 1,
+          modifier: effect.value,
+        })),
+      })),
+    };
+    return true;
+  });
+}
 const staticKeys = new Set([
   'always',
   'track_id',
@@ -174,7 +217,15 @@ let next = 0,
   raceCount = 0;
 const started = Date.now();
 const output = path.resolve(
-  arg('--out', path.join(root, 'public/assets/team-trials-calibration.json'))
+  arg(
+    '--out',
+    path.join(
+      root,
+      evolutions
+        ? 'public/assets/team-trials-evolutions.json'
+        : 'public/assets/team-trials-calibration.json'
+    )
+  )
 );
 function interval(h, n) {
   const z = 1.96,
@@ -343,18 +394,21 @@ async function workerLoop() {
 const checkpoint = path.join(
   root,
   '.tmp-team-trials',
-  audit
-    ? 'calibration-audit-checkpoint.json'
-    : isolated
-      ? 'calibration-isolated-checkpoint.json'
-      : 'calibration-ungated-checkpoint.json'
+  evolutions
+    ? 'calibration-evolutions-checkpoint.json'
+    : audit
+      ? 'calibration-audit-checkpoint.json'
+      : isolated
+        ? 'calibration-isolated-checkpoint.json'
+        : 'calibration-ungated-checkpoint.json'
 );
 const checkpointKey =
   sha(engine) +
   sha(path.join(root, 'public/assets/team-trials-tracks.json')) +
   sha(path.join(root, 'public/assets/skills_all.json')) +
   seeds +
-  ':explicit-ungated-v1';
+  ':explicit-ungated-v1' +
+  (evolutions ? ':' + JSON.stringify([audit, isolated, candidates.map((s) => s.id)]) : '');
 const completedJobs = [];
 async function main() {
   fs.mkdirSync(path.dirname(checkpoint), { recursive: true });
@@ -444,10 +498,12 @@ async function main() {
     method: {
       engine: 'GlobalSim',
       revision,
-      sourceWorktreeStatus: execFileSync('git', ['status', '--short'], {
-        cwd: sim,
-        encoding: 'utf8',
-      }).trim(),
+      sourceWorktreeStatus: evolutions
+        ? undefined
+        : execFileSync('git', ['status', '--short'], {
+            cwd: sim,
+            encoding: 'utf8',
+          }).trim(),
       sourceDiffSha256: crypto
         .createHash('sha256')
         .update(execFileSync('git', ['diff'], { cwd: sim }))

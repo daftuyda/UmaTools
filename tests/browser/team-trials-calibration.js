@@ -79,6 +79,25 @@ async function main() {
       );
       if (!unavailable) {
         await page.evaluate(() => {
+          for (const target of document.querySelectorAll('input[name="auto-target"]')) {
+            target.checked = ['turf', 'mile', 'front', 'general'].includes(target.value);
+          }
+          const field = document.querySelector('.skill-name');
+          field.value = 'Mile Maven';
+          field.dispatchEvent(new Event('change', { bubbles: true }));
+          document.querySelector('[data-evo-name="Queen of the Stage"]').click();
+        });
+        await page.waitForSelector('#selected-list [data-skill-name="Queen of the Stage"]');
+        const explanation = await page.$eval('#selected-list .res-explain', (e) => e.textContent);
+        assert.match(explanation, /higher rating breaks the tie/);
+        assert.match(explanation, /Uses the estimate for Mile Maven/);
+        await page.$eval('[data-evo-name="Frontier Spirit"]', (box) => box.click());
+        await page.waitForSelector('#selected-list [data-skill-name="Frontier Spirit"]');
+        assert.match(
+          await page.$eval('#selected-list .res-explain', (e) => e.textContent),
+          /activation points versus .* for Mile Maven/
+        );
+        await page.evaluate(() => {
           localStorage.setItem('umatoolsServer', 'jp');
           window.dispatchEvent(
             new CustomEvent('umatools:server-change', { detail: { server: 'jp' } })

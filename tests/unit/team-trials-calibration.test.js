@@ -61,6 +61,13 @@ assert.equal(
   'Measured zero must not fall back to heuristic minimum'
 );
 assert.equal(result.totalExpectedValue, 0);
+const optional = input(dataset(0));
+optional.items[0].required = false;
+assert.equal(
+  api.optimizeTeamTrialsBuild(optional).used,
+  0,
+  'Keep SP when no activation is expected'
+);
 result = api.optimizeTeamTrialsBuild(input(dataset(1)));
 assert.equal(result.chosen[0].activationRate, 0.9);
 const greenData = dataset(0.77, { source: 'course-enumeration', samples: 0 });
@@ -150,6 +157,144 @@ const artifact = JSON.parse(
   fs.readFileSync(path.join(__dirname, '../../public/assets/team-trials-calibration.json'))
 );
 assert.equal(artifact.method.wisdomChecks, false);
+const skills = require('../../public/assets/skills_all.json');
+const index = api.buildEnglishSkillIndex(skills, 'global').byId;
+const mile = {
+  budget: 320,
+  wisdom: 900,
+  autoTargets: ['mile', 'front'],
+  skillMetaById: index,
+  activationCalibration: artifact,
+  items: [
+    {
+      id: 'base',
+      name: 'Productive Plan',
+      skillId: 200682,
+      category: 'yellow',
+      cost: 160,
+      ratingScore: 239,
+    },
+    {
+      id: 'gold',
+      name: 'Mile Maven',
+      skillId: 200681,
+      category: 'gold',
+      cost: 320,
+      ratingScore: 559,
+      lowerRowId: 'base',
+    },
+    {
+      id: 'evo',
+      name: 'Queen of the Stage',
+      skillId: 100402211,
+      category: 'evo',
+      cost: 0,
+      ratingScore: 696,
+      parentEvoId: 'gold',
+    },
+  ],
+};
+const queen = index.get('100402211');
+const upgradedMile = api.optimizeTeamTrialsBuild(mile);
+const choice = upgradedMile.perSkillBreakdown.find((entry) => !entry.comboComponent);
+assert.equal(choice.name, 'Queen of the Stage');
+assert.equal(choice.cost, 320);
+assert.equal(choice.activationRate, 0.8934);
+assert.equal(choice.calibration.inheritedFrom, '200681');
+assert(choice.reasons.includes('teamTrials.evoRating'));
+assert.equal(
+  api.resolveCalibration({ ...queen, conditionGroups: [{ condition: 'always==1' }] }, mile),
+  null
+);
+assert.equal(
+  api.resolveCalibration({ ...queen, raw: { ...queen.raw, activation: 0 } }, mile),
+  null
+);
+assert.equal(api.resolveCalibration(queen, { ...mile, activationCalibration: null }), null);
+const evolutionData = require('../../public/assets/team-trials-evolutions.json');
+assert.equal(evolutionData.method.wisdomChecks, false);
+assert.equal(evolutionData.method.auditSubset, false);
+const calibrated = {
+  ...mile,
+  activationCalibration: {
+    ...artifact,
+    skills: { ...artifact.skills, ...evolutionData.skills },
+  },
+};
+const frontier = index.get('101001211');
+assert.equal(
+  api.resolveCalibration(frontier, mile),
+  null,
+  'Different trigger cannot use Mile Maven'
+);
+const direct = api.resolveCalibration(frontier, calibrated);
+assert.equal(direct.source, 'globalsim');
+assert.equal(direct.inheritedFrom, undefined);
+assert.equal(direct.samples, 544);
+for (const [id, entry] of Object.entries(evolutionData.skills)) {
+  const skill = index.get(id);
+  assert.equal(skill.rarity, 6);
+  for (const category of Object.keys(pool.categories)) {
+    for (const style of ['front', 'pace', 'late', 'end']) {
+      const data = api.resolveCalibration(skill, { ...calibrated, autoTargets: [category, style] });
+      assert(data, 'Unusable calibration for ' + id);
+      const cell = entry.contexts[category][style];
+      assert.equal(data.rate, cell.rate);
+      if (cell.source === 'globalsim') {
+        assert.equal(
+          cell.samples,
+          pool.categories[category].length * evolutionData.method.seedsPerCourse
+        );
+        assert.equal(cell.rate, cell.hits / cell.samples);
+      }
+    }
+  }
+}
+const noTrigger = {
+  ...calibrated,
+  autoTargets: ['sprint', 'end'],
+  budget: 170,
+  items: [
+    {
+      id: 'lead',
+      name: 'Huge Lead',
+      skillId: 200982,
+      category: 'yellow',
+      cost: 170,
+      ratingScore: 262,
+    },
+  ],
+};
+const skipped = api.optimizeTeamTrialsBuild(noTrigger);
+assert.equal(skipped.used, 0);
+assert(skipped.warnings.includes('teamTrials.zeroPicks'));
+noTrigger.items[0].required = true;
+assert.equal(api.optimizeTeamTrialsBuild(noTrigger).used, 170);
+const different = { ...mile.items[2], name: frontier.name, skillId: frontier.id };
+const competing = { ...calibrated, items: [...mile.items.slice(0, 2), different] };
+const preferred = api
+  .optimizeTeamTrialsBuild(competing)
+  .perSkillBreakdown.find((it) => !it.comboComponent);
+assert.equal(preferred.name, frontier.name);
+assert(preferred.reasons.includes('teamTrials.evoActivation'));
+const lowerRate = {
+  ...competing,
+  activationCalibration: {
+    ...calibrated.activationCalibration,
+    skills: {
+      ...calibrated.activationCalibration.skills,
+      [frontier.id]: {
+        ...evolutionData.skills[frontier.id],
+        contexts: { mile: { front: { source: 'globalsim', rate: 0.45, samples: 544 } } },
+      },
+    },
+  },
+};
+const retained = api
+  .optimizeTeamTrialsBuild(lowerRate)
+  .perSkillBreakdown.find((it) => !it.comboComponent);
+assert.equal(retained.name, 'Mile Maven');
+assert(retained.reasons.includes('teamTrials.evoActivation'));
 assert(artifact.method.races >= 250000, 'Extended run must be completed before publishing');
 let measured = 0;
 for (const entry of Object.values(artifact.skills))

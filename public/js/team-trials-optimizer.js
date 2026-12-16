@@ -869,16 +869,38 @@
       return null;
     // These triggers depend on the actual owned deck, raw stats, or a uniform
     // draw of posts. The baseline sweep does not represent those inputs.
+    const signature = calibrationSignature(skill);
+    const evolution = skill.rarity === 6 && skill.raw?.pre_evo?.old;
+    // A follow-up effect cannot be the first activation of an evolution.
+    const hasPrimary =
+      evolution &&
+      skill.conditionGroups.some(
+        (group) => !/is_activate_other_skill_detail/.test(condText(group))
+      );
     if (
-      /(activate_count_|is_activate_any_skill|is_activate_other_skill_detail|is_exist_skill_id|post_number|base_(?:speed|stamina|power|guts|wiz))/.test(
-        calibrationSignature(skill)
-      )
+      /(activate_count_|is_activate_any_skill|is_exist_skill_id|post_number|base_(?:speed|stamina|power|guts|wiz))/.test(
+        signature
+      ) ||
+      (!hasPrimary && /is_activate_other_skill_detail/.test(signature))
     )
       return null;
     var entry = lookup(data.skills, skill.id);
+    let inheritedFrom;
+    if (!entry && evolution) {
+      const parent = lookup(input.skillMetaById, evolution);
+      if (
+        parent?.rarity !== 2 ||
+        parent.raw?.activation !== skill.raw.activation ||
+        calibrationSignature(parent) !== signature
+      )
+        return null;
+      entry = lookup(data.skills, parent.id);
+      inheritedFrom = parent.id;
+    }
     if (
       !entry ||
-      entry.signature !== calibrationSignature(skill) ||
+      entry.signature !== signature ||
+      (evolution && Number(entry.wisdomGated) !== skill.raw.activation) ||
       typeof entry.wisdomGated !== 'boolean'
     )
       return null;
@@ -921,6 +943,7 @@
         cells.length === 1 && Array.isArray(cells[0].interval95) ? cells[0].interval95 : null,
       scenarioRange: cells.length === 1 ? cells[0].scenarioRange || null : null,
       wisdomGated: entry.wisdomGated,
+      inheritedFrom,
       categories: categories,
       styles: styles,
     };
@@ -1003,6 +1026,13 @@
         activationRate >= goldConsistencyThreshold;
       if (getsGoldPriority) {
         scoreReasons.unshift(window.t('teamTrials.consistentGoldPrioritized'));
+      }
+      if (calibration?.inheritedFrom) {
+        scoreReasons.unshift(
+          window.t('teamTrials.evoInherited', {
+            name: lookup(input.skillMetaById, calibration.inheritedFrom).name,
+          })
+        );
       }
       // Expected SV uses activation probability and base activation value.
       // Cost is already handled by the SP budget constraint.
@@ -1363,6 +1393,58 @@
 
   function isCareerRemoval(item) {
     return item.careerRemoval === true;
+  }
+
+  function explainEvolutions(groups, items, eligible, chosen, budget, warnings) {
+    const selected = new Set(chosen.filter((it) => !it.comboComponent).map((it) => it.id));
+    const notes = new Map();
+    for (const group of groups) {
+      const picks = group.filter((option) => !option.none);
+      const terminal = (option) => items[option.combo?.at(-1) ?? option.pick];
+      const winner = picks.find((option) => selected.has(terminal(option).id));
+      for (const option of picks) {
+        const index = option.combo?.at(-1) ?? option.pick;
+        const evo = items[index];
+        if (evo.category !== 'evo' && !evo.isEvo) continue;
+        if (!eligible.has(index)) {
+          warnings.push(window.t('teamTrials.evoMismatch', { name: evo.name }));
+          continue;
+        }
+        if (!option.value && !evo.required) continue;
+        if (option.cost > budget || !winner || winner.cost !== option.cost) {
+          warnings.push(window.t('teamTrials.evoBudget', { name: evo.name, cost: option.cost }));
+          continue;
+        }
+        const picked = terminal(winner);
+        const other =
+          winner === option
+            ? picks.find(
+                (alt) =>
+                  alt !== option &&
+                  alt.cost === option.cost &&
+                  option.items.includes(alt.combo?.at(-1) ?? alt.pick)
+              )
+            : option;
+        if (!other) continue;
+        const key = picked.required
+          ? 'evoRequired'
+          : winner.value > other.value
+            ? 'evoActivation'
+            : winner.value === other.value && winner.rating > other.rating
+              ? 'evoRating'
+              : 'evoCompare';
+        if (!notes.has(picked.id)) notes.set(picked.id, []);
+        notes.get(picked.id).push(
+          window.t('teamTrials.' + key, {
+            name: terminal(other).name,
+            cost: option.cost,
+            selected: Math.round(winner.value / 100),
+            alternative: Math.round(other.value / 100),
+          })
+        );
+      }
+    }
+    return notes;
   }
 
   function optimizeGroups(groups, items, budget) {
@@ -1837,9 +1919,20 @@
         ? scorePurchaseGroups(opts.buildGroups(items), items, owned)
         : buildGroups(items);
     // Build paths before filtering so each option retains all unowned tiers and their cost.
+    const zeroPicks = new Set();
     const eligibleGroups = purchaseGroups.map((group) =>
-      group.filter((option) => option.none || eligible.has(option.combo?.at(-1) ?? option.pick))
+      group.filter((option) => {
+        if (option.none) return true;
+        const index = option.combo?.at(-1) ?? option.pick;
+        if (!eligible.has(index)) return false;
+        const item = items[index];
+        if (option.value > 0 || item.required || isCareerRemoval(item)) return true;
+        zeroPicks.add(item.name);
+        return false;
+      })
     );
+    if (zeroPicks.size)
+      warnings.push(window.t('teamTrials.zeroPicks', { names: [...zeroPicks].join(', ') }));
     var groupResult = optimizeGroups(eligibleGroups, items, budget);
     if (groupResult.error) {
       return {
@@ -1866,6 +1959,14 @@
       }
     });
     const replaced = new Set(chosen.map((item) => String(item.careerOwnedId)));
+    const evolutionNotes = explainEvolutions(
+      purchaseGroups,
+      items,
+      eligible,
+      chosen,
+      budget,
+      warnings
+    );
     const activationBuild = chosen
       .filter((item) => !isCareerRemoval(item))
       .concat(Array.from(owned.values()).filter((item) => !replaced.has(String(item.skillId))));
@@ -1900,7 +2001,7 @@
         tierBonus: Number(clamp(num(it.tierBonus, 0), 0, 1).toFixed(4)),
         expectedValue: Number(Math.max(0, num(it.expectedValue, 0)).toFixed(6)),
         tierNote: it.tierNote || '',
-        reasons: Array.isArray(it.consistencyReasons) ? it.consistencyReasons.slice(0, 4) : [],
+        reasons: [...(evolutionNotes.get(it.id) || []), ...it.consistencyReasons.slice(0, 4)],
         isRisky: !!it.isRisky,
         consistentGoldPriority: !!it.consistentGoldPriority,
         comboComponent: !!it.comboComponent,

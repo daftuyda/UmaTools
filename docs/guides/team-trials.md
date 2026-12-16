@@ -9,6 +9,7 @@ Team Trials awards base points when skills activate. Ordinary skills award 500 p
 | Skill type | Activation points | Skill Value (SV) |
 | ---------- | ----------------: | ---------------: |
 | Gold       |             1,200 |               12 |
+| Evolved    |             1,200 |               12 |
 | Ordinary   |               500 |                5 |
 
 One gold is worth 2.4 ordinary activations. Three inexpensive ordinary skills can therefore outscore one gold when all three fit the same SP budget and activate reliably.
@@ -115,6 +116,14 @@ The optimizer currently works on one character's purchasable skills. Team-wide d
 
 ## 5. Dependencies and solver priority
 
+Select an available evolution under its gold skill to compare both versions. The optimizer counts the full cost of any missing prerequisites and scores only the final skill. You can open **View explanation** to see why one version won.
+
+On Global, an evolution can use its gold skill's estimate when both have identical triggers, preconditions, and Wisdom checks. For example, Mile Maven and Queen of the Stage earn the same expected activation points at the same cost. The higher rating gives Queen of the Stage the advantage.
+
+For different triggers, the optimizer uses the evolution's own simulation or course data when available. Unsupported conditions fall back to a heuristic estimate.
+
+If the model predicts zero activations, the optimizer skips that optional purchase even when you have SP left. You can still require the skill. A skill with zero predicted activations can also be a paid prerequisite for an upgrade.
+
 The grouped knapsack solver preserves:
 
 - gold skill and lower-skill dependencies;
@@ -134,6 +143,8 @@ Candidate solutions are compared in this order:
 This naturally allows several cheap, reliable ordinary skills to beat an expensive gold skill without adding arbitrary skill-count or phase-diversity multipliers.
 
 ## 6. Limits and maintenance
+
+After refreshing the base calibration, run `npm run calibrate:team-trials -- --evolutions` with GlobalSim installed in `../GlobalSim`. This regenerates `public/assets/team-trials-evolutions.json`. Run `npm run test:team-trials` to check both datasets.
 
 - Track percentages are based on the supplied observed pool and should be refreshed if the Team Trials course pool changes.
 - Multiplying simultaneous course frequencies assumes independence because the aggregate sheet does not provide every joint distribution.
