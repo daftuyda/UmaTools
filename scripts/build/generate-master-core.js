@@ -14,6 +14,7 @@ for (const server of ['global', 'jp']) {
     icon_id: skill.icon_id ?? null,
     group_id: skill.group_id ?? null,
     group_rate: skill.group_rate ?? null,
+    evolution_types: skill.evolution_types,
   }));
   fs.writeFileSync(
     path.join(root, `${server}-core.json`),

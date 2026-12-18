@@ -382,3 +382,76 @@ test('evolution requires a gold parent and every condition group, with alternati
   assert.deepEqual(evolved.eligibleEvolutions, []);
   assert.throws(() => read([progress(101), progress(101)]), /progress/);
 });
+
+for (const server of ['global', 'jp']) {
+  test(`${server}: Summer Maruzensky can plan Queen of the Stage from unbought mile skills`, () => {
+    const master = require(`../../public/assets/master/${server}-core.json`);
+    const read = (changes) =>
+      parseOptimizer(
+        {
+          chara_info: shoppingTurn({
+            card_id: 100402,
+            talent_level: 5,
+            skill_array: [{ skill_id: 110041, level: 3 }],
+            skill_tips_array: [],
+            skill_upgrade_info_array: [
+              { condition_id: 10040204, current_count: 2, total_count: 2 },
+              { condition_id: 10040205, current_count: 0, total_count: 2 },
+            ],
+            ...changes,
+          }),
+        },
+        master.skills,
+        master.career_card_skills
+      );
+    const turn = read();
+    assert.deepEqual(turn.eligibleEvolutions, []);
+    assert.deepEqual(turn.conditionalEvolutions, [
+      { parentId: 200681, skillId: 100402211, requirements: [[{ type: 'mile', count: 2 }]] },
+    ]);
+    // No amount of spending can win the graded races or buy a disabled skill.
+    assert.deepEqual(read({ skill_upgrade_info_array: [] }).conditionalEvolutions, []);
+    for (const id of [200682, 200681, 201082, 100402211]) {
+      assert.deepEqual(read({ disable_skill_id_array: [id] }).conditionalEvolutions, []);
+    }
+    const held = [
+      { skill_id: 110041, level: 3 },
+      { skill_id: 200682, level: 1 },
+    ];
+    const partial = read({
+      skill_array: held,
+      skill_upgrade_info_array: [
+        { condition_id: 10040204, current_count: 2, total_count: 2 },
+        { condition_id: 10040205, current_count: 1, total_count: 2 },
+      ],
+    });
+    assert.deepEqual(partial.conditionalEvolutions[0].requirements, [[{ type: 'mile', count: 1 }]]);
+    assert.deepEqual(
+      read({ skill_array: held, disable_skill_id_array: [201082] }).conditionalEvolutions,
+      []
+    );
+  });
+
+  test(`${server}: a Runaway hint can satisfy an alternative to four Front Runner skills`, () => {
+    const master = require(`../../public/assets/master/${server}-core.json`);
+    const read = (hints, learned = []) =>
+      parseOptimizer(
+        {
+          chara_info: shoppingTurn({
+            card_id: 100201,
+            talent_level: 5,
+            skill_array: [{ skill_id: 100021, level: 3 }, ...learned],
+            skill_tips_array: hints,
+          }),
+        },
+        master.skills,
+        master.career_card_skills
+      );
+    const evolution = { parentId: 200551, skillId: 100201211 };
+    assert.deepEqual(read([]).conditionalEvolutions, []);
+    assert.deepEqual(read([tip(20205, 2, 0)]).conditionalEvolutions, [
+      { ...evolution, requirements: [[{ type: 'runaway', count: 1 }]] },
+    ]);
+    assert.deepEqual(read([], [{ skill_id: 202051, level: 1 }]).eligibleEvolutions, [evolution]);
+  });
+}

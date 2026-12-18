@@ -581,6 +581,144 @@ async function main() {
     );
     assert.deepEqual(await optimizerBuild(), planned);
 
+    // Summer Maruzensky has the race wins, but no mile skills yet. Mile Maven
+    // and Speed Eater satisfy the second condition together. Productive Plan
+    // is replaced by Mile Maven and cannot count as a second mile skill.
+    const summerMaru = {
+      ...optimizerTurn,
+      card_id: 100402,
+      talent_level: 5,
+      skill_point: 480,
+      skill_array: [{ skill_id: 110041, level: 4 }],
+      skill_tips_array: [],
+      skill_upgrade_info_array: [
+        { condition_id: 10040204, current_count: 2, total_count: 2 },
+        { condition_id: 10040205, current_count: 0, total_count: 2 },
+      ],
+    };
+    await uploadTurn('missing-wins.json', {
+      ...summerMaru,
+      skill_upgrade_info_array: [summerMaru.skill_upgrade_info_array[1]],
+    });
+    await session.page.waitForFunction(() => document.querySelector('#budget').value === '480');
+    const noWins = await optimizerBuild();
+    assert.equal(noWins.skills, '798');
+    await uploadTurn('mile-evolution.json', summerMaru);
+    await session.page.waitForSelector('[data-career-skill-id="100402211"]');
+    const mileBuild = await optimizerBuild();
+    assert.equal(mileBuild.used, '480');
+    assert.equal(mileBuild.skills, '935'); // 696 + 239, up from 559 + 239
+    const totalRating = (build) => Number(build.total.replace(/,/g, ''));
+    assert.equal(totalRating(mileBuild) - totalRating(noWins), 137);
+    const selectedSkills = () =>
+      session.page.$$eval('#selected-list .result-primary .res-name', (nodes) =>
+        nodes.map((node) => node.dataset.skillId).sort()
+      );
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+    const mileRequirement = () =>
+      session.page.$eval(
+        '[data-career-skill-id="100402211"] .evo-options',
+        (node) => node.textContent
+      );
+    assert.match(await mileRequirement(), /Mile × 2/);
+    await session.page.$eval('#auto-build-btn', (button) => button.click());
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+
+    // The cheaper Medium Straightaways ◎ beats Speed Eater in isolation.
+    // A solver that only evolves its original winners would miss the better build.
+    await uploadTurn('mile-tradeoff.json', {
+      ...summerMaru,
+      skill_tips_array: [{ group_id: 20110, rarity: 1, level: 5 }],
+    });
+    await session.page.waitForSelector('[data-career-skill-id="201101"]');
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+    await session.page.reload({ waitUntil: 'networkidle0' });
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+    await session.page.$eval('#budget', (field) => {
+      field.value = '479';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await session.page.waitForFunction(
+      () => document.querySelector('#total-points').textContent === '479'
+    );
+    assert.deepEqual(await selectedSkills(), ['200681', '201101']);
+    assert.equal((await optimizerBuild()).skills, '847');
+
+    // The learned gold already contributes one mile skill. Buying Speed Eater
+    // unlocks the 137-point upgrade without spending on either tier again.
+    await uploadTurn('owned-maven.json', {
+      ...summerMaru,
+      skill_array: [...summerMaru.skill_array, { skill_id: 200681, level: 1 }],
+      skill_point: 160,
+      skill_upgrade_info_array: [
+        summerMaru.skill_upgrade_info_array[0],
+        { condition_id: 10040205, current_count: 1, total_count: 2 },
+      ],
+    });
+    await session.page.waitForFunction(() => document.querySelector('#budget').value === '160');
+    assert.match(await mileRequirement(), /Mile × 1/);
+    assert.equal((await optimizerBuild()).skills, '935');
+    assert.match(
+      await session.page.$eval(
+        '#selected-list [data-skill-id="100402211"]',
+        (node) => node.parentElement.textContent
+      ),
+      /Mile Maven → Queen of the Stage.*cost 0, score 137/
+    );
+    await session.page.select('#optimize-mode', 'aptitude-test');
+    await session.page.waitForSelector('#aptitude-score-pill', { visible: true });
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+    await session.page.$eval('[data-career-skill-id="201082"] .remove', (button) => button.click());
+    await session.page.waitForFunction(
+      () => !document.querySelector('#selected-list [data-skill-id="100402211"]')
+    );
+    assert.equal((await optimizerBuild()).skills, '776'); // Mile Maven + Triple 7s
+    await session.page.select('#optimize-mode', 'rating');
+
+    // A required gold can evolve in Team Trials only if the selected purchases
+    // satisfy its conditions. Locking the evolution must also fund the second mile skill.
+    await uploadTurn('team-mile.json', { ...summerMaru, skill_point: 320 });
+    await session.page.waitForFunction(() => document.querySelector('#budget').value === '320');
+    const lock = (id) =>
+      session.page.$eval(`[data-career-skill-id="${id}"] .required-skill`, (box) => box.click());
+    await lock(200681);
+    await session.page.select('#optimize-mode', 'team_trials');
+    await session.page.waitForSelector('#selected-list .team-trials', { visible: true });
+    assert.deepEqual(await selectedSkills(), ['200681']);
+    assert.match(
+      await session.page.$eval('#team-warnings', (node) => node.textContent),
+      /skill requirements for Queen of the Stage/
+    );
+    await lock(100402211);
+    await session.page.$eval('#budget', (field) => {
+      field.value = '480';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await session.page.waitForFunction(
+      () => document.querySelector('#total-points').textContent === '480'
+    );
+    assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
+    assert.equal((await optimizerBuild()).skills, '935');
+    await session.page.select('#optimize-mode', 'rating');
+
+    // Pearlescent Danceoff can run a sprint even though its gold is mile-only.
+    // Auto Generate needs that chain, but the gold alone is still off-target.
+    await uploadTurn('sprint-evolution.json', {
+      ...optimizerTurn,
+      card_id: 104201,
+      talent_level: 5,
+      skill_point: 500,
+      proper_distance_short: 7,
+      proper_distance_mile: 3,
+      skill_array: [{ skill_id: 100421, level: 3 }],
+      skill_tips_array: [],
+      skill_upgrade_info_array: [{ condition_id: 10420104, current_count: 1, total_count: 1 }],
+    });
+    await session.page.waitForSelector('[data-career-skill-id="104201211"]');
+    await session.page.$eval('#auto-build-btn', (button) => button.click());
+    assert.deepEqual(await selectedSkills(), ['104201211', '200962', '202042']);
+    assert.equal((await optimizerBuild()).skills, '911');
+
     // Hints can precede the gold or awakening that includes them by many input rows.
     await uploadTurn('grouped-purchases.json', {
       ...optimizerTurn,

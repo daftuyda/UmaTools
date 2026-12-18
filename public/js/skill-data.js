@@ -164,10 +164,12 @@
               )
                 throw new Error('Invalid master catalog');
               const catalog = { ...data, byId: new Map(data.skills.map((s) => [String(s.id), s])) };
-              // Keep older snapshots usable offline. Prefer the API when the cached
-              // file predates aptitude tags or the character's career skill offers.
+              // Keep older snapshots usable offline. Prefer the API when a cached
+              // catalog predates career offers or their evolution conditions.
               const hasRatingFields = 'tag_id' in data.skills[0] && 'group_rate' in data.skills[0];
-              if (hasRatingFields && data.career_card_skills) return catalog;
+              const hasCareerFields =
+                data.career_card_skills && Array.isArray(data.skills[0].evolution_types);
+              if (hasRatingFields && hasCareerFields) return catalog;
               if (!olderCatalog || hasRatingFields) olderCatalog = catalog;
             } catch {
               /* retain legacy source if both endpoints are unavailable */

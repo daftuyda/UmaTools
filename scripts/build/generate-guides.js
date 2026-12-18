@@ -990,8 +990,8 @@ function validatePublishedOutputSemantics(outputs) {
     'Filter for required skills',
     'Run DP',
     'Backtrack',
-    'Add remaining required items',
-    'Error handling',
+    'Check evolutions',
+    'Report infeasible builds',
   ];
   if (!stepLine || !stepLine.startsWith('<ol>') || !stepLine.endsWith('</ol>')) {
     throw new Error('The rating-system steps must render as one ordered list.');

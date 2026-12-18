@@ -1,11 +1,11 @@
 // Team Trials optimizer core (browser + Node)
 (function (root, factory) {
   if (typeof module === 'object' && module.exports) {
-    module.exports = factory();
+    module.exports = factory(require('./evolution-planner'));
   } else {
-    root.TeamTrialsOptimizer = factory();
+    root.TeamTrialsOptimizer = factory(root.EvolutionPlanner);
   }
-})(typeof globalThis !== 'undefined' ? globalThis : this, function () {
+})(typeof globalThis !== 'undefined' ? globalThis : this, function (evolutionPlanner) {
   'use strict';
 
   var DEFAULT_WEIGHTS = {
@@ -1396,7 +1396,8 @@
   }
 
   function explainEvolutions(groups, items, eligible, chosen, budget, warnings) {
-    const selected = new Set(chosen.filter((it) => !it.comboComponent).map((it) => it.id));
+    const purchases = chosen.filter((it) => !it.comboComponent);
+    const selected = new Set(purchases.map((it) => it.id));
     const notes = new Map();
     for (const group of groups) {
       const picks = group.filter((option) => !option.none);
@@ -1411,6 +1412,13 @@
           continue;
         }
         if (!option.value && !evo.required) continue;
+        if (
+          option.evolutionRequirements &&
+          !evolutionPlanner.meets(option.evolutionRequirements, purchases)
+        ) {
+          warnings.push(window.t('teamTrials.evoNeedsSkills', { name: evo.name }));
+          continue;
+        }
         if (option.cost > budget || !winner || winner.cost !== option.cost) {
           warnings.push(window.t('teamTrials.evoBudget', { name: evo.name, cost: option.cost }));
           continue;
@@ -1614,12 +1622,23 @@
         value: 0,
         sv: 0,
       };
-    var chosen = [],
+    var selected = [],
       cb = best.b;
     for (var gb = G; gb >= 1; gb -= 1) {
       var kk = choiceK[gb][cb];
       if (kk < 0) continue;
-      var opt = groups[gb - 1][kk];
+      var option = groups[gb - 1][kk];
+      selected.push(option);
+      cb = Math.max(0, cb - Math.max(0, Math.floor(num(option.cost, 0))));
+    }
+    if (selected.some((option) => option.evolutionRequirements?.length)) {
+      const plan = evolutionPlanner.resolve(groups, selected, B, true);
+      if (plan.error) return { error: plan.error, chosen: [], used: 0, value: 0, sv: 0 };
+      selected = plan.choices;
+      if (plan.used != null) best = { b: plan.used, v: plan.value, s: plan.sv };
+    }
+    var chosen = [];
+    for (const opt of selected) {
       if (opt && opt.combo) {
         var picks = opt.combo.slice(),
           baseIdx = picks[picks.length - 1],
@@ -1658,7 +1677,6 @@
         var p = items[opt.pick];
         if (p) chosen.push(Object.assign({}, p, { cost: opt.cost }));
       }
-      cb = Math.max(0, cb - Math.max(0, Math.floor(num(opt && opt.cost, 0))));
     }
     chosen.reverse();
     return {

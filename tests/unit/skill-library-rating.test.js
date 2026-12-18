@@ -97,7 +97,8 @@ test('missing rating metadata and level-dependent native uniques have no fixed S
 test('cached catalogs can use the API for career offers and still supply base ratings offline', async (t) => {
   const { master } = require('../../public/js/skill-data.js');
   const old = { id: 201432, name: 'Studious', grade_value: 85, need_skill_point: 120 };
-  const full = { ...old, rarity: 1, tag_id: '103/302/405', group_rate: 1 };
+  const prior = { ...old, rarity: 1, tag_id: '103/302/405', group_rate: 1 };
+  const full = { ...prior, evolution_types: ['late'] };
   const startingSkills = { 100001: [{ skill_id: full.id, need_rank: 0 }] };
   const requests = [];
   t.mock.method(global, 'fetch', async (url) => {
@@ -105,8 +106,8 @@ test('cached catalogs can use the API for career offers and still supply base ra
     const server = url.includes('global') ? 'global' : 'jp';
     const api = url.startsWith('/api/');
     if (api && server === 'jp') throw Error('offline');
-    const snapshot = { server, skills: [server === 'global' ? full : old] };
-    if (api) snapshot.career_card_skills = startingSkills;
+    const snapshot = { server, skills: [server === 'global' ? (api ? full : prior) : old] };
+    if (server === 'global') snapshot.career_card_skills = startingSkills;
     return { ok: true, json: async () => snapshot };
   });
   const updated = await master('global');

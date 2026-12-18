@@ -186,6 +186,7 @@ def master_catalog(server: Literal["global", "jp"]):
         "icon_id",
         "group_id",
         "group_rate",
+        "evolution_types",
     )
     return {
         **_master_metadata(snapshot),

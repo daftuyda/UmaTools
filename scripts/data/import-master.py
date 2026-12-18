@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import os
+import re
 import sqlite3
 import tempfile
 from contextlib import closing
@@ -12,6 +13,73 @@ from datetime import datetime, timezone
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
+
+# skill_upgrade_condition groups the IDs but doesn't include the skill predicate.
+# Match only known category 290 templates. All other conditions require game progress.
+SKILL_TAGS = {
+    101: ("front", "Front Runner", "逃げ"),
+    102: ("pace", "Pace Chaser", "先行"),
+    103: ("late", "Late Surger", "差し"),
+    104: ("end", "End Closer", "追込"),
+    201: ("sprint", "sprint race", "短距離"),
+    202: ("mile", "mile race", "マイル"),
+    203: ("medium", "medium race", "中距離"),
+    204: ("long", "long race", "長距離"),
+    501: ("turf", "turf race", "芝"),
+    502: ("dirt", "dirt race", "ダート"),
+}
+SKILL_CONDITIONS = {
+    **{f"{en} skills": kind for kind, en, _ in SKILL_TAGS.values()},
+    **{f"＜{jp}＞のスキル": kind for kind, _, jp in SKILL_TAGS.values()},
+    "passive skills": "passive",
+    "能力を引き出すスキル": "passive",
+    "skills that increase velocity": "velocity",
+    "速度が上がるスキル": "velocity",
+    "skills that increase acceleration": "acceleration",
+    "加速力が上がるスキル": "acceleration",
+    "skills that increase navigation": "navigation",
+    "コース取りがうまくなるスキル": "navigation",
+    "skills that recover endurance": "recovery",
+    "持久力が回復するスキル": "recovery",
+}
+EFFECT_TYPES = {9: "recovery", 22: "velocity", 27: "velocity", 28: "navigation", 31: "acceleration"}
+
+
+def skill_count_condition(text):
+    text = text.strip()
+    if text in ('Obtain the skill "Runaway"', "スキル「大逃げ」を所持する"):
+        return {"type": "runaway", "count": 1}
+    if match := re.fullmatch(r"Obtain at least ([1-9]\d*) (.+)", text):
+        count, label = match.groups()
+    elif match := re.fullmatch(r"(.+スキル)を([1-9]\d*)個以上所持する", text):
+        label, count = match.groups()
+    else:
+        return None
+    kind = SKILL_CONDITIONS.get(label)
+    return {"type": kind, "count": int(count)} if kind else None
+
+
+def evolution_types(skill):
+    if skill.get("disable_count_condition") or skill["grade_value"] <= 0:
+        return []
+    tags = set(str(skill.get("tag_id", "")).split("/"))
+    kinds = [kind for tag, (kind, _, _) in SKILL_TAGS.items() if str(tag) in tags]
+    if skill["id"] == 202051:
+        kinds.append("runaway")
+    elif skill.get("skill_category") == 0:
+        kinds.append("passive")
+    # A green Speed stat bonus isn't a velocity boost. Inspect the positive self
+    # effects so a mixed skill can count once toward each relevant condition.
+    for key, effect in skill.items():
+        if not key.startswith("ability_type_") or effect not in EFFECT_TYPES:
+            continue
+        slot = key.removeprefix("ability_type_")
+        if (
+            skill.get(f"target_type_{slot}") == 1
+            and skill.get(f"float_ability_value_{slot}", 0) > 0
+        ):
+            kinds.append(EFFECT_TYPES[effect])
+    return list(dict.fromkeys(kinds))
 
 
 def resolve_master(source):
@@ -29,7 +97,7 @@ def resolve_master(source):
     return candidates[0]
 
 
-def read_career_card_skills(database):
+def read_career_card_skills(database, condition_text=None):
     career_card_skills = {}
     for card_id, set_id, skill_id, need_rank, rarity in database.execute(
         """
@@ -79,9 +147,16 @@ def read_career_card_skills(database):
         groups = conditions.setdefault((card_id, parent, evolution), {})
         groups.setdefault(number, []).append(condition_id)
     for (card_id, parent, evolution), groups in conditions.items():
-        by_card_and_skill[(card_id, parent)].setdefault("evolutions", []).append(
-            {"skill_id": evolution, "condition_groups": list(groups.values())}
-        )
+        option = {"skill_id": evolution, "condition_groups": list(groups.values())}
+        purchases = {}
+        for alternatives in groups.values():
+            for condition_id in alternatives:
+                text = (condition_text or {}).get(condition_id, "")
+                if rule := skill_count_condition(text):
+                    purchases[str(condition_id)] = rule
+        if purchases:
+            option["skill_conditions"] = purchases
+        by_card_and_skill[(card_id, parent)].setdefault("evolutions", []).append(option)
     return career_card_skills
 
 
@@ -100,12 +175,11 @@ def export_master(source, server, output_dir, provenance=None):
             columns = {row[1] for row in database.execute("PRAGMA table_info(skill_data)")}
             if not {"id", "grade_value", "rarity"}.issubset(columns):
                 raise ValueError("Database is missing required skill_data columns")
-            names = {}
-            descriptions = {}
+            texts = {47: {}, 48: {}, 290: {}}
             for row in database.execute(
-                'SELECT category, "index", text FROM text_data WHERE category IN (47, 48)'
+                'SELECT category, "index", text FROM text_data WHERE category IN (47, 48, 290)'
             ):
-                (names if row[0] == 47 else descriptions)[row[1]] = row[2]
+                texts[row[0]][row[1]] = row[2]
             costs = dict(
                 database.execute("SELECT id, need_skill_point FROM single_mode_skill_need_point")
             )
@@ -113,14 +187,15 @@ def export_master(source, server, output_dir, provenance=None):
             for row in database.execute("SELECT * FROM skill_data ORDER BY id"):
                 skill = dict(row)
                 skill.update(
-                    name=names.get(row["id"], ""),
-                    description=descriptions.get(row["id"], ""),
+                    name=texts[47].get(row["id"], ""),
+                    description=texts[48].get(row["id"], ""),
                     need_skill_point=costs.get(row["id"]),
+                    evolution_types=evolution_types(skill),
                 )
                 skills.append(skill)
             if not skills or not any(skill["name"] for skill in skills):
                 raise ValueError("Refusing to publish an empty or unnamed skill catalog")
-            career_card_skills = read_career_card_skills(database)
+            career_card_skills = read_career_card_skills(database, texts[290])
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -136,7 +211,10 @@ def export_master(source, server, output_dir, provenance=None):
                 for key, value in (provenance or {}).items()
             )
         ):
-            if previous.get("career_card_skills") == career_card_skills:
+            if (
+                previous.get("career_card_skills") == career_card_skills
+                and previous.get("skills") == skills
+            ):
                 return target, len(skills), False
             same_source = previous["source"]
     payload = {

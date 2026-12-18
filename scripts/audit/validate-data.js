@@ -3,6 +3,7 @@
 
 const fs = require('node:fs');
 const path = require('node:path');
+const { isDeepStrictEqual } = require('node:util');
 
 const projectRoot = path.join(__dirname, '..', '..');
 const assetsRoot = path.join(projectRoot, 'public', 'assets');
@@ -121,10 +122,16 @@ for (const server of ['global', 'jp']) {
     ];
     if (
       core.source?.sha256 !== full.source?.sha256 ||
+      !isDeepStrictEqual(core.career_card_skills, full.career_card_skills) ||
       core.skills.length !== byId.size ||
       core.skills.some((skill) => {
         const raw = byId.get(skill.id);
-        return !raw || fields.some((key) => skill[key] !== (raw[key] ?? null));
+        return (
+          !raw ||
+          !Array.isArray(skill.evolution_types) ||
+          !isDeepStrictEqual(skill.evolution_types, raw.evolution_types) ||
+          fields.some((key) => skill[key] !== (raw[key] ?? null))
+        );
       })
     )
       failures.push(`master/${server}-core.json: compact records differ from the full snapshot`);

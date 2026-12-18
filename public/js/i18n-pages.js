@@ -243,6 +243,14 @@
       'optimizer.invalidImportJSON': 'Select a valid JSON file.',
       'optimizer.careerOwnedSummary': 'Learned skills ({count}) · {score} rating · {names}',
       'optimizer.careerOwnedEmpty': 'No learned skills.',
+      'optimizer.evo.needs': 'Needs {skills} in this build',
+      'optimizer.evo.or': 'or',
+      'optimizer.evo.velocity': 'Velocity',
+      'optimizer.evo.acceleration': 'Acceleration',
+      'optimizer.evo.recovery': 'Recovery',
+      'optimizer.evo.navigation': 'Navigation',
+      'optimizer.evo.passive': 'Passive',
+      'optimizer.evo.runaway': 'Runaway',
       'optimizer.getSkillTreeJSON': 'Get skill_tree.json',
       'optimizer.skillTreeHelpTitle': 'Get skill_tree.json',
       'optimizer.skillTreeHelpIntro':
@@ -738,6 +746,7 @@
       'teamTrials.evoActivation':
         'For {cost} SP, this earns an estimated {selected} activation points versus {alternative} for {name}.',
       'teamTrials.evoRequired': 'This skill is marked as required.',
+      'teamTrials.evoNeedsSkills': 'This build does not meet the skill requirements for {name}.',
       'teamTrials.evoCompare':
         'For {cost} SP, the alternative {name} has an estimated {alternative} activation points.',
       'teamTrials.evoBudget':
@@ -1035,6 +1044,14 @@
       'optimizer.invalidImportJSON': '有効なJSONファイルを選択してください。',
       'optimizer.careerOwnedSummary': '習得済みスキル（{count}件）· 評価点 {score} · {names}',
       'optimizer.careerOwnedEmpty': '習得済みスキルはありません。',
+      'optimizer.evo.needs': '進化にあと{skills}が必要です',
+      'optimizer.evo.or': 'または',
+      'optimizer.evo.velocity': '速度アップ',
+      'optimizer.evo.acceleration': '加速力アップ',
+      'optimizer.evo.recovery': '持久力回復',
+      'optimizer.evo.navigation': 'コース取り',
+      'optimizer.evo.passive': '能力アップ',
+      'optimizer.evo.runaway': '大逃げ',
       'optimizer.getSkillTreeJSON': 'skill_tree.jsonを取得',
       'optimizer.skillTreeHelpTitle': 'skill_tree.jsonを取得',
       'optimizer.skillTreeHelpIntro':
@@ -1518,6 +1535,7 @@
       'teamTrials.evoActivation':
         '{cost} SP での発動スコアの期待値は {selected} 点です。{name} は {alternative} 点です。',
       'teamTrials.evoRequired': '必須スキルとして指定されています。',
+      'teamTrials.evoNeedsSkills': 'この構成では{name}の進化に必要なスキルが足りません。',
       'teamTrials.evoCompare':
         '同じ {cost} SP で取得できる {name} の発動スコアの期待値は {alternative} 点です。',
       'teamTrials.evoBudget':

@@ -119,28 +119,65 @@
     return new Set(value);
   }
 
-  function completedEvolutionConditions(records) {
-    const complete = new Set();
-    if (records === undefined || records === null) return complete;
+  function evolutionProgress(records) {
+    const progress = new Map();
+    if (records === undefined || records === null) return progress;
     if (!Array.isArray(records))
       throw new Error('The career turn needs a valid evolution progress list.');
-    const seen = new Set();
     for (const record of records) {
       const id = record?.condition_id;
       if (
         !Number.isSafeInteger(id) ||
         id < 1 ||
-        seen.has(id) ||
+        progress.has(id) ||
         !Number.isSafeInteger(record.current_count) ||
         record.current_count < 0 ||
         !Number.isSafeInteger(record.total_count) ||
         record.total_count < 0
       )
         throw new Error('The career turn contains invalid evolution condition progress.');
-      seen.add(id);
-      if (record.total_count > 0 && record.current_count >= record.total_count) complete.add(id);
+      progress.set(id, {
+        completed: record.total_count > 0 && record.current_count >= record.total_count,
+        count: record.total_count > 0 ? record.current_count : 0,
+      });
     }
-    return complete;
+    return progress;
+  }
+
+  function skillFamiliesByType(skills) {
+    const families = new Map();
+    for (const skill of skills) {
+      for (const type of skill.evolution_types || []) {
+        if (!families.has(type)) families.set(type, new Set());
+        families.get(type).add(skill.group_id);
+      }
+    }
+    return families;
+  }
+
+  // Each group needs one alternative. Only skill predicates can change at the shop.
+  // Return null for a blocked evolution, [] for one already unlocked, or the
+  // additional counts that a particular purchase plan must meet.
+  function remainingRequirements(evolution, progress, owned, available) {
+    const requirements = [];
+    groups: for (const group of evolution.condition_groups) {
+      if (group.some((id) => progress.get(id)?.completed)) continue;
+      const alternatives = [];
+      for (const id of group) {
+        const rule = evolution.skill_conditions?.[id];
+        if (!rule) continue;
+        const { type, count } = rule;
+        // The turn's progress includes learned skills. Don't add them a second time.
+        const held = owned.get(type);
+        const remaining = count - Math.max(progress.get(id)?.count || 0, held?.size || 0);
+        if (remaining <= 0) continue groups;
+        const possible = [...(available.get(type) || [])].filter((key) => !held?.has(key));
+        if (possible.length >= remaining) alternatives.push({ type, count: remaining });
+      }
+      if (!alternatives.length) return null;
+      requirements.push(alternatives);
+    }
+    return requirements;
   }
 
   function parseOptimizer(payload, catalogSkills, careerCardSkills) {
@@ -200,7 +237,7 @@
     // The turn lists earned hints separately from the card's starting and awakening skills.
     // Both sources may unlock the same purchase. Only an actual tip grants a discount.
     const evolutionOptions = [];
-    const completed = completedEvolutionConditions(runner.skill_upgrade_info_array);
+    const progress = evolutionProgress(runner.skill_upgrade_info_array);
     const learned = new Set(state.skillIds);
     if (careerCardSkills !== undefined || runner.card_id !== undefined) {
       const cardId = integerInRange(runner.card_id, 'card ID', 1, Number.MAX_SAFE_INTEGER);
@@ -242,11 +279,8 @@
             throw new Error(
               `The selected server's game catalog has invalid evolutions for card ${cardId}.`
             );
-          if (
-            !disabled.has(evolution.skill_id) &&
-            groups.every((alternatives) => alternatives.some((id) => completed.has(id)))
-          )
-            evolutionOptions.push({ parentId: skill.id, skillId: evolution.skill_id });
+          if (!disabled.has(evolution.skill_id))
+            evolutionOptions.push({ parentId: skill.id, evolution });
         }
       }
     }
@@ -285,15 +319,27 @@
       id: skill.id,
       level: levels.get(`${skill.group_id}/${skill.rarity}`) ?? 0,
     }));
-    const eligibleEvolutions = evolutionOptions.filter(
-      ({ parentId }) => learned.has(parentId) || candidates.has(byId.get(parentId))
+    const eligibleEvolutions = [];
+    const conditionalEvolutions = [];
+    const owned = skillFamiliesByType(
+      [state.nativeSkillId, ...state.skillIds].map((id) => byId.get(id))
     );
+    const available = skillFamiliesByType(candidates);
+    for (const { parentId, evolution } of evolutionOptions) {
+      if (!learned.has(parentId) && !candidates.has(byId.get(parentId))) continue;
+      const requirements = remainingRequirements(evolution, progress, owned, available);
+      if (!requirements) continue;
+      const option = { parentId, skillId: evolution.skill_id };
+      if (requirements.length) conditionalEvolutions.push({ ...option, requirements });
+      else eligibleEvolutions.push(option);
+    }
     return {
       ...state,
       budget,
       fastLearner,
       hints,
       eligibleEvolutions,
+      conditionalEvolutions,
       hintGroupCount: levels.size,
     };
   }

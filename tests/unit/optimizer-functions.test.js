@@ -2,6 +2,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const path = require('node:path');
 const vm = require('node:vm');
+const evolutionPlanner = require('../../public/js/evolution-planner');
 
 function loadFunctions(file, names, globals = {}) {
   const source = fs.readFileSync(path.join(__dirname, '../../public/js', file), 'utf8');
@@ -18,6 +19,7 @@ const rating = loadFunctions(
   'optimizer.js',
   ['buildCareerGroups', 'buildGroups', 'optimizeGrouped', 'optimizeRatingBuild'],
   {
+    window: { EvolutionPlanner: evolutionPlanner },
     normalize: (x) =>
       String(x || '')
         .trim()
@@ -27,18 +29,20 @@ const rating = loadFunctions(
   }
 );
 const team = loadFunctions('team-trials-optimizer.js', ['buildGroups', 'optimizeGroups'], {
+  evolutionPlanner,
   isGold: (x) => x === 'gold' || x === 'golden',
   num: (x, fallback) => (Number.isFinite(Number(x)) ? Number(x) : fallback),
 });
 
 // Independent exhaustive oracle: enumerate all combinations, reject missing requirements,
 // then maximize the objective and minimize spend. No dynamic-programming code is reused.
-function exhaustive(groups, items, budget) {
+function exhaustive(groups, items, budget, allowed = () => true) {
   let best = null;
   function visit(index, cost, score, selected) {
     if (cost > budget) return;
     if (index === groups.length) {
       if (items.some((item, i) => item.required && !selected.has(i))) return;
+      if (!allowed(selected)) return;
       if (!best || score > best.score || (score === best.score && cost < best.cost))
         best = { score, cost };
       return;
@@ -111,6 +115,85 @@ for (const [budget, gain, used] of [
   assert.equal(plan.used, used);
 }
 assert.equal(rating.optimizeRatingBuild(careerFamily.slice(1), 160).best, 0);
+
+// The evolution has no SP cost. Its prerequisite and parent are a single mile skill.
+const purchase = (skillId, cost, score, evolutionTypes = [], extra = {}) => ({
+  id: String(skillId),
+  skillId,
+  cost,
+  score,
+  ratingScore: score,
+  careerGroup: skillId,
+  careerRank: 1,
+  careerHeldRank: 0,
+  evolutionTypes,
+  ...extra,
+});
+const mileSkills = [
+  purchase(200682, 160, 239, ['mile'], { careerGroup: 20068 }),
+  purchase(200681, 160, 559, ['mile'], { careerGroup: 20068, careerRank: 2 }),
+  purchase(100402211, 0, 696, ['mile'], {
+    careerGroup: 20068,
+    careerRank: 2,
+    careerEvoParent: 200681,
+    evolutionRequirements: [[{ type: 'mile', count: 2 }]],
+  }),
+  purchase(201082, 160, 239, ['mile']),
+  purchase(201101, 126, 288, ['medium']),
+];
+for (const original of [mileSkills, [...mileSkills].reverse()]) {
+  for (const [budget, score, spent] of [
+    [320, 559, 320],
+    [479, 847, 446],
+    [480, 935, 480],
+  ]) {
+    const plan = rating.optimizeRatingBuild(original, budget);
+    assert.equal(plan.best, score);
+    assert.equal(plan.used, spent);
+    assert.equal(
+      plan.chosen.some((x) => x.skillId === 100402211),
+      budget === 480
+    );
+    assert.equal(
+      plan.chosen.some((x) => x.skillId === 201082),
+      budget === 480
+    );
+  }
+}
+const lockedEvolution = mileSkills.map((item) => ({
+  ...item,
+  required: item.skillId === 100402211,
+}));
+assert.equal(rating.optimizeRatingBuild(lockedEvolution, 479).error, 'required_unreachable');
+assert.equal(rating.optimizeRatingBuild(lockedEvolution, 480).best, 935);
+
+// Two different golds and a single additional purchase can jointly satisfy both
+// evolutions, including an alternative condition. Neither gold can evolve alone.
+const joint = [
+  purchase(1, 100, 400, ['mile']),
+  purchase(2, 100, 400, ['front']),
+  purchase(3, 0, 550, ['mile'], {
+    careerGroup: 1,
+    careerEvoParent: 1,
+    evolutionRequirements: [
+      [{ type: 'mile', count: 2 }],
+      [
+        { type: 'pace', count: 2 },
+        { type: 'front', count: 1 },
+      ],
+    ],
+  }),
+  purchase(4, 0, 550, ['front'], {
+    careerGroup: 2,
+    careerEvoParent: 2,
+    evolutionRequirements: [[{ type: 'velocity', count: 1 }], [{ type: 'mile', count: 2 }]],
+  }),
+  purchase(5, 50, 100, ['mile', 'velocity']),
+  purchase(6, 50, 200),
+];
+assert.equal(rating.optimizeRatingBuild(joint, 200).best, 800);
+assert.equal(rating.optimizeRatingBuild(joint, 250).best, 1200);
+assert.equal(rating.optimizeRatingBuild(joint.slice().reverse(), 250).best, 1200);
 
 // Required gold: lower cost is already included; its rating must not be added twice.
 let items = fixture(300).map((x) => ({ ...x, required: x.id === 'gold' }));
@@ -286,6 +369,61 @@ for (let trial = 0; trial < 300; trial++) {
   );
   assert.equal(actual.used, expected.cost);
 }
+// Exhaustive check of coupled purchase decisions, including locks, shared counts,
+// alternative ways to evolve, zero costs, and Team Trials secondary objectives.
+for (let trial = 0; trial < 300; trial++) {
+  const skills = [];
+  const types = ['mile', 'velocity', 'front'];
+  const rule = () => ({ type: types[random(3)], count: 1 + random(3) });
+  const groups = Array.from({ length: 6 }, (_, family) => {
+    const options = [{ none: true, items: [] }];
+    for (let rank = 1; rank <= (family < 2 ? 2 : 1); rank++) {
+      const index = skills.length;
+      const value = random(5);
+      const sv = random(4);
+      const consistency = random(3);
+      const rating = random(10);
+      const skill = {
+        id: String(index),
+        cost: random(16),
+        score: value * 1e6 + sv * 1e4 + consistency * 100 + rating,
+        evolutionTypes: types.filter(() => random(3) === 0),
+        evolutionRequirements: rank === 2 ? [[rule(), rule()], [rule()]] : undefined,
+        required: random(17) === 0,
+      };
+      skills.push(skill);
+      options.push({ ...skill, pick: index, items: [index], value, sv, consistency, rating });
+    }
+    return options;
+  });
+  function legal(picks) {
+    return picks.every((skill) =>
+      (skill.evolutionRequirements || []).every((group) =>
+        group.some(
+          ({ type, count }) => picks.filter((s) => s.evolutionTypes.includes(type)).length >= count
+        )
+      )
+    );
+  }
+  const budget = random(50);
+  const expected = exhaustive(groups, skills, budget, (indices) =>
+    legal(Array.from(indices, (i) => skills[i]))
+  );
+  for (const solve of [rating.optimizeGrouped, team.optimizeGroups]) {
+    const result = solve(groups, skills, budget);
+    if (!expected) assert.equal(result.error, 'required_unreachable');
+    else {
+      assert(legal(result.chosen));
+      assert.equal(
+        result.chosen.reduce((n, skill) => n + skill.score, 0),
+        expected.score
+      );
+      assert.equal(result.used, expected.cost);
+    }
+  }
+}
+console.log('Conditional evolution plans matched exhaustive search in both solvers.');
+
 // Check actual cost function against integer percentage arithmetic at every hint level.
 const costs = loadFunctions('optimizer.js', ['calculateDiscountedCost'], {
   HINT_DISCOUNTS: { 0: 0, 1: 0.1, 2: 0.2, 3: 0.3, 4: 0.35, 5: 0.4 },

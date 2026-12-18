@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v99';
+const CACHE_VERSION = 'v100';
 const STATIC_CACHE = `umatools-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `umatools-runtime-${CACHE_VERSION}`;
 
@@ -26,6 +26,7 @@ const STATIC_ASSETS = [
   '/js/hints.js',
   '/js/random.js',
   '/js/optimizer.js',
+  '/js/evolution-planner.js',
   '/js/career-turn-import.js',
   '/js/career-skill-library.js',
   '/js/calculator.js',

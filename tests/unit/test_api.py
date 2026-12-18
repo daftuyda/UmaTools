@@ -105,6 +105,7 @@ class BundledApiTests(unittest.TestCase):
             "icon_id",
             "group_id",
             "group_rate",
+            "evolution_types",
         }
         for server in ("global", "jp"):
             with self.subTest(server=server):
@@ -114,6 +115,12 @@ class BundledApiTests(unittest.TestCase):
                 self.assertEqual(data["server"], server)
                 self.assertEqual(len(data["skills"]), data["skill_count"])
                 self.assertEqual(set(data["skills"][0]), fields)
+                maru = data["career_card_skills"]["100402"]
+                maven = next(entry for entry in maru if entry["skill_id"] == 200681)
+                self.assertEqual(
+                    maven["evolutions"][0]["skill_conditions"],
+                    {"10040205": {"type": "mile", "count": 2}},
+                )
                 static = PROJECT_ROOT / "public/assets/master" / f"{server}-core.json"
                 self.assertEqual(data, json.loads(static.read_text(encoding="utf-8")))
 
@@ -174,6 +181,46 @@ class BundledApiTests(unittest.TestCase):
 
 
 class MasterImportTests(unittest.TestCase):
+    def test_evolution_skill_counts_use_the_condition_text_and_actual_skill_effects(self):
+        importer = runpy.run_path(str(PROJECT_ROOT / "scripts/data/import-master.py"))
+        condition = importer["skill_count_condition"]
+        self.assertEqual(
+            condition("Obtain at least 2 mile race skills"), {"type": "mile", "count": 2}
+        )
+        self.assertEqual(
+            condition("＜マイル＞のスキルを2個以上所持する"), {"type": "mile", "count": 2}
+        )
+        self.assertEqual(
+            condition("Obtain at least 3 skills that increase velocity"),
+            {"type": "velocity", "count": 3},
+        )
+        self.assertEqual(condition("スキル「大逃げ」を所持する"), {"type": "runaway", "count": 1})
+        self.assertIsNone(condition("Win at least 2 graded mile races"))
+        self.assertIsNone(condition("Obtain at least 2 unknown skills"))
+
+        types = importer["evolution_types"]
+        skill = {
+            "id": 1,
+            "tag_id": "101/202/401/403/502",
+            "grade_value": 217,
+            "ability_type_1_1": 27,
+            "float_ability_value_1_1": 1500,
+            "target_type_1_1": 1,
+            "ability_type_1_2": 31,
+            "float_ability_value_1_2": 1000,
+            "target_type_1_2": 1,
+            "ability_type_2_1": 9,
+            "float_ability_value_2_1": -100,
+            "target_type_2_1": 1,
+        }
+        self.assertCountEqual(types(skill), ["front", "mile", "dirt", "velocity", "acceleration"])
+        self.assertEqual(types({**skill, "disable_count_condition": 1}), [])
+        self.assertEqual(types({**skill, "grade_value": -100}), [])
+        self.assertEqual(
+            types({"id": 2, "tag_id": "401/608", "grade_value": 129, "skill_category": 0}),
+            ["passive"],
+        )
+
     def test_card_awakening_and_evolution_condition_groups(self):
         importer = runpy.run_path(str(PROJECT_ROOT / "scripts/data/import-master.py"))
         db = sqlite3.connect(":memory:")
@@ -191,7 +238,9 @@ class MasterImportTests(unittest.TestCase):
             INSERT INTO skill_upgrade_condition VALUES
                 (73, 61, 2, 1), (72, 61, 1, 2), (71, 61, 1, 1), (74, 62, 1, 1);
         """)
-        result = importer["read_career_card_skills"](db)
+        result = importer["read_career_card_skills"](
+            db, {71: "Win at least 2 graded mile races", 72: "Obtain at least 2 mile race skills"}
+        )
         self.assertEqual(result["92"], [])
         starting, gold = result["91"]
         self.assertEqual(starting, {"skill_id": 21, "need_rank": 0})
@@ -201,7 +250,11 @@ class MasterImportTests(unittest.TestCase):
                 "skill_id": 31,
                 "need_rank": 3,
                 "evolutions": [
-                    {"skill_id": 41, "condition_groups": [[71, 72], [73]]},
+                    {
+                        "skill_id": 41,
+                        "condition_groups": [[71, 72], [73]],
+                        "skill_conditions": {"72": {"type": "mile", "count": 2}},
+                    },
                     {"skill_id": 42, "condition_groups": [[74]]},
                 ],
             },

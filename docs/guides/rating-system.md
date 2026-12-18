@@ -279,7 +279,7 @@ If a user manually types a cost value into the cost field (rather than letting i
 
 ## 6. Skill Dependencies
 
-Skills are not always independent. Three types of dependencies exist, and the optimizer handles each differently.
+A purchase can require a lower skill, replace an earlier version, or help unlock an evolution.
 
 ### Gold + Lower Linking
 
@@ -316,6 +316,23 @@ Some skills have a parent skill that must be taken first. If a child skill is se
 1. Skip both
 2. Take parent only
 3. Take parent + child (combined cost, child's score counts)
+
+### Evolutions in an imported career
+
+Use **Import career turn** to plan evolutions for your trainee. The optimizer reads the
+trainee's awakening skills and progress. It checks which remaining skill requirements
+the build can meet within your budget. Race wins, stats, and events still depend on
+the imported turn.
+
+For example, Summer Maruzensky needs two graded mile wins and two mile skills to
+evolve Mile Maven into Queen of the Stage. Mile Maven and Speed Eater count as two
+mile skills. Productive Plan and Mile Maven together count as one because the gold
+replaces Productive Plan.
+
+At A mile aptitude, Queen of the Stage replaces Mile Maven's 559 rating with 696.
+The evolution costs no extra skill points. If you already own Mile Maven, the
+optimizer adds only the 137-point increase. Lock the evolution to require a build
+that also pays for the missing skills.
 
 ---
 
@@ -382,9 +399,9 @@ The core optimizer uses **dynamic programming** to solve a bounded 0/1 knapsack 
 
 6. **Backtrack**: Starting from `choice[G][B]`, walk backwards through the groups to reconstruct which option was chosen for each group.
 
-7. **Add remaining required items**: If any required items were not picked up during backtracking, add them to the result with their original cost and score.
+7. **Check evolutions.** If a chosen evolution lacks a qualifying skill, the optimizer compares alternative builds. It tracks the remaining skill counts and points spent together. A lower-scoring purchase can win when it unlocks a higher-scoring evolution.
 
-8. **Error handling**: If required skills exceed the budget, the optimizer returns an error (`required_unreachable`).
+8. **Report infeasible builds.** The optimizer returns `required_unreachable` if no build within the budget meets all required purchases and evolution conditions.
 
 #### Memory Optimization
 
@@ -401,7 +418,7 @@ for each group g:
     reset dpCurr to NEG
 ```
 
-After the loop completes, `dpPrev[B]` contains the maximum achievable score within the full budget.
+After the loop completes, `dpPrev[B]` gives the best score before the evolution check.
 
 ### Auto Build (Ideal Build)
 
