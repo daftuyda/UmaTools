@@ -121,7 +121,7 @@
   const {
     normalize,
     updateAffinityStyles,
-    getBucketForSkill,
+    getBucketForTarget,
     getAffinityRoleGroups,
     evaluateSkillScore,
   } = RatingShared.createAffinityHelpers(cfg);
@@ -140,8 +140,11 @@
   let careerCatalog = null;
   let careerRegion = '';
   let careerLibrary = new Map();
+  let manualCatalog = null;
+  const manualIdsByJP = new Map();
   let careerContext = null; // Game IDs and any remaining skill counts, never the raw turn.
   let evosByParentName = new Map(); // normalized parent name -> [evo skill objects]
+  let evosByParentId = new Map();
   let _restoringState = false; // suppress save/optimize during state restoration
   let _initComplete = false; // prevent saves before state is loaded
   let allSkillNames = [];
@@ -485,9 +488,14 @@
         if (!Array.isArray(list) || !list.length) continue;
         cachedRawSkillsList = list;
         const region = requestedLanguage === 'jp' ? 'jp' : 'global';
-        const catalog = await window.SkillData.master(region);
+        const [catalog, fallback] = await Promise.all([
+          window.SkillData.master(region),
+          region === 'global' ? window.SkillData.master('jp') : null,
+        ]);
         if (requestedLanguage !== getSkillLanguage()) return false;
         careerCatalog = catalog;
+        manualCatalog = window.EvolutionPlanner.manualCatalog(catalog, fallback);
+        manualIdsByJP.clear();
         careerRegion = region;
         careerLibrary = window.CareerSkillLibrary.build(catalog?.skills || [], list, region);
         for (const skill of catalog?.skills || []) {
@@ -579,6 +587,8 @@
           }
           const entryId = entry?.id != null ? entry.id : null;
           const geneId = entry?.gene_version?.id != null ? entry.gene_version.id : entryId;
+          // Free evolutions have no SP entry. Resolve them independently of costs.
+          if (entry.jpname) manualIdsByJP.set(normalize(entry.jpname), geneId);
           registerAliasNames(names, entryId);
           registerAliasNames(geneNames, geneId);
           const indexNames = names.length ? names : [];
@@ -733,7 +743,7 @@
     const groups = getAffinityRoleGroups(item.checkType);
     if (!groups.length) return includeGeneral;
     return groups.every((roles) =>
-      roles.some((role) => targetSet.has(role) && getBucketForSkill(role) === 'good')
+      roles.some((role) => targetSet.has(role) && getBucketForTarget(role) === 'good')
     );
   }
 
@@ -803,6 +813,97 @@
       return requirements.length > 1 && labels.length > 1 ? '(' + label + ')' : label;
     });
     return t('optimizer.evo.needs', { skills: groups.join(' + ') });
+  }
+
+  function manualEligibility(skill, row) {
+    const met = new Set((row?.dataset.metAlternatives || '').split(','));
+    const substitute = skill.evolution.alternatives.find((s) =>
+      met.has(skill.skillId + '--' + s.id)
+    );
+    if (substitute) return { requirements: [], scenario: substitute };
+    const requirements = skill.evolution.groups.flatMap(({ rules, other }, i) => {
+      if (!rules.length || (other.length && met.has(skill.skillId + '-' + i))) return [];
+      return [rules];
+    });
+    return { requirements, scenario: skill.evolution.scenario };
+  }
+
+  // In manual mode the player confirms the career prerequisites by checking
+  // the evolution. A race/event alternative can also replace a skill count.
+  function showManualRequirements(container, row, skill) {
+    container.replaceChildren();
+    const { requirements, scenario } = manualEligibility(skill, row);
+    if (scenario?.limit) {
+      const cap = document.createElement('div');
+      cap.textContent = t('optimizer.evo.limit', { name: scenario.name, count: scenario.limit });
+      container.append(cap);
+    }
+    if (skill.evolution.alternatives.length) {
+      const details = document.createElement('details');
+      const summary = document.createElement('summary');
+      summary.textContent = scenario?.name || t('optimizer.evo.scenario');
+      details.append(summary);
+      for (const alt of skill.evolution.alternatives) {
+        const label = document.createElement('label');
+        const box = document.createElement('input');
+        box.type = 'checkbox';
+        box.dataset.scenario = String(alt.id);
+        box.checked = scenario?.id === alt.id;
+        box.addEventListener('change', () => {
+          const prefix = skill.skillId + '--';
+          const saved = (row.dataset.metAlternatives || '')
+            .split(',')
+            .filter((k) => k && !k.startsWith(prefix));
+          if (box.checked) saved.push(prefix + alt.id);
+          row.dataset.metAlternatives = saved.join(',');
+          showManualRequirements(container, row, skill);
+          container.querySelector('details').open = true;
+          container.querySelector('[data-scenario="' + alt.id + '"]').focus();
+          saveState();
+          autoOptimizeDebounced();
+        });
+        label.append(
+          box,
+          ' ' + alt.name + ' · ' + alt.goals.join(' ' + t('optimizer.evo.or') + ' ')
+        );
+        details.append(label);
+      }
+      container.append(details);
+      if (scenario) return;
+    }
+    if (requirements.length) {
+      const needed = document.createElement('div');
+      needed.textContent = evolutionRequirementLabel(requirements);
+      container.append(needed);
+    }
+    skill.evolution.groups.forEach(({ rules, other }, i) => {
+      if (!other.length) return;
+      const text = other.join(' ' + t('optimizer.evo.or') + ' ');
+      if (!rules.length) {
+        const note = document.createElement('div');
+        note.textContent = t('optimizer.evo.confirm', { condition: text });
+        container.append(note);
+        return;
+      }
+      const key = skill.skillId + '-' + i;
+      const label = document.createElement('label');
+      const box = document.createElement('input');
+      box.type = 'checkbox';
+      box.className = 'evo-alternative';
+      box.checked = (row.dataset.metAlternatives || '').split(',').includes(key);
+      box.addEventListener('change', () => {
+        const met = new Set((row.dataset.metAlternatives || '').split(',').filter(Boolean));
+        if (box.checked) met.add(key);
+        else met.delete(key);
+        row.dataset.metAlternatives = [...met].join(',');
+        showManualRequirements(container, row, skill);
+        container.querySelector('.evo-alternative')?.focus();
+        saveState();
+        autoOptimizeDebounced();
+      });
+      label.append(box, ' ' + t('optimizer.evo.alternative', { condition: text }));
+      container.append(label);
+    });
   }
 
   function getCareerRowSkill(row, name) {
@@ -958,7 +1059,8 @@
         .map((cb) => cb.dataset.evoName)
         .filter(Boolean);
       const evoSuffix = evoNames.map((n) => `|E${n}`).join('');
-      rows.push(`${name}=${cost}${hintSuffix}${reqSuffix}${evoSuffix}`);
+      const met = row.dataset.metAlternatives ? '|M' + row.dataset.metAlternatives : '';
+      rows.push(`${name}=${cost}${hintSuffix}${reqSuffix}${evoSuffix}${met}`);
     });
     return rows.join('\n');
   }
@@ -989,6 +1091,8 @@
         let costText = (costRaw || '').trim();
         let hintLevel = 0;
         let required = false;
+        const met = costText.match(/\|M([0-9,-]+)$/);
+        if (met) costText = costText.slice(0, met.index);
         // Parse evo suffixes
         const evoMatches = costText.match(/\|E([^|]+)/g) || [];
         const checkedEvos = evoMatches.map((m) => m.slice(2).trim()).filter(Boolean);
@@ -1017,6 +1121,7 @@
           requiredToggle.checked = required;
           row.classList.toggle('required', required);
         }
+        if (met) row.dataset.metAlternatives = met[1];
         // Store pending evo selections on the row for later restoration
         if (checkedEvos.length) {
           row.dataset.pendingEvos = JSON.stringify(checkedEvos);
@@ -1807,12 +1912,21 @@
     const evoFamilies = new Set(
       items.filter((it) => it.careerEvoParent && included(it)).map((it) => it.careerGroup)
     );
-    const candidates = items.filter((it) => {
-      if (included(it)) return true;
-      if (it.careerEvoParent || !evoFamilies.has(it.careerGroup)) return false;
-      it.careerPrerequisiteOnly = true;
-      return true;
-    });
+    const prerequisites = new Set();
+    for (const it of items) {
+      if (!it.parentEvoId || !included(it)) continue;
+      const parent = itemById.get(it.parentEvoId);
+      const lower = itemById.get(parent?.lowerRowId);
+      for (const step of [parent, lower, itemById.get(lower?.circleRowId)]) {
+        if (step) prerequisites.add(step.id);
+      }
+    }
+    const candidates = [];
+    for (const it of items) {
+      if (included(it)) candidates.push(it);
+      else if (prerequisites.has(it.id) || (!it.careerEvoParent && evoFamilies.has(it.careerGroup)))
+        candidates.push({ ...it, prerequisiteOnly: true });
+    }
     if (!candidates.length) {
       setAutoStatus(t('optimizer.noMatchingRows'), true);
       return;
@@ -2196,12 +2310,14 @@
   }
 
   function getEvosForSkill(skillName) {
+    const skill = findSkillByName(skillName);
+    const known = evosByParentId.get(skill?.gameId);
+    if (known) return known;
     const key = normalize(skillName);
     const direct = key ? evosByParentName.get(key) : null;
     if (direct?.length) return direct;
     // JP CSV: evo_parents are in JP but skill.name may be EN (swapped to localized_name).
     // Try all name variants to find the match.
-    const skill = findSkillByName(skillName);
     if (!skill) return [];
     for (const alias of skill.aliasNames || []) {
       const ak = normalize(alias);
@@ -2432,15 +2548,24 @@
           if (meta) break;
         }
       }
+      const isUnique = type === 'ius' || type.includes('ius');
+      // Some JP names are entirely Latin text (for example, Frontier Spirit).
+      const jpId = manualIdsByJP.get(normalize(jpLookupName || rawName));
+      const inherited = isUnique && manualCatalog?.evolutions.get(jpId);
+      if (inherited) {
+        const baseSkill = careerCatalog?.byId.get(String(inherited.parentId));
+        if (baseSkill) meta = { id: baseSkill.id, cost: baseSkill.need_skill_point };
+      }
       const resolvedCost =
         meta && typeof meta.cost === 'number' ? meta.cost : isNaN(baseCost) ? undefined : baseCost;
-      const isUnique = type === 'ius' || type.includes('ius');
       const parents = !isUnique && Array.isArray(meta?.parents) ? meta.parents : [];
       const lowerSkillId =
         !isUnique && Array.isArray(meta?.versions) && meta.versions.length
           ? String(meta.versions[0])
           : '';
-      const skillId = meta?.id;
+      const gameId = inherited?.parentId || jpId || meta?.id;
+      const skillId = isEvo ? gameId : meta?.id;
+      const evolution = isEvo && manualCatalog?.evolutions.get(gameId);
       // On EN server: skip fan-only skills whose name collides with an officially translated skill
       if (!isJPCSV && !localizedName && officiallyLocalizedNames.has(normalize(name))) {
         filteredOut++;
@@ -2461,6 +2586,12 @@
         checkType: checkTypeRaw,
         parentIds: parents,
         skillId,
+        gameId,
+        evolution,
+        evolutionTypes: manualCatalog?.types.get(evolution?.parentId || gameId),
+        evolutionRequirements: evolution
+          ? evolution.groups.map((group) => group.rules).filter((rules) => rules.length)
+          : undefined,
         lowerSkillId,
         isEvo,
         evoParentNames,
@@ -2508,11 +2639,38 @@
       }
     }
 
-    // ── Build reverse evo lookup: parent name → evo skills ──
+    // Evolved inherited uniques share the base skill's name and have no separate CSV row.
+    for (const option of careerCatalog?.other_evolutions || []) {
+      if (!option.card_id) continue;
+      const parent = catMap.ius?.find((s) => s.gameId === option.parent_id);
+      const evolved = careerLibrary.get(option.skill_id);
+      if (!parent || !evolved) continue;
+      catMap.evo.push({
+        ...evolved,
+        name: parent.name + ' (Evo)',
+        jpName: evolved.jpName + '（進化）',
+        category: 'evo',
+        isEvo: true,
+        aliasNames: [],
+        localizedName: '',
+        gameId: option.skill_id,
+        evoParentNames: [parent.name],
+        evolution: manualCatalog.evolutions.get(option.skill_id),
+        evolutionTypes: parent.evolutionTypes,
+      });
+    }
+    // Prefer game IDs even if a CSV parent is missing, translated or ambiguous.
+    evosByParentId = new Map();
     const nextEvosByParent = new Map();
     for (const list of Object.values(catMap)) {
       for (const skill of list) {
         if (!skill.isEvo || !Array.isArray(skill.evoParentNames)) continue;
+        const parentId = skill.evolution?.parentId;
+        if (parentId) {
+          if (!evosByParentId.has(parentId)) evosByParentId.set(parentId, []);
+          evosByParentId.get(parentId).push(skill);
+          continue;
+        }
         skill.evoParentNames.forEach((parentName) => {
           const key = normalize(parentName);
           if (!key) return;
@@ -3186,7 +3344,9 @@
 
     function ensureLinkedLowerForGold(category, { allowCreate = true } = {}) {
       if (row.dataset.parentGoldId) return;
-      const isGold = isGoldCategory(category);
+      // Runaway has no lower skill. A blank linked row would absorb the next purchase.
+      const isGold =
+        isGoldCategory(category) && findSkillByName(skillInput.value)?.gameId !== 202051;
       const currentLinkedId = row.dataset.lowerRowId;
       if (!isGold) {
         if (currentLinkedId) {
@@ -3383,7 +3543,8 @@
     function createHiddenEvoRow(evoSkill) {
       const evoRow = makeRow();
       evoRow.classList.add('linked-lower');
-      evoRow.dataset.parentEvoId = id;
+      evoRow.dataset.parentEvoId = row.dataset.rowId;
+      if (evoSkill.skillId) evoRow.dataset.evoSkillId = String(evoSkill.skillId);
       const evoInput = evoRow.querySelector('.skill-name');
       if (evoInput) evoInput.value = evoSkill.name;
       const evoCostEl = evoRow.querySelector('.cost');
@@ -3456,8 +3617,10 @@
         evoContainer.dataset.empty = 'true';
         return;
       }
-      const isGold = skill && isGoldCategory(skill.category);
-      const evos = isGold ? getEvosForSkill(skill.name) : [];
+      const evos =
+        skill && (isGoldCategory(skill.category) || skill.category === 'ius')
+          ? evosByParentId.get(skill.gameId) || getEvosForSkill(skill.name)
+          : [];
       if (!evos.length) {
         cleanupEvoRows();
         evoContainer.innerHTML = '';
@@ -3510,6 +3673,7 @@
         cb.type = 'checkbox';
         cb.className = 'evo-checkbox';
         cb.dataset.evoName = evoSkill.name;
+        if (evoSkill.skillId) cb.dataset.evoSkillId = String(evoSkill.skillId);
         cb.checked = currentChecked.has(normalize(evoSkill.name));
         const wrapper = document.createElement('label');
         wrapper.className = 'evo-checkbox-label';
@@ -3517,9 +3681,20 @@
         wrapper.appendChild(cb);
         wrapper.appendChild(document.createTextNode(displayName));
         evoContainer.appendChild(wrapper);
+        const details = document.createElement('div');
+        details.className = 'evo-requirements';
+        const updateDetails = () => {
+          details.hidden = !cb.checked;
+          if (cb.checked) showManualRequirements(details, row, evoSkill);
+        };
+        if (evoSkill.evolution && !careerContext) {
+          evoContainer.append(details);
+          updateDetails();
+        }
         cb.addEventListener('change', () => {
           if (cb.checked) createHiddenEvoRow(evoSkill);
           else removeHiddenEvoRow(evoSkill.name);
+          if (details.isConnected) updateDetails();
           if (!_restoringState) {
             saveState();
             autoOptimizeDebounced();
@@ -3807,15 +3982,22 @@
       if (!name || isNaN(cost)) return;
       const exact = getCareerRowSkill(row, name);
       let skill = exact || findSkillByName(name);
+      let requirements = skill?.evolutionRequirements;
+      let scenario = skill?.evolution?.scenario;
       if (parentEvoId) {
         const parentRow = rowsEl.querySelector(
           `.optimizer-row[data-row-id="${CSS.escape(parentEvoId)}"]`
         );
         const parentName = (parentRow?.querySelector('.skill-name')?.value || '').trim();
-        const exactEvo = getEvosForSkill(parentName).find(
-          (candidate) => normalize(candidate.name) === normalize(name)
+        const exactEvo = getEvosForSkill(parentName).find((candidate) =>
+          row.dataset.evoSkillId
+            ? String(candidate.skillId) === row.dataset.evoSkillId
+            : normalize(candidate.name) === normalize(name)
         );
-        if (exactEvo) skill = exactEvo;
+        if (exactEvo) {
+          skill = exactEvo;
+          if (skill.evolution) ({ requirements, scenario } = manualEligibility(skill, parentRow));
+        }
       }
       if (!skill) return;
       const careerSkill = careerContext && (exact || careerLibrary.get(Number(skill.skillId)));
@@ -3892,10 +4074,11 @@
         careerEvoParent: evoParent?.skillId,
         // Evolution happens after purchases. Count the gold's types, not its evolved
         // effects, and only those not already credited to an owned lower tier.
-        evolutionTypes: family?.evolutionTypes?.filter(
-          (type) => !held?.evolutionTypes?.includes(type)
-        ),
-        evolutionRequirements: evolution?.requirements,
+        evolutionTypes: family
+          ? family.evolutionTypes?.filter((type) => !held?.evolutionTypes?.includes(type))
+          : skill.evolutionTypes,
+        evolutionRequirements: careerContext ? evolution?.requirements : requirements,
+        evolutionScenario: careerContext ? undefined : scenario,
         careerRemoval: removal,
         id: rowId,
         name: skill.name,
@@ -3943,7 +4126,6 @@
       }
       for (const index of members) {
         const item = items[index];
-        if (item.careerPrerequisiteOnly) continue;
         const steps = [];
         if (!item.careerStandalone) {
           const last = item.careerEvoParent ? item.careerRank : item.careerRank - 1;
@@ -3962,8 +4144,6 @@
           score: item.score,
           ratingScore: item.ratingScore,
           aptitudeScore: item.aptitudeScore,
-          evolutionTypes: item.evolutionTypes,
-          evolutionRequirements: item.evolutionRequirements,
         });
       }
       return options;
@@ -4225,7 +4405,7 @@
         }
       }
       // Gold without linked lower but with checkbox-linked evos
-      if (isGold && it.evoRowIds) {
+      if ((isGold || it.category === 'ius') && it.evoRowIds) {
         const goldEvoOptions = [
           { none: true, items: [] },
           {
@@ -4304,7 +4484,19 @@
       ]);
       used[i] = true;
     }
-    return groups;
+    // A linked purchase contributes exactly one skill, even if it contains
+    // a circle upgrade, a gold and an evolution. Its final item carries the
+    // pre-evolution types and the conditions for this particular upgrade.
+    return groups.map((group) =>
+      group.filter((option) => {
+        if (option.none) return true;
+        const terminal = items[option.combo?.at(-1) ?? option.pick];
+        option.evolutionTypes = terminal.evolutionTypes;
+        option.evolutionRequirements = terminal.evolutionRequirements;
+        option.evolutionScenario = terminal.evolutionScenario;
+        return !terminal.prerequisiteOnly;
+      })
+    );
   }
 
   function optimizeGrouped(groups, items, budget) {
@@ -4417,7 +4609,9 @@
       }
     }
     let best = dpPrev[B];
-    if (selected.some((option) => option.evolutionRequirements?.length)) {
+    if (
+      selected.some((option) => option.evolutionRequirements?.length || option.evolutionScenario)
+    ) {
       const plan = window.EvolutionPlanner.resolve(filteredGroups, selected, B);
       if (plan.error) return { best: 0, chosen: [], used: 0, error: plan.error };
       selected = plan.choices;
@@ -4564,7 +4758,10 @@
       },
       {
         weights: api.DEFAULT_WEIGHTS || undefined,
-        ...(careerContext && { buildGroups }),
+        ...((careerContext ||
+          items.some((it) => it.evolutionRequirements?.length || it.evolutionScenario)) && {
+          buildGroups,
+        }),
       }
     );
     if (!result || typeof result !== 'object') {
@@ -5017,6 +5214,7 @@
         baseCost: row.dataset.baseCost || '',
         parentGoldId: row.dataset.parentGoldId || row.dataset.parentSkillLink || '',
         lowerRowId: row.dataset.lowerRowId || '',
+        metAlternatives: row.dataset.metAlternatives || '',
         checkedEvos: Array.from(row.querySelectorAll('.evo-checkbox:checked'))
           .map((cb) => cb.dataset.evoName)
           .filter(Boolean),
@@ -5084,6 +5282,7 @@
         rowsEl.appendChild(row);
         createdAny = true;
         if (r.id) row.dataset.rowId = r.id;
+        if (r.metAlternatives) row.dataset.metAlternatives = r.metAlternatives;
         if (r.parentGoldId) {
           row.dataset.parentGoldId = r.parentGoldId;
           row.classList.add('linked-lower');

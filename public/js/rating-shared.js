@@ -162,6 +162,8 @@
       getBucketForGrade,
       updateAffinityStyles,
       getBucketForSkill,
+      // Surface aptitude restricts Auto Generate even though it never scales rating.
+      getBucketForTarget: (role) => getBucketForGrade(cfg[role]?.value),
       getAffinityRoleGroups,
       evaluateSkillScore,
     };

@@ -162,7 +162,7 @@
         <span class="guide-eyebrow">Rating &amp; skills</span>
         <h1>Uma Musume Rating and Skill Optimization</h1>
         <p>Understand stat scoring, skill value, discounts, dependencies, optimization modes, and every rating rank.</p>
-        <div class="guide-meta"><span>Updated September 1, 2026</span><span>17 min read</span></div>
+        <div class="guide-meta"><span>Updated September 1, 2026</span><span>18 min read</span></div>
         <div class="guide-actions"><a class="btn primary" href="/calculator">Open Rating Calculator</a>
 <a class="btn" href="/optimizer">Open Skill Optimizer</a>
 <a class="btn" href="/rank-breakdown">Browse Rank Breakdown</a></div>
@@ -292,6 +292,12 @@ finalCost     = floor(baseCost * max(0, 1 - totalDiscount))</code></pre>
 <h3 id="parent-dependencies">Parent Dependencies</h3>
 <p>Some skills have a parent skill that must be taken first. If a child skill is selected by the optimizer, its parent is automatically included in the result. The optimizer builds dependency chains during the <code>buildGroups</code> phase, presenting choices of:</p>
 <ol><li>Skip both</li><li>Take parent only</li><li>Take parent + child (combined cost, child&#39;s score counts)</li></ol>
+<h3 id="evolutions-when-entering-skills-manually">Evolutions when entering skills manually</h3>
+<p>Enter the gold skill and check the evolution under its name. This lets the optimizer compare the gold and its evolution at the same cost. The build must include enough qualifying skills. A lower skill and its upgrade count once.</p>
+<p>Check the race, stat, and event requirements shown under the evolution against your run. If a race or event can replace a skill count, select <strong>Already met the alternative</strong> only when you have completed it. On JP, you can also mark a qualifying scenario goal.</p>
+<p>To try it, set Mile and Medium aptitude to A. Add <strong>Mile Maven</strong>, check <strong>Queen of the Stage</strong>, then add <strong>Speed Eater</strong> and <strong>Medium Straightaways</strong>. Give only Medium Straightaways a level 5 hint. At 479 SP, Mile Maven and Medium Straightaways ◎ score</p>
+<ol start="847"><li>At 480 SP, Speed Eater supplies the second mile skill. The build switches to</li></ol>
+<p>Queen of the Stage and Speed Eater for 935.</p>
 <h3 id="evolutions-in-an-imported-career">Evolutions in an imported career</h3>
 <p>Use <strong>Import career turn</strong> to plan evolutions for your trainee. The optimizer reads the trainee&#39;s awakening skills and progress. It checks which remaining skill requirements the build can meet within your budget. Race wins, stats, and events still depend on the imported turn.</p>
 <p>For example, Summer Maruzensky needs two graded mile wins and two mile skills to evolve Mile Maven into Queen of the Stage. Mile Maven and Speed Eater count as two mile skills. Productive Plan and Mile Maven together count as one because the gold replaces Productive Plan.</p>

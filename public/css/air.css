@@ -1889,6 +1889,18 @@
     display: none;
   }
 
+  .optimizer-row .evo-requirements {
+    flex-basis: 100%;
+    line-height: 1.5;
+    overflow-wrap: anywhere;
+  }
+
+  .optimizer-row .evo-requirements label {
+    cursor: pointer;
+    text-transform: none;
+    letter-spacing: normal;
+  }
+
   .optimizer-row .evo-checkbox-label {
     display: inline-flex;
     align-items: center;

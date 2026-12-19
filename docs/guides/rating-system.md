@@ -317,6 +317,22 @@ Some skills have a parent skill that must be taken first. If a child skill is se
 2. Take parent only
 3. Take parent + child (combined cost, child's score counts)
 
+### Evolutions when entering skills manually
+
+Enter the gold skill and check the evolution under its name. This lets the optimizer
+compare the gold and its evolution at the same cost. The build must include enough
+qualifying skills. A lower skill and its upgrade count once.
+
+Check the race, stat, and event requirements shown under the evolution against your
+run. If a race or event can replace a skill count, select **Already met the alternative**
+only when you have completed it. On JP, you can also mark a qualifying scenario goal.
+
+To try it, set Mile and Medium aptitude to A. Add **Mile Maven**, check **Queen of the
+Stage**, then add **Speed Eater** and **Medium Straightaways**. Give only Medium
+Straightaways a level 5 hint. At 479 SP, Mile Maven and Medium Straightaways ◎ score
+847. At 480 SP, Speed Eater supplies the second mile skill. The build switches to
+Queen of the Stage and Speed Eater for 935.
+
 ### Evolutions in an imported career
 
 Use **Import career turn** to plan evolutions for your trainee. The optimizer reads the

@@ -542,6 +542,7 @@ console.log('Evolution result parent grouping tests passed.');
 // Use the same affinity helpers as the Ideal Skill Builder.
 require('../../public/js/rating-shared.js');
 const aptitudes = {
+  dirt: { value: 'A' },
   sprint: { value: 'A' },
   mile: { value: 'A' },
   medium: { value: 'A' },
@@ -567,6 +568,10 @@ for (const [tag, first, second] of [
   assert(!matches(tag, ['long']));
 }
 aptitudes.mile.value = 'G';
+assert(matches('Dirt', ['dirt']));
+assert(!matches('Dirt', ['turf']));
+aptitudes.dirt.value = 'G';
+assert(!matches('Dirt', ['dirt']));
 assert(!matches('Mile/Medium', ['mile']));
 assert(matches('Mile/Medium', ['mile', 'medium']));
 

@@ -140,7 +140,16 @@ def _master_snapshot(server: str):
 
 def _master_metadata(snapshot):
     return {
-        key: value for key, value in snapshot.items() if key not in ("skills", "career_card_skills")
+        key: value
+        for key, value in snapshot.items()
+        if key
+        not in (
+            "skills",
+            "career_card_skills",
+            "other_evolutions",
+            "evolution_condition_text",
+            "evolution_scenarios",
+        )
     }
 
 
@@ -191,6 +200,9 @@ def master_catalog(server: Literal["global", "jp"]):
     return {
         **_master_metadata(snapshot),
         "career_card_skills": snapshot.get("career_card_skills"),
+        "other_evolutions": snapshot.get("other_evolutions", []),
+        "evolution_scenarios": snapshot.get("evolution_scenarios", {}),
+        "evolution_condition_text": snapshot.get("evolution_condition_text", {}),
         "skills": [{key: skill.get(key) for key in fields} for skill in snapshot["skills"]],
     }
 

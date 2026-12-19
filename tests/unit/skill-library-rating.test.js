@@ -108,6 +108,11 @@ test('cached catalogs can use the API for career offers and still supply base ra
     if (api && server === 'jp') throw Error('offline');
     const snapshot = { server, skills: [server === 'global' ? (api ? full : prior) : old] };
     if (server === 'global') snapshot.career_card_skills = startingSkills;
+    if (api) {
+      snapshot.evolution_condition_text = {};
+      snapshot.evolution_scenarios = {};
+      snapshot.other_evolutions = [];
+    }
     return { ok: true, json: async () => snapshot };
   });
   const updated = await master('global');

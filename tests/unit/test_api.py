@@ -191,6 +191,9 @@ class MasterImportTests(unittest.TestCase):
             condition("＜マイル＞のスキルを2個以上所持する"), {"type": "mile", "count": 2}
         )
         self.assertEqual(
+            condition("＜マイル＞スキルを2個以上所持する\t"), {"type": "mile", "count": 2}
+        )
+        self.assertEqual(
             condition("Obtain at least 3 skills that increase velocity"),
             {"type": "velocity", "count": 3},
         )

@@ -31,6 +31,7 @@ SKILL_TAGS = {
 SKILL_CONDITIONS = {
     **{f"{en} skills": kind for kind, en, _ in SKILL_TAGS.values()},
     **{f"＜{jp}＞のスキル": kind for kind, _, jp in SKILL_TAGS.values()},
+    **{f"＜{jp}＞スキル": kind for kind, _, jp in SKILL_TAGS.values()},
     "passive skills": "passive",
     "能力を引き出すスキル": "passive",
     "skills that increase velocity": "velocity",
@@ -97,6 +98,75 @@ def resolve_master(source):
     return candidates[0]
 
 
+def evolution_option(skill_id, groups, condition_text):
+    option = {"skill_id": skill_id, "condition_groups": list(groups.values())}
+    purchases = {}
+    for alternatives in groups.values():
+        for condition_id in alternatives:
+            text = condition_text.get(condition_id, "")
+            if rule := skill_count_condition(text):
+                purchases[str(condition_id)] = rule
+    if purchases:
+        option["skill_conditions"] = purchases
+    return option
+
+
+def read_other_evolutions(database, condition_text):
+    # Scenario and inherited evolutions have explicit parents instead of awakening ranks.
+    options = []
+    tables = {
+        row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    for table, source in (
+        ("skill_upgrade_speciality", "scenario_id"),
+        ("skill_upgrade_succession_skill", "card_id"),
+    ):
+        if table not in tables:
+            continue
+        for description, parent, evolution, owner in database.execute(
+            f"SELECT id, base_skill_id, skill_id, {source} FROM {table} ORDER BY id"
+        ):
+            groups = {}
+            for number, condition in database.execute(
+                "SELECT num, id FROM skill_upgrade_condition WHERE description_id=? ORDER BY num, sub_num",
+                (description,),
+            ):
+                groups.setdefault(number, []).append(condition)
+            if not groups:
+                raise ValueError(f"Missing conditions for evolution {evolution}")
+            options.append(
+                {
+                    "parent_id": parent,
+                    source: owner,
+                    **evolution_option(evolution, groups, condition_text),
+                }
+            )
+    return options
+
+
+def read_evolution_scenarios(database, texts):
+    tables = {
+        row[0] for row in database.execute("SELECT name FROM sqlite_master WHERE type='table'")
+    }
+    if "skill_upgrade_speciality" not in tables:
+        return {}
+    scenarios = {
+        str(key): {"name": texts[237][key], "limit": limit, "alternatives": {}}
+        for key, limit in database.execute("SELECT id, skill_upgrade_num FROM single_mode_scenario")
+        if limit
+    }
+    # Scenario goals can also substitute for a character's usual awakening
+    # requirements. These do not use up a scenario evolution slot.
+    for key, rank, condition_id in database.execute(
+        "SELECT scenario_id, rank, id FROM skill_up_scenario_condition ORDER BY id"
+    ):
+        scenario = scenarios.setdefault(
+            str(key), {"name": texts[237][key], "limit": 0, "alternatives": {}}
+        )
+        scenario["alternatives"].setdefault(str(rank), []).append(texts[326][condition_id].strip())
+    return scenarios
+
+
 def read_career_card_skills(database, condition_text=None):
     career_card_skills = {}
     for card_id, set_id, skill_id, need_rank, rarity in database.execute(
@@ -147,15 +217,7 @@ def read_career_card_skills(database, condition_text=None):
         groups = conditions.setdefault((card_id, parent, evolution), {})
         groups.setdefault(number, []).append(condition_id)
     for (card_id, parent, evolution), groups in conditions.items():
-        option = {"skill_id": evolution, "condition_groups": list(groups.values())}
-        purchases = {}
-        for alternatives in groups.values():
-            for condition_id in alternatives:
-                text = (condition_text or {}).get(condition_id, "")
-                if rule := skill_count_condition(text):
-                    purchases[str(condition_id)] = rule
-        if purchases:
-            option["skill_conditions"] = purchases
+        option = evolution_option(evolution, groups, condition_text or {})
         by_card_and_skill[(card_id, parent)].setdefault("evolutions", []).append(option)
     return career_card_skills
 
@@ -175,9 +237,9 @@ def export_master(source, server, output_dir, provenance=None):
             columns = {row[1] for row in database.execute("PRAGMA table_info(skill_data)")}
             if not {"id", "grade_value", "rarity"}.issubset(columns):
                 raise ValueError("Database is missing required skill_data columns")
-            texts = {47: {}, 48: {}, 290: {}}
+            texts = {47: {}, 48: {}, 237: {}, 290: {}, 326: {}}
             for row in database.execute(
-                'SELECT category, "index", text FROM text_data WHERE category IN (47, 48, 290)'
+                'SELECT category, "index", text FROM text_data WHERE category IN (47, 48, 237, 290, 326)'
             ):
                 texts[row[0]][row[1]] = row[2]
             costs = dict(
@@ -196,6 +258,13 @@ def export_master(source, server, output_dir, provenance=None):
             if not skills or not any(skill["name"] for skill in skills):
                 raise ValueError("Refusing to publish an empty or unnamed skill catalog")
             career_card_skills = read_career_card_skills(database, texts[290])
+            other_evolutions = read_other_evolutions(database, texts[290])
+            scenarios = read_evolution_scenarios(database, texts)
+            condition_text = {
+                str(key): text.strip()
+                for key, text in texts[290].items()
+                if text and not skill_count_condition(text)
+            }
 
     output_dir = Path(output_dir)
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -213,6 +282,9 @@ def export_master(source, server, output_dir, provenance=None):
         ):
             if (
                 previous.get("career_card_skills") == career_card_skills
+                and previous.get("other_evolutions") == other_evolutions
+                and previous.get("evolution_scenarios") == scenarios
+                and previous.get("evolution_condition_text") == condition_text
                 and previous.get("skills") == skills
             ):
                 return target, len(skills), False
@@ -233,6 +305,9 @@ def export_master(source, server, output_dir, provenance=None):
         "skill_count": len(skills),
         "skills": skills,
         "career_card_skills": career_card_skills,
+        "other_evolutions": other_evolutions,
+        "evolution_scenarios": scenarios,
+        "evolution_condition_text": condition_text,
     }
     payload["source"].update(provenance or {})
     if same_source:

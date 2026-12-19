@@ -168,7 +168,11 @@
               // catalog predates career offers or their evolution conditions.
               const hasRatingFields = 'tag_id' in data.skills[0] && 'group_rate' in data.skills[0];
               const hasCareerFields =
-                data.career_card_skills && Array.isArray(data.skills[0].evolution_types);
+                data.career_card_skills &&
+                data.evolution_condition_text &&
+                data.evolution_scenarios &&
+                Array.isArray(data.other_evolutions) &&
+                Array.isArray(data.skills[0].evolution_types);
               if (hasRatingFields && hasCareerFields) return catalog;
               if (!olderCatalog || hasRatingFields) olderCatalog = catalog;
             } catch {

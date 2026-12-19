@@ -5,6 +5,46 @@
 })(typeof window === 'undefined' ? globalThis : window, function () {
   'use strict';
 
+  // The manual list includes translated JP skills ahead of their Global release.
+  // Prefer local rules for every ID that exists on the selected server.
+  function manualCatalog(primary, fallback) {
+    const types = new Map();
+    const evolutions = new Map();
+    for (const catalog of [fallback, primary]) {
+      if (!catalog) continue;
+      for (const skill of catalog.skills) types.set(skill.id, skill.evolution_types || []);
+      const scenarios = Object.entries(catalog.evolution_scenarios || {}).map(([id, scenario]) => ({
+        id: Number(id),
+        ...scenario,
+      }));
+      function record(parentId, evo, rank) {
+        const groups = evo.condition_groups.map((ids) => ({
+          rules: ids.map((id) => evo.skill_conditions?.[id]).filter(Boolean),
+          other: ids.map((id) => catalog.evolution_condition_text?.[id]).filter(Boolean),
+        }));
+        const scenario = scenarios.find((s) => s.id === evo.scenario_id);
+        const alternatives =
+          rank && catalog === primary
+            ? scenarios
+                .filter((s) => s.alternatives[rank])
+                .map((s) => ({
+                  id: s.id,
+                  name: s.name,
+                  goals: s.alternatives[rank],
+                }))
+            : [];
+        evolutions.set(evo.skill_id, { parentId, groups, scenario, alternatives });
+      }
+      for (const offers of Object.values(catalog.career_card_skills || {})) {
+        for (const offer of offers) {
+          for (const evo of offer.evolutions || []) record(offer.skill_id, evo, offer.need_rank);
+        }
+      }
+      for (const evo of catalog.other_evolutions || []) record(evo.parent_id, evo);
+    }
+    return { types, evolutions };
+  }
+
   // Each choice is one final pre-evolution skill. It can help several conditions,
   // but its lower ranks and the evolution itself never generate additional counts.
   function advance(requirements, choice) {
@@ -29,6 +69,20 @@
 
   function meets(requirements, choices) {
     return choices.reduce(advance, requirements).length === 0;
+  }
+
+  // An alternate scenario goal for an awakening does not spend a scenario slot.
+  function compatible(choices) {
+    let scenario,
+      used = 0;
+    for (const choice of choices) {
+      const rule = choice.evolutionScenario;
+      if (!rule) continue;
+      if (scenario && scenario !== rule.id) return false;
+      scenario = rule.id;
+      if (rule.limit != null && ++used > rule.limit) return false;
+    }
+    return true;
   }
 
   // Keep the same priorities as each mode's ordinary solver. Rating and Aptitude
@@ -96,7 +150,7 @@
   // The ordinary optimum is also the constrained optimum if it satisfies all
   // selected evolutions. Only run the extra search when that upper bound is illegal.
   function resolve(groups, selected, budget, teamTrials = false) {
-    if (!unmet(selected).length) return { choices: selected };
+    if (compatible(selected) && !unmet(selected).length) return { choices: selected };
     const parents = [];
     const others = [];
     const points = (n) => Math.max(0, Math.floor(n || 0));
@@ -110,7 +164,10 @@
         consistency: teamTrials ? points(choice.consistency) : 0,
         rating: teamTrials ? points(choice.rating) : 0,
       }));
-      if (options.some((option) => option.evolutionRequirements?.length)) parents.push(steps);
+      if (
+        options.some((option) => option.evolutionRequirements?.length || option.evolutionScenario)
+      )
+        parents.push(steps);
       else others.push(steps);
     });
 
@@ -132,7 +189,9 @@
     let states = new Map();
     const supply = new Map();
     for (const path of paths) {
-      const requirements = unmet(selections(path));
+      const purchases = selections(path);
+      if (!compatible(purchases)) continue;
+      const requirements = unmet(purchases);
       for (const { type } of requirements.flat()) supply.set(type, 0);
       keep(frontier(states, requirements), path);
     }
@@ -171,5 +230,5 @@
     return { choices: selections(best), value: best.value, sv: best.sv, used: best.cost };
   }
 
-  return { resolve, meets };
+  return { resolve, meets, manualCatalog };
 });

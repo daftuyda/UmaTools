@@ -1631,7 +1631,9 @@
       selected.push(option);
       cb = Math.max(0, cb - Math.max(0, Math.floor(num(option.cost, 0))));
     }
-    if (selected.some((option) => option.evolutionRequirements?.length)) {
+    if (
+      selected.some((option) => option.evolutionRequirements?.length || option.evolutionScenario)
+    ) {
       const plan = evolutionPlanner.resolve(groups, selected, B, true);
       if (plan.error) return { error: plan.error, chosen: [], used: 0, value: 0, sv: 0 };
       selected = plan.choices;

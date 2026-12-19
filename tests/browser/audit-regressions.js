@@ -33,6 +33,10 @@ async function main() {
       userDataDir: chromeProfile,
     });
     browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+    if (process.argv.includes('--manual-evolutions')) {
+      await require('./manual-evolutions')(pageFor);
+      return;
+    }
     let session = await pageFor(
       '/hints?hints=' + encodeURIComponent('<img src=x onerror="window.auditExecuted=1">')
     );
@@ -759,6 +763,8 @@ async function main() {
       assert.equal(purchases['200681'], undefined, mode + ': gold folded into evolution');
     }
     await session.close();
+
+    await require('./manual-evolutions')(pageFor);
 
     // Required prerequisite + cheaper gold must not reduce the displayed rating.
     session = await pageFor('/optimizer', async (page) => {

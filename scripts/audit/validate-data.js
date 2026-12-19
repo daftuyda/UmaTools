@@ -123,6 +123,9 @@ for (const server of ['global', 'jp']) {
     if (
       core.source?.sha256 !== full.source?.sha256 ||
       !isDeepStrictEqual(core.career_card_skills, full.career_card_skills) ||
+      !isDeepStrictEqual(core.other_evolutions, full.other_evolutions) ||
+      !isDeepStrictEqual(core.evolution_scenarios, full.evolution_scenarios) ||
+      !isDeepStrictEqual(core.evolution_condition_text, full.evolution_condition_text) ||
       core.skills.length !== byId.size ||
       core.skills.some((skill) => {
         const raw = byId.get(skill.id);

@@ -47,6 +47,7 @@
     "build:master-core": "node scripts/build/generate-master-core.js",
     "test:audit-regressions": "node tests/unit/audit-regressions.test.js",
     "test:browser": "node tests/browser/audit-regressions.js",
+    "test:evolutions": "node tests/browser/audit-regressions.js --manual-evolutions",
     "test:optimizer-functions": "node tests/unit/optimizer-functions.test.js",
     "calibrate:team-trials": "node scripts/data/calibrate-team-trials.js"
   },
