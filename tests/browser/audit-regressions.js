@@ -448,6 +448,46 @@ async function main() {
     }
     await session.close();
 
+    // Firm Course Menace requires both Firm Conditions ○ and ◎, even after reload.
+    session = await pageFor('/optimizer');
+    const menace = session.page;
+    await menace.type('.skill-name', 'Firm Course Menace');
+    await menace.keyboard.press('Tab');
+    const checkMenaceCost = async (expected) => {
+      await menace.waitForSelector('#selected-list .res-name');
+      assert.equal(await menace.$eval('.cost', (el) => el.value), expected);
+      assert.equal(await menace.$eval('#used-points', (el) => el.textContent), expected);
+      assert.match(
+        await menace.$eval('#selected-list', (el) => el.innerText),
+        /Firm Course Menace/
+      );
+    };
+    assert.equal(await menace.$eval('.cost', (el) => el.value), '330');
+    // Reload immediately after committing the name, before auto-build runs.
+    await menace.reload({ waitUntil: 'networkidle0' });
+    assert.equal(await menace.$eval('.skill-name', (el) => el.value), 'Firm Course Menace');
+    await checkMenaceCost('330');
+    await menace.reload({ waitUntil: 'networkidle0' });
+    await checkMenaceCost('330');
+    await menace.$eval('#budget', (field) => {
+      field.value = '329';
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    await menace.waitForFunction(
+      () => document.querySelector('#total-points').textContent === '329'
+    );
+    assert.doesNotMatch(
+      await menace.$eval('#selected-list', (el) => el.innerText),
+      /Firm Course Menace/
+    );
+    await menace.select('.linked-lower .hint-level', '5');
+    await menace.waitForFunction(
+      () => document.querySelector('#used-points').textContent === '250'
+    );
+    await menace.reload({ waitUntil: 'networkidle0' });
+    await checkMenaceCost('250');
+    await session.close();
+
     // With full Team Trials data, ○ can be filtered out as a pick but still costs 54 SP.
     session = await pageFor('/optimizer');
     const circles = session.page;

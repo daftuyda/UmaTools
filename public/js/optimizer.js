@@ -3495,7 +3495,7 @@
       if (!doubleSkill) return;
       const linked = makeRow();
       linked.classList.add('linked-lower');
-      linked.dataset.parentCircleId = id;
+      linked.dataset.parentCircleId = row.dataset.rowId;
       const lid = linked.dataset.rowId;
       const linkedInput = linked.querySelector('.skill-name');
       if (linkedInput) linkedInput.placeholder = t('optimizer.circleUpgrade');
@@ -3786,8 +3786,8 @@
       }
       if (updateCost) applyHintedCost(skill);
       if (triggerOptimize) {
-        saveStateDebounced();
         ensureOneEmptyRow();
+        saveState();
         autoOptimizeDebounced();
       }
     }
@@ -5340,9 +5340,9 @@
         }
       });
       if (!createdAny) return false;
-      // Recreate circle upgrade and evo sub-rows (they aren't saved, only auto-generated)
+      // Saved rows include gold prerequisites. Rebuild their unsaved ◎ upgrades
+      // before refreshAllRowCosts totals each gold's purchase cost.
       created.forEach((row) => {
-        if (row.dataset.parentGoldId || row.dataset.parentCircleId) return;
         if (typeof row.syncSkillCategory === 'function') {
           row.syncSkillCategory({ triggerOptimize: false, allowLinking: true, updateCost: true });
         }
