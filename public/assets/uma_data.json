@@ -19103,7 +19103,7 @@
     "UmaNicknameJP": "Onyx Soldier",
     "UmaSlug": "108301-symboli-kris-s",
     "UmaId": "108301",
-    "UmaServer": "jp",
+    "UmaServer": "global",
     "UmaBaseStars": 3,
     "UmaBaseStats": {
       "3★": {
@@ -19237,21 +19237,21 @@
     ],
     "UmaEvents": [
       {
-        "EventName": "一族の色",
+        "EventName": "The Color of Honor",
         "EventOptions": {
           "Top Option": "Speed +20",
           "Bottom Option": "Stamina +20"
         }
       },
       {
-        "EventName": "風紀絶対防衛特別全権大使",
+        "EventName": "Special Disciplinary Protection Ambassador",
         "EventOptions": {
           "Top Option": "Guts +20",
           "Bottom Option": "Power +20"
         }
       },
       {
-        "EventName": "JAPANESE OWARAI",
+        "EventName": "Japanese Comedy",
         "EventOptions": {
           "Top Option": "Power +10\nWit +10",
           "Bottom Option": "Stamina +10\nWit +10"
