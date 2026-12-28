@@ -3,10 +3,11 @@ const fs = require('fs');
 const path = require('path');
 const vm = require('vm');
 
-function loadRatingShared() {
+function loadRatingShared(browser = {}) {
   const file = path.join(__dirname, '..', '..', 'public', 'js', 'rating-shared.js');
   const source = fs.readFileSync(file, 'utf8');
   const sandbox = {
+    ...browser,
     window: {},
     getComputedStyle: () => ({ width: '0', height: '0' }),
     Image: class MockImage {
@@ -17,6 +18,51 @@ function loadRatingShared() {
   vm.createContext(sandbox);
   vm.runInContext(source, sandbox, { filename: 'rating-shared.js' });
   return sandbox.RatingShared;
+}
+
+function testScheduledEdits() {
+  const frames = new Set();
+  const timers = new Set();
+  const document = { hidden: false };
+  const queue = (work) => (fn) => {
+    work.add(fn);
+    return fn;
+  };
+  const flush = (work) => {
+    for (const fn of [...work]) {
+      work.delete(fn);
+      fn();
+    }
+  };
+  const shared = loadRatingShared({
+    document,
+    requestAnimationFrame: queue(frames),
+    cancelAnimationFrame: (fn) => frames.delete(fn),
+    setTimeout: queue(timers),
+    clearTimeout: (fn) => timers.delete(fn),
+  });
+  const edits = [];
+  let value = 0;
+  const schedule = shared.createFrameScheduler(() => edits.push(value));
+  schedule();
+  value = 1;
+  schedule();
+  flush(frames);
+  flush(timers);
+  assert.deepStrictEqual(edits, [1]);
+
+  // A background tab may stop receiving frames between the edit and the paint.
+  value = 2;
+  schedule();
+  document.hidden = true;
+  flush(timers);
+  assert.deepStrictEqual(edits, [1, 2]);
+  value = 3;
+  schedule();
+  flush(timers);
+  document.hidden = false;
+  flush(frames);
+  assert.deepStrictEqual(edits, [1, 2, 3]);
 }
 
 function makeInput(value = '0') {
@@ -257,6 +303,7 @@ function testRatingStateRoundTrip() {
   assert.strictEqual(state.unique, 5);
 }
 
+testScheduledEdits();
 testAffinityHelpers();
 testMultiAffinitySkillScoring();
 testPurpleSkillRatingNormalization();

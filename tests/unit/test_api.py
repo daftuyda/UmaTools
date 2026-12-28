@@ -124,6 +124,41 @@ class BundledApiTests(unittest.TestCase):
                 static = PROJECT_ROOT / "public/assets/master" / f"{server}-core.json"
                 self.assertEqual(data, json.loads(static.read_text(encoding="utf-8")))
 
+    def test_master_pages_keep_order_and_filter_before_pagination(self):
+        for server in ("global", "jp"):
+            with self.subTest(server=server):
+                url = f"/api/data/v1/{server}/skills"
+                source = self.assets / "master" / f"{server}.json"
+                skills = json.loads(source.read_text(encoding="utf-8"))["skills"]
+                page = self.client.get(url, params={"offset": 83, "limit": 1000})
+                self.assertEqual(page.status_code, 200)
+                self.assertEqual(page.json()["total"], len(skills))
+                self.assertEqual(page.json()["skills"], skills[83:1083])
+                query = skills[0]["name"][:1].swapcase()
+                matching = [s for s in skills if query.casefold() in s["name"].casefold()]
+                page = self.client.get(url, params={"q": query, "offset": 1, "limit": 3}).json()
+                self.assertEqual(page["total"], len(matching))
+                self.assertEqual(page["skills"], matching[1:4])
+                self.assertEqual(self.client.get(url, params={"limit": 1001}).status_code, 422)
+
+    def test_master_responses_follow_the_bundled_snapshot(self):
+        source = self.assets / "master/global.json"
+        original = source.read_bytes()
+        urls = ["/api/data/v1/global/catalog", "/api/data/v1/global/skills?limit=1"]
+        before = [self.client.get(url).content for url in urls]
+        try:
+            snapshot = json.loads(original)
+            snapshot["skills"][0]["name"] = "Updated skill"
+            source.write_text(json.dumps(snapshot), encoding="utf-8")
+            for url in urls:
+                self.assertEqual(self.client.get(url).json()["skills"][0]["name"], "Updated skill")
+            source.unlink()
+            for url in urls:
+                self.assertEqual(self.client.get(url).status_code, 503)
+        finally:
+            source.write_bytes(original)
+        self.assertEqual([self.client.get(url).content for url in urls], before)
+
     def test_event_data_is_available_in_the_bundle(self):
         response = self.client.get("/api/events")
         self.assertEqual(response.status_code, 200)

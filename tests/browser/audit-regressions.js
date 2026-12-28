@@ -24,8 +24,26 @@ async function main() {
     const page = await context.newPage();
     await page.setBypassServiceWorker(true);
     if (configure) await configure(page);
-    await page.goto(base + route, { waitUntil: 'networkidle0' });
-    return { page, close: () => context.close() };
+    // Wait for the tool's controls, independent of background downloads and
+    // the service worker. The offline test below waits for the worker itself.
+    await page.goto(base + route, { waitUntil: 'load' });
+    const pathname = new URL(route, base).pathname;
+    if (pathname === '/optimizer' || pathname === '/calculator') {
+      await page.waitForSelector('#rows .skill-name');
+    } else if (pathname === '/skills') {
+      await page.waitForSelector('.virtual-row [data-skill-id]');
+    } else if (pathname === '/hints') {
+      await page.waitForSelector('#hintList option');
+    } else if (pathname === '/events') {
+      await page.waitForFunction(() => typeof window.performSearch === 'function');
+    }
+    async function reload() {
+      await page.reload({ waitUntil: 'load' });
+      await page.waitForSelector('#rows .skill-name');
+      // The saved optimizer builds in this suite all restore a selection.
+      if (pathname === '/optimizer') await page.waitForSelector('#selected-list .res-name');
+    }
+    return { page, reload, close: () => context.close() };
   }
   try {
     chrome = await launcher.launch({
@@ -46,6 +64,20 @@ async function main() {
     await session.close();
     session = await pageFor('/hints?hints=%25');
     assert.match(await session.page.$eval('#chips', (e) => e.textContent), /%/);
+    await session.page.waitForFunction(() => !document.querySelector('#counts .loading-indicator'));
+    const hints = await session.page.evaluate(() => {
+      const cards = () =>
+        [...document.querySelectorAll('#results .card-support')].map((c) => c.textContent);
+      document.querySelector('#clearBtn').click();
+      const first = cards();
+      document.querySelector('.hints-load-more').click();
+      const more = cards();
+      document.querySelector('#clearBtn').click();
+      return { first, more, reset: cards() };
+    });
+    assert.ok(hints.first.length && hints.more.length > hints.first.length);
+    assert.deepEqual(hints.more.slice(0, hints.first.length), hints.first);
+    assert.deepEqual(hints.reset, hints.first);
     await session.close();
 
     session = await pageFor('/events');
@@ -196,7 +228,7 @@ async function main() {
         )
       );
     assert.deepEqual(await readSelections(), expectedSelections);
-    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     assert.deepEqual(await readSelections(), expectedSelections);
 
     // The two Global skills named Glittering Star have different IDs and ratings.
@@ -256,7 +288,7 @@ async function main() {
     assert.deepEqual(importedTurn.popupIds, ['210062', '100502211']);
     assert.equal(importedTurn.earned, '959');
     assert.equal(importedTurn.speed, '900');
-    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     assert.deepEqual(await importedBuild(), importedTurn);
     await uploadTurn('unknown-skill.json', {
       ...runner,
@@ -449,7 +481,7 @@ async function main() {
     await session.close();
 
     // Firm Course Menace requires both Firm Conditions ○ and ◎, even after reload.
-    session = await pageFor('/optimizer');
+    session = await pageFor('/optimizer', dismissChangelogOnLoad);
     const menace = session.page;
     await menace.type('.skill-name', 'Firm Course Menace');
     await menace.keyboard.press('Tab');
@@ -464,10 +496,10 @@ async function main() {
     };
     assert.equal(await menace.$eval('.cost', (el) => el.value), '330');
     // Reload immediately after committing the name, before auto-build runs.
-    await menace.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     assert.equal(await menace.$eval('.skill-name', (el) => el.value), 'Firm Course Menace');
     await checkMenaceCost('330');
-    await menace.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     await checkMenaceCost('330');
     await menace.$eval('#budget', (field) => {
       field.value = '329';
@@ -484,19 +516,20 @@ async function main() {
     await menace.waitForFunction(
       () => document.querySelector('#used-points').textContent === '250'
     );
-    await menace.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     await checkMenaceCost('250');
     await session.close();
 
     // With full Team Trials data, ○ can be filtered out as a pick but still costs 54 SP.
-    session = await pageFor('/optimizer');
+    session = await pageFor('/optimizer', dismissChangelogOnLoad);
     const circles = session.page;
     await circles.select('#optimize-mode', 'team_trials');
     await circles.type('.skill-name', 'Competitive Spirit');
     await circles.keyboard.press('Tab');
     await circles.select('.hint-level', '5');
     await circles.waitForSelector('#selected-list [data-skill-id="200281"]');
-    await circles.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
+    await circles.waitForFunction(() => window.__skillsAllData?.length > 0);
     await circles.waitForSelector('#selected-list [data-skill-id="200281"]');
     assert.equal(await circles.$eval('#used-points', (e) => e.textContent), '120');
     assert.match(
@@ -519,7 +552,9 @@ async function main() {
       const data = {
         acquired_skills: [{ skillId: 100011, name: 'Shooting Star' }, { skillId: 201432 }],
         buyable_skills: [
+          { skillId: 200732, hintLevel: 1 },
           { skillId: 200732, name: 'Firm Resolve', hintLevel: 2 },
+          { skillId: 200732, hintLevel: 1 },
           { id: 202462, name: 'Steadfast', hintLevel: 1 },
           { skillId: 999999999, name: 'Studious', hintLevel: 0 },
           { name: 'Corner Recovery ○', hintLevel: 0 },
@@ -567,6 +602,20 @@ async function main() {
       )
     );
     assert.ok(imported.some((row) => row.name.startsWith('Corner Recovery')));
+    const merged = await session.page.evaluate(() => {
+      const row = [...document.querySelectorAll('.optimizer-row')].find((entry) =>
+        entry.querySelector('.skill-name').value.startsWith('Corner Recovery')
+      );
+      const name = row.querySelector('.skill-name').value;
+      const before = Number(row.querySelector('.cost').value);
+      window.applyOCRSkills([{ name, hint: 3 }, { name, hint: 0 }]);
+      const saved = JSON.parse(localStorage.optimizerState).rows.filter((r) => r.name === name);
+      return { before, after: Number(row.querySelector('.cost').value), saved };
+    });
+    assert.ok(merged.after < merged.before);
+    assert.equal(merged.saved.length, 1);
+    assert.equal(merged.saved[0].hintLevel, 3);
+    assert.equal(merged.saved[0].cost, merged.after);
 
     // Buying the hinted double circle charges just the upgrade and replaces the owned rating.
     const optimizerTurn = {
@@ -617,7 +666,7 @@ async function main() {
         ['201142', '0', '160'],
       ]
     );
-    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     assert.deepEqual(await optimizerBuild(), planned);
     await uploadTurn('invalid-optimizer-turn.json', { ...optimizerTurn, skill_point: -1 });
     await session.page.waitForFunction(() =>
@@ -676,7 +725,7 @@ async function main() {
     });
     await session.page.waitForSelector('[data-career-skill-id="201101"]');
     assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
-    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     assert.deepEqual(await selectedSkills(), ['100402211', '201082']);
     await session.page.$eval('#budget', (field) => {
       field.value = '479';
@@ -892,17 +941,22 @@ async function main() {
     session = await pageFor('/calculator');
     await session.page.setBypassServiceWorker(false);
     await session.page.evaluate(() => navigator.serviceWorker.ready);
-    await session.page.reload({ waitUntil: 'networkidle0' });
+    await session.reload();
     await session.page.waitForFunction(async () => {
       const names = await caches.keys();
       const name = names.find((name) => name.startsWith('umatools-runtime-'));
       if (!name) return false;
       const runtime = await caches.open(name);
-      return !!(await runtime.match('/assets/uma_skills.csv'));
+      const inputs = [
+        '/assets/uma_skills.csv',
+        '/assets/skills_display.json',
+        '/assets/master/global-core.json',
+      ];
+      return (await Promise.all(inputs.map((url) => runtime.match(url)))).every(Boolean);
     });
     await session.page.setOfflineMode(true);
     await session.page.goto(base + '/calculator?offline-regression=1', {
-      waitUntil: 'networkidle0',
+      waitUntil: 'load',
     });
     await session.page.waitForSelector('.calculator-row');
     assert.match(await session.page.$eval('#lib-status', (e) => e.textContent), /Loaded/);

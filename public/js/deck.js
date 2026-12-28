@@ -220,17 +220,23 @@
     return;
   }
 
-  // --- Lazy-load skills_all.json for hint categorization ---
+  // Share the display catalog with the skill detail dialog.
   let skillsAllMap = null; // Map<string_id, skill_object>
+
+  async function fetchSkills(url) {
+    const res = await fetch(url, { cache: 'force-cache' });
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    return res.json();
+  }
 
   async function loadSkillsAll() {
     if (skillsAllMap) return skillsAllMap;
     try {
       let data = window.__skillsAllData;
       if (!Array.isArray(data)) {
-        const res = await fetch('/assets/skills_all.json', { cache: 'force-cache' });
-        if (!res.ok) return null;
-        data = await res.json();
+        data = await fetchSkills('/assets/skills_display.json').catch(() =>
+          fetchSkills('/assets/skills_all.json')
+        );
         window.__skillsAllData = data;
       }
       skillsAllMap = new Map(data.map((s) => [String(s.id), s]));

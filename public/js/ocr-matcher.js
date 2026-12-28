@@ -129,6 +129,11 @@
 
   // ─── Damerau-Levenshtein (includes transpositions) ────────────
 
+  // Comparisons run synchronously. Reuse the small tables used for skill
+  // names without retaining a large matrix after a long line of OCR text.
+  const lastRow = new Uint32Array(65536);
+  let distances = new Uint32Array(0);
+
   function damerauLevenshtein(a, b) {
     if (!a) return b ? b.length : 0;
     if (!b) return a.length;
@@ -136,44 +141,52 @@
 
     const m = a.length,
       n = b.length;
-    const d = Array.from({ length: m + 2 }, () => new Array(n + 2).fill(0));
+    const width = n + 2;
+    const size = (m + 2) * width;
+    if (distances.length < size && size <= 65536) distances = new Uint32Array(size);
+    const d = size <= distances.length ? distances : new Uint32Array(size);
 
     const maxDist = m + n;
-    d[0][0] = maxDist;
+    d[0] = maxDist;
 
     for (let i = 0; i <= m; i++) {
-      d[i + 1][0] = maxDist;
-      d[i + 1][1] = i;
+      const row = (i + 1) * width;
+      d[row] = maxDist;
+      d[row + 1] = i;
     }
     for (let j = 0; j <= n; j++) {
-      d[0][j + 1] = maxDist;
-      d[1][j + 1] = j;
+      d[j + 1] = maxDist;
+      d[width + j + 1] = j;
+      // Only code units in b are read during this comparison.
+      if (j < n) lastRow[b.charCodeAt(j)] = 0;
     }
 
-    const da = {};
-
     for (let i = 1; i <= m; i++) {
+      const previous = i * width;
+      const row = previous + width;
+      const letter = a.charCodeAt(i - 1);
       let db = 0;
       for (let j = 1; j <= n; j++) {
-        const i1 = da[b[j - 1]] || 0;
+        const other = b.charCodeAt(j - 1);
+        const i1 = lastRow[other];
         const j1 = db;
         let cost = 1;
-        if (a[i - 1] === b[j - 1]) {
+        if (letter === other) {
           cost = 0;
           db = j;
         }
 
-        d[i + 1][j + 1] = Math.min(
-          d[i][j] + cost, // substitution
-          d[i + 1][j] + 1, // insertion
-          d[i][j + 1] + 1, // deletion
-          d[i1][j1] + (i - i1 - 1) + 1 + (j - j1 - 1) // transposition
+        d[row + j + 1] = Math.min(
+          d[previous + j] + cost,
+          d[row + j] + 1,
+          d[previous + j + 1] + 1,
+          d[i1 * width + j1] + (i - i1 - 1) + 1 + (j - j1 - 1) // transposition
         );
       }
-      da[a[i - 1]] = i;
+      lastRow[letter] = i;
     }
 
-    return d[m + 1][n + 1];
+    return d[size - 1];
   }
 
   // ─── N-gram similarity ────────────────────────────────────────
@@ -212,13 +225,35 @@
   // ─── Token similarity ─────────────────────────────────────────
   // Compares words between query and candidate
 
+  function queryWords(text, scores) {
+    return text
+      .split(/\s+/)
+      .filter(Boolean)
+      .map((word) => {
+        if (!scores.has(word)) scores.set(word, new Map());
+        return { word, similarities: scores.get(word) };
+      });
+  }
+
+  function wordSimilarity(a, b) {
+    const minLen = Math.min(a.length, b.length);
+    const maxLen = Math.max(a.length, b.length);
+    // Even a perfect prefix cannot meet the 0.5 cutoff for matching a word.
+    if (minLen * 2 < maxLen) return 0;
+    if (a.startsWith(b) || b.startsWith(a)) {
+      // The length gap is the exact distance. Preserve both rounding paths.
+      return Math.max(minLen / maxLen, 1 - (maxLen - minLen) / maxLen);
+    }
+    return 1 - levenshtein(a, b) / maxLen;
+  }
+
   function tokenSimilarity(queryTokens, candidateTokens) {
     if (queryTokens.length === 0 || candidateTokens.length === 0) return 0;
 
     let matched = 0;
     const used = new Set();
 
-    for (const qt of queryTokens) {
+    for (const { word, similarities } of queryTokens) {
       let bestScore = 0;
       let bestIdx = -1;
 
@@ -227,27 +262,19 @@
         const ct = candidateTokens[i];
 
         // Exact token match
-        if (qt === ct) {
+        if (word === ct) {
           bestScore = 1.0;
           bestIdx = i;
           break;
         }
 
-        // Prefix match (OCR often truncates)
-        if (ct.startsWith(qt) || qt.startsWith(ct)) {
-          const prefixScore = Math.min(qt.length, ct.length) / Math.max(qt.length, ct.length);
-          if (prefixScore > bestScore) {
-            bestScore = prefixScore;
-            bestIdx = i;
-          }
+        let score = similarities.get(ct);
+        if (score === undefined) {
+          score = wordSimilarity(word, ct);
+          similarities.set(ct, score);
         }
-
-        // Edit distance within token
-        const dist = levenshtein(qt, ct);
-        const maxLen = Math.max(qt.length, ct.length);
-        const editScore = maxLen > 0 ? 1 - dist / maxLen : 0;
-        if (editScore > bestScore) {
-          bestScore = editScore;
+        if (score > bestScore) {
+          bestScore = score;
           bestIdx = i;
         }
       }
@@ -266,39 +293,80 @@
   // Combines multiple similarity signals into a single [0..1] score
 
   function computeMatchScore(queryNorm, candidateNorm) {
-    // 1. Edit distance score
-    const editDist = damerauLevenshtein(queryNorm, candidateNorm);
+    return scoreCandidate(
+      queryNorm,
+      candidateNorm,
+      ngramSimilarity(queryNorm, candidateNorm, NGRAM_SIZE_TRI),
+      ngramSimilarity(queryNorm, candidateNorm, NGRAM_SIZE_BI),
+      queryWords(queryNorm, new Map()),
+      candidateNorm.split(/\s+/).filter(Boolean)
+    );
+  }
+
+  function weightedScore(edit, trigram, bigram, token, prefix, length) {
+    return edit * 0.3 + trigram * 0.25 + bigram * 0.1 + token * 0.2 + prefix * 0.05 + length * 0.1;
+  }
+
+  function scoreCandidate(
+    queryNorm,
+    candidateNorm,
+    trigramScore,
+    bigramScore,
+    queryTokens,
+    candidateTokens,
+    sharedChars
+  ) {
     const maxLen = Math.max(queryNorm.length, candidateNorm.length);
-    const editScore = maxLen > 0 ? Math.max(0, 1 - editDist / maxLen) : 0;
-
-    // 2. Trigram similarity
-    const trigramScore = ngramSimilarity(queryNorm, candidateNorm, NGRAM_SIZE_TRI);
-
-    // 3. Bigram similarity
-    const bigramScore = ngramSimilarity(queryNorm, candidateNorm, NGRAM_SIZE_BI);
-
-    // 4. Token-level similarity
-    const queryTokens = queryNorm.split(/\s+/).filter(Boolean);
-    const candidateTokens = candidateNorm.split(/\s+/).filter(Boolean);
-    const tokenScore = tokenSimilarity(queryTokens, candidateTokens);
-
-    // 5. Prefix bonus (OCR often gets the start right)
     const prefixLen = commonPrefixLength(queryNorm, candidateNorm);
     const prefixScore = maxLen > 0 ? prefixLen / maxLen : 0;
+    const lenRatio = Math.min(queryNorm.length, candidateNorm.length) / maxLen;
 
-    // 6. Length ratio penalty
-    const lenRatio =
-      Math.min(queryNorm.length, candidateNorm.length) /
-      Math.max(queryNorm.length, candidateNorm.length);
+    // Public score requests always return a full score. For dictionary lookups
+    // reject only when both the distance and score thresholds are unreachable.
+    const maxAllowed =
+      sharedChars === undefined
+        ? Infinity
+        : Math.min(MAX_EDIT_DISTANCE, Math.max(2, Math.floor(candidateNorm.length * 0.4)));
+    // One edit can fix at most one missing character. Swaps preserve counts.
+    const minDistance = sharedChars === undefined ? 0 : maxLen - sharedChars;
+    const maxEditScore = maxLen > 0 ? 1 - minDistance / maxLen : 0;
+    if (minDistance > maxAllowed) {
+      // Each matched pair uses two distinct tokens and at least one shared character.
+      const maxTokenScore =
+        Math.min(queryTokens.length, candidateTokens.length, sharedChars) /
+        Math.max(queryTokens.length, candidateTokens.length);
+      if (
+        weightedScore(
+          maxEditScore,
+          trigramScore,
+          bigramScore,
+          maxTokenScore,
+          prefixScore,
+          lenRatio
+        ) < 0.3
+      )
+        return null;
+    }
 
-    // Weighted combination
-    const composite =
-      editScore * 0.3 +
-      trigramScore * 0.25 +
-      bigramScore * 0.1 +
-      tokenScore * 0.2 +
-      prefixScore * 0.05 +
-      lenRatio * 0.1;
+    const tokenScore = tokenSimilarity(queryTokens, candidateTokens);
+    if (
+      minDistance > maxAllowed &&
+      weightedScore(maxEditScore, trigramScore, bigramScore, tokenScore, prefixScore, lenRatio) <
+        0.3
+    )
+      return null;
+
+    const editDist = damerauLevenshtein(queryNorm, candidateNorm);
+    const editScore = maxLen > 0 ? Math.max(0, 1 - editDist / maxLen) : 0;
+    const composite = weightedScore(
+      editScore,
+      trigramScore,
+      bigramScore,
+      tokenScore,
+      prefixScore,
+      lenRatio
+    );
+    if (editDist > maxAllowed && composite < 0.3) return null;
 
     return {
       composite,
@@ -383,10 +451,43 @@
 
   let skillDict = []; // [{ name, normName, type, tokens, trigrams }]
   let skillDictMap = new Map(); // normName -> dict entry
+  const trigramIndex = new Map();
+  const bigramIndex = new Map();
+  const characterIndex = new Map();
+
+  // Store (dictionary position, occurrence count) pairs. Repeated grams
+  // contribute the smaller count, exactly as in ngramSimilarity.
+  function indexGrams(index, grams, position) {
+    for (const [gram, count] of grams) {
+      if (!index.has(gram)) index.set(gram, []);
+      index.get(gram).push(position, count);
+    }
+  }
+
+  function gramOverlaps(index, query, size) {
+    const overlaps = new Uint32Array(skillDict.length);
+    for (const [gram, count] of getNgrams(query, size)) {
+      const entries = index.get(gram);
+      if (!entries) continue;
+      for (let i = 0; i < entries.length; i += 2) {
+        overlaps[entries[i]] += Math.min(count, entries[i + 1]);
+      }
+    }
+    return overlaps;
+  }
+
+  function gramScore(a, b, size, intersection) {
+    // A nonempty name shorter than the gram size contributes one gram.
+    const total = Math.max(1, a.length - size + 1) + Math.max(1, b.length - size + 1);
+    return intersection / (total - intersection);
+  }
 
   function buildSkillDictionary(skills) {
     skillDict = [];
     skillDictMap.clear();
+    trigramIndex.clear();
+    bigramIndex.clear();
+    characterIndex.clear();
 
     // Pre-scan: identify ◎/○ pairs so we can merge them
     const circleBaseNames = new Set();
@@ -406,6 +507,9 @@
       const tokens = normName.split(/\s+/).filter(Boolean);
       const trigrams = getNgrams(normName, NGRAM_SIZE_TRI);
       const entry = { name: displayName, normName, type, cost, tokens, trigrams };
+      indexGrams(trigramIndex, trigrams, skillDict.length);
+      indexGrams(bigramIndex, getNgrams(normName, NGRAM_SIZE_BI), skillDict.length);
+      indexGrams(characterIndex, getNgrams(normName, 1), skillDict.length);
       skillDict.push(entry);
       if (!skillDictMap.has(normName)) {
         skillDictMap.set(normName, entry);
@@ -458,6 +562,10 @@
   // ─── Match a single OCR text against the dictionary ───────────
 
   function matchSkill(ocrText, options) {
+    return lookupSkill(ocrText, options, new Map());
+  }
+
+  function lookupSkill(ocrText, options, wordScores) {
     const opts = options || {};
     const maxResults = opts.maxResults || MAX_SUGGESTIONS;
     const ocrConfidence = opts.ocrEngineConfidence || null;
@@ -504,17 +612,23 @@
       };
     }
 
-    // Score all candidates
+    const tokens = queryWords(queryNorm, wordScores);
+    const trigrams = gramOverlaps(trigramIndex, queryNorm, NGRAM_SIZE_TRI);
+    const bigrams = gramOverlaps(bigramIndex, queryNorm, NGRAM_SIZE_BI);
+    const chars = gramOverlaps(characterIndex, queryNorm, 1);
     const scored = [];
-    for (const entry of skillDict) {
-      const scores = computeMatchScore(queryNorm, entry.normName);
-
-      // Early skip: if edit distance is way too large, skip
-      const maxAllowed = Math.min(
-        MAX_EDIT_DISTANCE,
-        Math.max(2, Math.floor(entry.normName.length * 0.4))
+    for (let i = 0; i < skillDict.length; i++) {
+      const entry = skillDict[i];
+      const scores = scoreCandidate(
+        queryNorm,
+        entry.normName,
+        gramScore(queryNorm, entry.normName, NGRAM_SIZE_TRI, trigrams[i]),
+        gramScore(queryNorm, entry.normName, NGRAM_SIZE_BI, bigrams[i]),
+        tokens,
+        entry.tokens,
+        chars[i]
       );
-      if (scores.editDist > maxAllowed && scores.composite < 0.3) continue;
+      if (!scores) continue;
 
       // Context boost: if we know the skill type context, boost matching types
       let contextBoost = 0;
@@ -658,6 +772,9 @@
   function matchSkillLines(lines, options) {
     const results = [];
     const seen = new Set();
+    // Repeated words in aliases, prefixes and wrapped lines share a score
+    // only during this scan. No user text is retained between scans.
+    const wordScores = new Map();
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i];
@@ -690,7 +807,7 @@
         // Also filter variants (description text can survive into cleaned forms)
         if (isDescriptionOrNoise(variant)) continue;
 
-        const result = matchSkill(variant, options);
+        const result = lookupSkill(variant, options, wordScores);
         if (!result.match) continue;
 
         if (

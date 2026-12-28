@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'v102';
+const CACHE_VERSION = 'v103';
 const STATIC_CACHE = `umatools-static-${CACHE_VERSION}`;
 const RUNTIME_CACHE = `umatools-runtime-${CACHE_VERSION}`;
 
@@ -97,11 +97,28 @@ function cacheFirst(request) {
 }
 
 let cacheWrites = Promise.resolve();
+let runtimeSizes;
+
+async function readRuntimeSizes(cache) {
+  return (await cache.matchAll()).map((entry) => Number(entry.headers.get('X-Uma-Cache-Bytes') || 0));
+}
+
+function entriesToEvict(sizes) {
+  let total = 0;
+  for (let i = sizes.length - 1; i >= 0; i--) {
+    total += sizes[i];
+    if (sizes.length - i > 100 || total > 32 * 1024 * 1024) return i + 1;
+  }
+  return 0;
+}
+
 function storeRuntime(request, response) {
   if (!response || response.status !== 200) return Promise.resolve();
   const copy = response.clone();
   cacheWrites = cacheWrites
-    .catch(() => {})
+    .catch(() => {
+      runtimeSizes = undefined;
+    })
     .then(async () => {
       const bytes = await copy.arrayBuffer();
       if (bytes.byteLength > 8 * 1024 * 1024) return;
@@ -110,18 +127,27 @@ function storeRuntime(request, response) {
       headers.delete('Content-Length');
       headers.set('X-Uma-Cache-Bytes', String(bytes.byteLength));
       const cache = await caches.open(RUNTIME_CACHE);
-      await cache.delete(request);
+      const replaced = await cache.delete(request);
       await cache.put(
         request,
         new Response(bytes, { status: copy.status, statusText: copy.statusText, headers })
       );
+
+      // This queue is the sole writer. New entries append in order. Re-read
+      // after a restart, a failed write, or a replacement anywhere in the list.
+      if (!runtimeSizes || replaced) runtimeSizes = await readRuntimeSizes(cache);
+      else runtimeSizes.push(bytes.byteLength);
+
+      let count = entriesToEvict(runtimeSizes);
+      if (!count) return;
       const keys = await cache.keys();
-      let total = 0;
-      for (let i = keys.length - 1; i >= 0; i--) {
-        const entry = await cache.match(keys[i]);
-        total += Number(entry.headers.get('X-Uma-Cache-Bytes') || 0);
-        if (keys.length - i > 100 || total > 32 * 1024 * 1024) await cache.delete(keys[i]);
+      if (keys.length !== runtimeSizes.length) {
+        // Browser storage may have been cleared while the worker was alive.
+        runtimeSizes = await readRuntimeSizes(cache);
+        count = entriesToEvict(runtimeSizes);
       }
+      for (let i = count - 1; i >= 0; i--) await cache.delete(keys[i]);
+      runtimeSizes.splice(0, count);
     });
   return cacheWrites;
 }

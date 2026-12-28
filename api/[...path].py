@@ -5,7 +5,7 @@ from pathlib import Path
 from typing import Dict, List, Literal
 
 from fastapi import FastAPI, HTTPException, Query
-from fastapi.responses import Response
+from fastapi.responses import JSONResponse, Response
 from PIL import Image, ImageChops, ImageDraw, ImageFilter, ImageFont
 from rapidfuzz import fuzz, process
 from starlette.middleware.base import BaseHTTPMiddleware
@@ -129,13 +129,17 @@ def _read_master_snapshot(server: str, modified_ns: int, size: int):
     return json.loads((ASSETS / "master" / f"{server}.json").read_text(encoding="utf-8"))
 
 
-def _master_snapshot(server: str):
+def _master_key(server: str):
     path = ASSETS / "master" / f"{server}.json"
     try:
         stat = path.stat()
     except FileNotFoundError:
         raise HTTPException(status_code=503, detail=f"No {server} master snapshot imported")
-    return _read_master_snapshot(server, stat.st_mtime_ns, stat.st_size)
+    return server, stat.st_mtime_ns, stat.st_size
+
+
+def _master_snapshot(server: str):
+    return _read_master_snapshot(*_master_key(server))
 
 
 def _master_metadata(snapshot):
@@ -158,6 +162,31 @@ def master_status(server: Literal["global", "jp"]):
     return _master_metadata(_master_snapshot(server))
 
 
+def _skill_page(key, offset: int, limit: int, q: str = "") -> bytes:
+    snapshot = _read_master_snapshot(*key)
+    skills = snapshot["skills"]
+    if q:
+        query = q.casefold()
+        skills = [
+            skill for skill in skills if query in skill["name"].casefold() or q == str(skill["id"])
+        ]
+    # The snapshot already contains only JSON values. Serialize it directly
+    # instead of asking FastAPI to walk every nested field before encoding it.
+    return JSONResponse(
+        {
+            **_master_metadata(snapshot),
+            "total": len(skills),
+            "offset": offset,
+            "limit": limit,
+            "skills": skills[offset : offset + limit],
+        }
+    ).body
+
+
+# Cache only unfiltered pages. Retain bytes, never a request's response headers.
+_unfiltered_page = lru_cache(maxsize=4)(_skill_page)
+
+
 @app.get("/data/v1/{server}/skills")
 def master_skills(
     server: Literal["global", "jp"],
@@ -165,25 +194,14 @@ def master_skills(
     offset: int = Query(default=0, ge=0),
     limit: int = Query(default=100, ge=1, le=1000),
 ):
-    snapshot = _master_snapshot(server)
-    skills = snapshot["skills"]
-    if q:
-        query = q.casefold()
-        skills = [
-            skill for skill in skills if query in skill["name"].casefold() or q == str(skill["id"])
-        ]
-    return {
-        **_master_metadata(snapshot),
-        "total": len(skills),
-        "offset": offset,
-        "limit": limit,
-        "skills": skills[offset : offset + limit],
-    }
+    key = _master_key(server)
+    body = _skill_page(key, offset, limit, q) if q else _unfiltered_page(key, offset, limit)
+    return Response(content=body, media_type="application/json")
 
 
-@app.get("/data/v1/{server}/catalog")
-def master_catalog(server: Literal["global", "jp"]):
-    snapshot = _master_snapshot(server)
+@lru_cache(maxsize=2)
+def _catalog_bytes(key) -> bytes:
+    snapshot = _read_master_snapshot(*key)
     fields = (
         "id",
         "name",
@@ -197,14 +215,21 @@ def master_catalog(server: Literal["global", "jp"]):
         "group_rate",
         "evolution_types",
     )
-    return {
-        **_master_metadata(snapshot),
-        "career_card_skills": snapshot.get("career_card_skills"),
-        "other_evolutions": snapshot.get("other_evolutions", []),
-        "evolution_scenarios": snapshot.get("evolution_scenarios", {}),
-        "evolution_condition_text": snapshot.get("evolution_condition_text", {}),
-        "skills": [{key: skill.get(key) for key in fields} for skill in snapshot["skills"]],
-    }
+    return JSONResponse(
+        {
+            **_master_metadata(snapshot),
+            "career_card_skills": snapshot.get("career_card_skills"),
+            "other_evolutions": snapshot.get("other_evolutions", []),
+            "evolution_scenarios": snapshot.get("evolution_scenarios", {}),
+            "evolution_condition_text": snapshot.get("evolution_condition_text", {}),
+            "skills": [{key: skill.get(key) for key in fields} for skill in snapshot["skills"]],
+        }
+    ).body
+
+
+@app.get("/data/v1/{server}/catalog")
+def master_catalog(server: Literal["global", "jp"]):
+    return Response(content=_catalog_bytes(_master_key(server)), media_type="application/json")
 
 
 @app.get("/data/v1/{server}/skills/{skill_id}")
@@ -264,9 +289,8 @@ def _brand_icon(size: int) -> Image.Image:
     return canvas
 
 
-@lru_cache(maxsize=len(OG_PAGES))
-def _render_og_image(page: str) -> bytes:
-    config = OG_PAGES[page]
+@lru_cache(maxsize=1)
+def _og_background() -> Image.Image:
     image = Image.new("RGBA", (1200, 630), (17, 20, 26, 255))
 
     # Match the site's dark-mode radial background without adding visual noise.
@@ -282,6 +306,19 @@ def _render_og_image(page: str) -> bytes:
     draw.text((146, 66), "UmaTools", font=_font(31, "Bold"), fill=(241, 245, 249, 255))
     draw.rounded_rectangle((72, 137, 142, 144), radius=4, fill=(148, 163, 184, 255))
 
+    draw.text((75, 557), "daftuyda.moe", font=_font(20, "Bold"), fill=(226, 232, 240, 255))
+    draw.ellipse((1085, 559, 1097, 571), fill=(203, 213, 225, 255))
+    draw.ellipse((1105, 559, 1117, 571), fill=(148, 163, 184, 255))
+    draw.ellipse((1125, 559, 1137, 571), fill=(71, 85, 105, 255))
+    return image
+
+
+@lru_cache(maxsize=len(OG_PAGES))
+def _render_og_image(page: str) -> bytes:
+    config = OG_PAGES[page]
+    # Only the title and description vary. Never draw on the cached image.
+    image = _og_background().copy()
+    draw = ImageDraw.Draw(image)
     title = config["title"]
     title_size = 70 if len(title) > 25 else 78
     title_font = _font(title_size, "Bold")
@@ -296,11 +333,6 @@ def _render_og_image(page: str) -> bytes:
     for line in _wrap_text(draw, config["description"], body_font, 880)[:2]:
         draw.text((75, description_y), line, font=body_font, fill=(203, 213, 225, 255))
         description_y += 39
-
-    draw.text((75, 557), "daftuyda.moe", font=_font(20, "Bold"), fill=(226, 232, 240, 255))
-    draw.ellipse((1085, 559, 1097, 571), fill=(203, 213, 225, 255))
-    draw.ellipse((1105, 559, 1117, 571), fill=(148, 163, 184, 255))
-    draw.ellipse((1125, 559, 1137, 571), fill=(71, 85, 105, 255))
 
     output = BytesIO()
     image.convert("RGB").save(output, format="PNG", optimize=True)
@@ -428,7 +460,7 @@ def _event_index():
 @app.get("/events")
 async def list_events():
     _, event_names = _event_index()
-    return {"events": event_names}
+    return JSONResponse({"events": event_names})
 
 
 @app.get("/og", response_class=Response)

@@ -609,7 +609,12 @@ async function loadSkillCostIndex() {
   if (skillCostIndexReady) return skillCostIndexReady;
 
   skillCostIndexReady = (async () => {
-    const candidates = ['/assets/skills_all.json', './assets/skills_all.json'];
+    // Only English names and base or inherited costs are needed for hint levels.
+    const candidates = [
+      '/assets/skills_core.json',
+      '/assets/skills_all.json',
+      './assets/skills_all.json',
+    ];
 
     for (const url of candidates) {
       try {
@@ -719,6 +724,9 @@ function fuzzyMatchSkill(ocrText, maxDistance) {
   for (const [normName, skill] of skillNameIndex) {
     const shorter = Math.min(queryNorm.length, normName.length);
     const effectiveMax = Math.min(md, Math.max(1, Math.floor(shorter * 0.3)));
+    // No edit can change the length by more than one, and ties keep the first match.
+    const gap = Math.abs(queryNorm.length - normName.length);
+    if (gap > effectiveMax || gap >= bestDist) continue;
     const dist = levenshteinDistance(queryNorm, normName);
     if (dist <= effectiveMax && dist < bestDist) {
       bestDist = dist;
@@ -727,6 +735,7 @@ function fuzzyMatchSkill(ocrText, maxDistance) {
         distance: dist,
         confidence: 1.0 - dist / (Math.max(queryNorm.length, normName.length) + 1),
       };
+      if (dist === 1) break; // Exact matches were already handled above.
     }
   }
   return bestMatch;

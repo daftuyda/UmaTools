@@ -85,6 +85,11 @@ async function main() {
           const field = document.querySelector('.skill-name');
           field.value = 'Mile Maven';
           field.dispatchEvent(new Event('change', { bubbles: true }));
+          // Both evolutions need two distinct mile skills. The gold and its
+          // prerequisite count only once. Speed Eater fits the remaining 180 SP.
+          const second = [...document.querySelectorAll('.skill-name')].find((e) => !e.value);
+          second.value = 'Speed Eater';
+          second.dispatchEvent(new Event('change', { bubbles: true }));
           document.querySelector('[data-evo-name="Queen of the Stage"]').click();
         });
         await page.waitForSelector('#selected-list [data-skill-name="Queen of the Stage"]');

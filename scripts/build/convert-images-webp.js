@@ -138,8 +138,8 @@ async function convertToWebP(inputPath, quality, dryRun = false, overwrite = fal
 // Main
 // ---------------------------------------------------------------------------
 
-async function main() {
-  const opts = parseArgs(process.argv.slice(2));
+async function convertImages(argv = []) {
+  const opts = parseArgs(argv);
 
   if (!fs.existsSync(opts.inputDir)) {
     console.error(`Error: Input directory does not exist: ${opts.inputDir}`);
@@ -210,7 +210,10 @@ async function main() {
   }
 }
 
-main().catch((err) => {
-  console.error('Fatal error:', err);
-  process.exit(1);
-});
+if (require.main === module) {
+  convertImages(process.argv.slice(2)).catch((err) => {
+    console.error('Fatal error:', err);
+    process.exit(1);
+  });
+}
+module.exports = { convertImages };

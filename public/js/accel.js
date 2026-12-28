@@ -1544,7 +1544,7 @@
   }
 
   async function loadSkillMetadata() {
-    const candidates = getJsonCandidates('skills_all.json');
+    const candidates = ['/assets/skills_display.json', ...getJsonCandidates('skills_all.json')];
     for (let i = 0; i < candidates.length; i += 1) {
       try {
         const response = await fetch(candidates[i], { cache: 'no-cache' });

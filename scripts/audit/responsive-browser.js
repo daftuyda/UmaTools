@@ -2,9 +2,9 @@
 'use strict';
 
 const fs = require('node:fs');
+const os = require('node:os');
 const path = require('node:path');
-const chromeLauncher = require('chrome-launcher');
-const puppeteer = require('puppeteer-core');
+const { launchAuditChrome } = require('./launch-chrome');
 const { createServer } = require('./smoke-routes');
 
 const projectRoot = path.join(__dirname, '..', '..');
@@ -499,6 +499,22 @@ async function auditDecorativeBackground(browser, baseUrl, viewport, theme) {
   return failures;
 }
 
+function waitForSidebarLayout(page) {
+  // The drawer slides, while the desktop rail changes width and body padding.
+  // Reduced-motion layouts can be read immediately.
+  return page.waitForFunction(
+    () =>
+      [...document.querySelectorAll('body, .site-sidebar, .sb-panel')].every((element) =>
+        element.getAnimations().every(
+          (animation) =>
+            !(animation instanceof CSSTransition) ||
+            !['width', 'padding-left', 'transform'].includes(animation.transitionProperty)
+        )
+      ),
+    { timeout: 2_000 }
+  );
+}
+
 async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
   const page = await browser.newPage();
   const failures = [];
@@ -506,7 +522,7 @@ async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
   try {
     await page.setViewport(viewport);
     await page.goto(`${baseUrl}/guides`, { waitUntil: 'load', timeout: 20_000 });
-    await page.waitForNetworkIdle({ idleTime: 200, timeout: 3_000 }).catch(() => {});
+    await page.waitForSelector('#nav-site-lang-select', { timeout: 3_000 });
 
     await page.evaluate((languageCode) => {
       const select = document.querySelector('#nav-site-lang-select');
@@ -525,7 +541,7 @@ async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
     const drawer = await page.evaluate(() => matchMedia('(max-width: 960px)').matches);
     if (drawer) {
       await page.click('.sb-menu-btn');
-      await new Promise((resolve) => setTimeout(resolve, 500));
+      await waitForSidebarLayout(page);
     }
 
     const state = await page.evaluate(
@@ -606,7 +622,6 @@ async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
     if (language.code === 'en') {
       if (drawer) {
         await page.keyboard.press('Escape');
-        await new Promise((resolve) => setTimeout(resolve, 100));
         const escapeState = await page.evaluate(() => ({
           closed: !document.querySelector('.site-sidebar')?.classList.contains('open'),
           focusReturned: document.activeElement === document.querySelector('.sb-menu-btn'),
@@ -617,7 +632,7 @@ async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
 
       if (!drawer) {
         await page.click('#sb-collapse');
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await waitForSidebarLayout(page);
         const readRail = () =>
           page.evaluate(() => {
             const sidebar = document.querySelector('.site-sidebar');
@@ -650,12 +665,11 @@ async function auditSidebarNavigation(browser, baseUrl, viewport, language) {
           failures.push('collapsed sidebar did not persist across reloads');
         }
         await page.click('#sb-collapse');
-        await new Promise((resolve) => setTimeout(resolve, 300));
+        await waitForSidebarLayout(page);
       }
 
       await page.evaluate(() => document.activeElement?.blur());
       await page.keyboard.press('/');
-      await new Promise((resolve) => setTimeout(resolve, 100));
       await page.keyboard.type('stamina');
       const filterState = await page.evaluate(() => {
         const visible = [...document.querySelectorAll('.site-sidebar .sb-link')].filter(
@@ -1063,7 +1077,6 @@ async function main() {
   const baseUrl = `http://127.0.0.1:${address.port}`;
   const results = [];
   let chrome;
-  let browser;
 
   console.log(
     `Responsive browser audit: ${pages.length} pages × ${viewports.length} viewports ` +
@@ -1071,20 +1084,26 @@ async function main() {
   );
 
   try {
-    chrome = await chromeLauncher.launch({
-      chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-    });
-    browser = await puppeteer.connect({ browserURL: `http://127.0.0.1:${chrome.port}` });
+    chrome = await launchAuditChrome();
+    const browser = await chrome.connect();
 
+    // Overlap independent layout reads, keeping output in page order. The
+    // interactive checks below need exclusive keyboard focus and storage.
+    const batchSize = Math.min(6, os.availableParallelism());
     for (const viewport of viewports) {
-      for (const pageDefinition of pages) {
-        const result = await auditPage(browser, baseUrl, pageDefinition, viewport);
-        const failures = getFailures(result);
-        results.push({ ...result, passed: failures.length === 0, failures });
-        console.log(
-          `${failures.length ? 'FAIL' : 'PASS'} ${pageDefinition.name.padEnd(15)} ${viewport.name}`
+      for (let i = 0; i < pages.length; i += batchSize) {
+        const batch = pages.slice(i, i + batchSize);
+        const layouts = await Promise.all(
+          batch.map((page) => auditPage(browser, baseUrl, page, viewport))
         );
-        failures.forEach((failure) => console.log(`  - ${failure}`));
+        for (const result of layouts) {
+          const failures = getFailures(result);
+          results.push({ ...result, passed: failures.length === 0, failures });
+          console.log(
+            `${failures.length ? 'FAIL' : 'PASS'} ${result.page.padEnd(15)} ${viewport.name}`
+          );
+          failures.forEach((failure) => console.log(`  - ${failure}`));
+        }
       }
     }
 
@@ -1145,9 +1164,12 @@ async function main() {
       }
     }
   } finally {
-    if (browser) await browser.disconnect();
-    if (chrome) await chrome.kill();
-    await new Promise((resolve) => server.close(resolve));
+    try {
+      if (chrome) await chrome.close();
+    } finally {
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
+    }
   }
 
   const failures = results.filter((result) => !result.passed);

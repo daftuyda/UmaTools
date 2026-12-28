@@ -6,7 +6,71 @@ const os = require('node:os');
 const root = path.resolve(__dirname, '../..');
 const SkillData = require('../../public/js/skill-data');
 
+function checkOcrMatches() {
+  const window = {};
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/ocr-matcher.js'), 'utf8'), { window });
+  const matcher = window.OCRMatcher;
+  const skills = [
+    'Focus',
+    'Corner Adept ○',
+    'Corner Adept ◎',
+    'Corner Recovery ○',
+    'Corner Savvy',
+    'Concentration',
+  ].map((name, i) => ({ name, cost: 100 + i, type: i % 2 ? 'golden' : 'blue' }));
+  matcher.buildSkillDictionary(skills);
+  const typo = matcher.matchSkill('C0rner Adept');
+  assert.equal(typo.match.name, 'Corner Adept');
+  assert.equal(typo.match.cost, 101);
+  assert.equal(typo.confidence, 0.772451923076923);
+  assert.deepEqual(Array.from(typo.suggestions, (s) => [s.name, s.score]), [
+    ['Corner Savvy', 40],
+    ['Corner Recovery ○', 36],
+  ]);
+  assert.equal(matcher.matchSkill('Concentratoin').detail.editDist, 1);
+  assert.equal(matcher.damerauLevenshtein('CA', 'ABC'), 2);
+  assert.equal(matcher.ngramSimilarity('aaaa', 'aaab', 2), 0.5);
+  assert.equal(matcher.matchSkill('too far away').match, null);
+  matcher.addCorrection('C0rner Adept', 'Focus');
+  assert.equal(matcher.matchSkill('C0rner Adept').match.name, 'Focus');
+  matcher.clearCorrections();
+  matcher.buildSkillDictionary([{ name: 'Corner Master', cost: 200 }]);
+  assert.equal(matcher.matchSkill('C0rner Master').match.cost, 200);
+}
+
+async function checkBasicOcrMatches() {
+  const window = {};
+  const document = {
+    readyState: 'loading',
+    addEventListener() {},
+    getElementById: () => null,
+    createElement: () => ({ getContext: () => null }),
+  };
+  const fetch = async (url) => ({
+    ok: !url.endsWith('skills_core.json'),
+    json: async () => [{ name_en: 'Mile Maven', cost: 150, gene_version: { cost: 120 } }],
+    text: async () => 'name,alias_name\nMile Maven,Mile Expert\nMile Haven,\nFocus,',
+  });
+  vm.runInNewContext(fs.readFileSync(path.join(root, 'public/js/ocr.js'), 'utf8'), {
+    window,
+    document,
+    fetch,
+  });
+  await window.loadSkillDatabase();
+  const first = window.fuzzyMatchSkill('Mile Raven');
+  assert.equal(first.skill.name, 'Mile Maven');
+  assert.equal(first.skill.cost, 120);
+  assert.equal(first.distance, 1);
+  assert.equal(window.fuzzyMatchSkill('Mile Haven').distance, 0);
+  assert.equal(window.fuzzyMatchSkill('Mile Exper').skill.name, 'Mile Maven');
+  assert.equal(window.fuzzyMatchSkill('Mle Mven').distance, 2);
+  assert.equal(window.fuzzyMatchSkill('Mle Mven', 1), null);
+  assert.equal(window.fuzzyMatchSkill('Foo'), null);
+}
+
 async function main() {
+  checkOcrMatches();
+  await checkBasicOcrMatches();
   const source = fs.readFileSync(path.join(root, 'public/js/recommend.js'), 'utf8');
   const rec = await import('data:text/javascript;base64,' + Buffer.from(source).toString('base64'));
   assert.equal(rec.scoreOption([['Wit +10']]).total, 8);

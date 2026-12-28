@@ -1538,46 +1538,41 @@
       return a;
     });
     for (var g = 1; g <= G; g += 1) {
-      var opts = groups[g - 1].map(function (o) {
-        return {
-          cost: Math.max(0, Math.floor(num(o.cost, 0))),
-          value: Math.max(0, Math.floor(num(o.value, 0))),
-          consistency: Math.max(0, Math.floor(num(o.consistency, 0))),
-          sv: Math.max(0, Math.floor(num(o.sv, 0))),
-          rating: Math.max(0, Math.floor(num(o.rating, 0))),
-        };
-      });
+      var opts = groups[g - 1];
+      var choices = choiceK[g];
       vCur.fill(NEG);
       cCur.fill(NEG);
       sCur.fill(NEG);
       rCur.fill(NEG);
-      for (var pb = 0; pb <= B; pb += 1) {
-        if (vPrev[pb] <= NEG / 2) continue;
-        for (var k = 0; k < opts.length; k += 1) {
-          var o = opts[k],
-            w = o.cost,
-            nb = pb + w;
-          if (nb > B) continue;
-          var value = vPrev[pb] + o.value,
-            sv = sPrev[pb] + o.sv,
-            activations = cPrev[pb] + o.consistency,
-            rating = rPrev[pb] + o.rating;
-          // Lexicographic objective, without allocating objects in the hot loop.
+      // Read only the previous group. Scanning budgets for one option at a
+      // time keeps its weights constant and visits lower indices first on ties.
+      for (var k = 0; k < opts.length; k += 1) {
+        var o = opts[k],
+          w = Math.max(0, Math.floor(num(o.cost, 0))),
+          addValue = Math.max(0, Math.floor(num(o.value, 0))),
+          addSv = Math.max(0, Math.floor(num(o.sv, 0))),
+          addConsistency = Math.max(0, Math.floor(num(o.consistency, 0))),
+          addRating = Math.max(0, Math.floor(num(o.rating, 0)));
+        for (var nb = w; nb <= B; nb += 1) {
+          var pb = nb - w;
+          if (vPrev[pb] <= NEG / 2) continue;
+          var value = vPrev[pb] + addValue,
+            sv = sPrev[pb] + addSv,
+            activations = cPrev[pb] + addConsistency,
+            rating = rPrev[pb] + addRating;
           if (
             value > vCur[nb] ||
             (value === vCur[nb] &&
               (sv > sCur[nb] ||
                 (sv === sCur[nb] &&
                   (activations > cCur[nb] ||
-                    (activations === cCur[nb] &&
-                      (rating > rCur[nb] ||
-                        (rating === rCur[nb] && (choiceK[g][nb] < 0 || k < choiceK[g][nb]))))))))
+                    (activations === cCur[nb] && rating > rCur[nb])))))
           ) {
             vCur[nb] = value;
             cCur[nb] = activations;
             sCur[nb] = sv;
             rCur[nb] = rating;
-            choiceK[g][nb] = k;
+            choices[nb] = k;
           }
         }
       }

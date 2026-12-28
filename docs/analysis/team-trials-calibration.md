@@ -26,6 +26,11 @@ node scripts/data/calibrate-team-trials.js --sim ../GlobalSim --engine .tmp-team
 
 Use the platform's executable filename on non-Windows systems. A matching Rust toolchain/linker and cached dependencies are required for the offline build.
 
+Omit `--workers` to use the available CPU parallelism, capped at 32 persistent engine processes.
+The default cap is four for `--audit` and `--isolated`, which start fresh processes for each batch.
+Set `--workers` to a number from 1 to 32 to override either default. Worker count does not change
+the seed assigned to a race, the number of races or the checkpoint format.
+
 ## Experiment
 
 There are 346 Global ordinary/gold candidate definitions present in the reference engine table. Of these, 45 have only static conditions and are enumerated exactly over courses and the spreadsheet's condition marginals. The remaining 301 are simulated.

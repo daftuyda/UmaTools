@@ -2,6 +2,32 @@
 (function (global) {
   'use strict';
 
+  // Combine synchronous changes and read the latest controls before painting.
+  // Animation frames may stop if the tab is hidden after an edit.
+  function createFrameScheduler(update) {
+    let pending = false;
+    function run() {
+      pending = false;
+      update();
+    }
+    return function schedule() {
+      if (pending) return;
+      pending = true;
+      if (document.hidden || typeof global.requestAnimationFrame !== 'function') {
+        global.setTimeout(run, 0);
+        return;
+      }
+      const frame = global.requestAnimationFrame(() => {
+        global.clearTimeout(fallback);
+        run();
+      });
+      const fallback = global.setTimeout(() => {
+        global.cancelAnimationFrame(frame);
+        run();
+      }, 400);
+    };
+  }
+
   function normalize(str) {
     return (str || '').toString().trim().toLowerCase();
   }
@@ -1209,6 +1235,7 @@
   }
 
   global.RatingShared = {
+    createFrameScheduler,
     createAffinityHelpers,
     createRatingEngine,
     getRatingBadgeCatalog,

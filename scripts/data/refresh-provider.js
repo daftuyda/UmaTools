@@ -8,6 +8,7 @@ const OUTPUTS = {
   gametora: [
     'skills_all.json',
     'skills_core.json',
+    'skills_display.json',
     'uma_data.json',
     'support_card.json',
     'support_hints.json',

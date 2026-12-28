@@ -5,13 +5,13 @@
 const fs = require('fs');
 const path = require('path');
 const { createServer } = require('./smoke-routes');
+const { launchAuditChrome } = require('./launch-chrome');
 
 // Lighthouse requires dynamic import
-let lighthouse, chromeLauncher;
+let lighthouse;
 
 async function loadModules() {
   lighthouse = (await import('lighthouse')).default;
-  chromeLauncher = await import('chrome-launcher');
 }
 
 const PROJECT_ROOT = path.join(__dirname, '..', '..');
@@ -207,7 +207,8 @@ async function main() {
   }
 
   // Start the shared static server on an available local port.
-  const server = createServer();
+  // Preserve the compression level used in earlier Lighthouse reports.
+  const server = createServer({ brotliQuality: 11 });
   await new Promise((resolve, reject) => {
     server.once('error', reject);
     server.listen(0, '127.0.0.1', resolve);
@@ -224,9 +225,7 @@ async function main() {
   try {
     // Launch Chrome
     console.log('\nLaunching Chrome...');
-    chrome = await chromeLauncher.launch({
-      chromeFlags: ['--headless=new', '--no-sandbox', '--disable-dev-shm-usage', '--disable-gpu'],
-    });
+    chrome = await launchAuditChrome();
     console.log('✓ Chrome launched');
 
     // Run tests
@@ -239,14 +238,16 @@ async function main() {
   } catch (error) {
     console.error(`\n✗ Test runner failed: ${error.message}`);
   } finally {
-    // Cleanup
-    if (chrome) {
-      console.log('\n→ Closing Chrome...');
-      await chrome.kill();
+    try {
+      if (chrome) {
+        console.log('\n→ Closing Chrome...');
+        await chrome.close();
+      }
+    } finally {
+      console.log('→ Stopping server...');
+      server.closeAllConnections();
+      await new Promise((resolve) => server.close(resolve));
     }
-
-    console.log('→ Stopping server...');
-    await new Promise((resolve) => server.close(resolve));
   }
 
   // Generate summary

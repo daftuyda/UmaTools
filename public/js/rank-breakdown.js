@@ -237,10 +237,8 @@
     });
   }
 
-  function applyIconSprite(iconEl, rect, sprite) {
+  function applyIconSprite(iconEl, rect, sprite, renderWidth, renderHeight) {
     if (!iconEl || !rect || !sprite || !sprite.width || !sprite.height) return;
-    var renderWidth = iconEl.clientWidth || rect.w;
-    var renderHeight = iconEl.clientHeight || rect.h;
     var scale = Math.min(renderWidth / rect.w, renderHeight / rect.h) * 0.96;
     var scaledSpriteWidth = sprite.width * scale;
     var scaledSpriteHeight = sprite.height * scale;
@@ -257,8 +255,13 @@
 
   function paintIcons() {
     if (!spriteState) return;
-    var iconEls = tableBody.querySelectorAll('.rank-badge-icon[data-x]');
-    iconEls.forEach(function (iconEl) {
+    // All badges use the same CSS box. Measuring each offscreen row would
+    // force layout even with content-visibility: auto on mobile.
+    var icons = tableBody.querySelectorAll('.rank-badge-icon[data-x]');
+    if (!icons.length) return;
+    var width = icons[0].clientWidth;
+    var height = icons[0].clientHeight;
+    icons.forEach(function (iconEl) {
       var rect = {
         x: toNumber(iconEl.dataset.x),
         y: toNumber(iconEl.dataset.y),
@@ -266,7 +269,7 @@
         h: toNumber(iconEl.dataset.h),
       };
       if (!rect.w || !rect.h) return;
-      applyIconSprite(iconEl, rect, spriteState);
+      applyIconSprite(iconEl, rect, spriteState, width || rect.w, height || rect.h);
     });
   }
 

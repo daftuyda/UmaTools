@@ -50,7 +50,7 @@ function routeForHtml(filePath) {
   return `/${relative.slice(0, -'.html'.length)}`;
 }
 
-function createServer() {
+function createServer({ brotliQuality = 4 } = {}) {
   return http.createServer((request, response) => {
     const pathname = new URL(request.url || '/', 'http://localhost').pathname;
     if (pathname === '/_vercel/insights/script.js') {
@@ -77,7 +77,13 @@ function createServer() {
 
     if (compressible && /\bbr\b/.test(acceptedEncoding)) {
       headers['Content-Encoding'] = 'br';
-      stream = stream.pipe(zlib.createBrotliCompress());
+      // The regression suites request these files in many fresh browser contexts.
+      // Use a streaming quality level unless the caller measures transfer sizes.
+      stream = stream.pipe(
+        zlib.createBrotliCompress({
+          params: { [zlib.constants.BROTLI_PARAM_QUALITY]: brotliQuality },
+        })
+      );
     } else if (compressible && /\bgzip\b/.test(acceptedEncoding)) {
       headers['Content-Encoding'] = 'gzip';
       stream = stream.pipe(zlib.createGzip());

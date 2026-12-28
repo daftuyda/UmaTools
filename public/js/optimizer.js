@@ -266,8 +266,24 @@
   let lastTTChosen = null; // store last TT result for live predicted score updates
   const TEAM_TRIALS_MODE = 'team_trials';
   let teamTrialsCalibration = null;
+  let calibrationReady;
   let evolutionCalibrationReady;
-  function loadEvolutionCalibration() {
+  async function loadEvolutionCalibration() {
+    if (getSkillLanguage() !== 'en') return;
+    calibrationReady ??= fetch('/assets/team-trials-calibration.json', {
+      signal: AbortSignal.timeout(10000),
+    })
+      .then((response) => {
+        if (!response.ok) throw new Error('Calibration unavailable: ' + response.status);
+        return response.json();
+      })
+      .then((data) => {
+        teamTrialsCalibration = data;
+      })
+      .catch((error) => {
+        console.warn('Team Trials uses fallback estimates', error);
+      });
+    await calibrationReady;
     if (!teamTrialsCalibration || getSkillLanguage() !== 'en') return;
     evolutionCalibrationReady ??= fetch('/assets/team-trials-evolutions.json', {
       signal: AbortSignal.timeout(10000),
@@ -767,7 +783,7 @@
     });
     ensureOneEmptyRow();
     saveState();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
   }
 
   function clearAutoHighlights() {
@@ -860,7 +876,7 @@
           container.querySelector('details').open = true;
           container.querySelector('[data-scenario="' + alt.id + '"]').focus();
           saveState();
-          autoOptimizeDebounced();
+          scheduleAutoOptimize();
         });
         label.append(
           box,
@@ -899,7 +915,7 @@
         showManualRequirements(container, row, skill);
         container.querySelector('.evo-alternative')?.focus();
         saveState();
-        autoOptimizeDebounced();
+        scheduleAutoOptimize();
       });
       label.append(box, ' ' + t('optimizer.evo.alternative', { condition: text }));
       container.append(label);
@@ -1241,7 +1257,7 @@
     }
     ensureOneEmptyRow();
     saveState();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
   }
 
   // --- URL state ---
@@ -1664,19 +1680,15 @@
     return changed;
   }
 
+  function hasURLState(p) {
+    // Accept URLs with any meaningful param, not just skills
+    return ['b', 'build', 'r', 'rating', 'c', 'cfg', 'k', 'budget'].some((key) => p.get(key));
+  }
+
   function readFromURL() {
     const p = getURLParams();
+    if (!hasURLState(p)) return false;
     const buildParam = p.get('b') || p.get('build');
-    // Accept URLs with any meaningful param, not just skills
-    const hasAnyParam =
-      buildParam ||
-      p.get('r') ||
-      p.get('rating') ||
-      p.get('c') ||
-      p.get('cfg') ||
-      p.get('k') ||
-      p.get('budget');
-    if (!hasAnyParam) return false;
     try {
       applyLanguageFromURLParams(p);
 
@@ -2044,32 +2056,7 @@
     const mergedResult = { ...result, purpleTotalPenalty: getTotalPurplePenalty(items) };
     renderResults(mergedResult, budget);
   }
-  let autoOptimizeIdleHandle = null;
-  function scheduleAutoOptimize() {
-    if (autoOptimizeIdleHandle != null) {
-      if (typeof window.cancelIdleCallback === 'function') {
-        window.cancelIdleCallback(autoOptimizeIdleHandle);
-      } else {
-        window.clearTimeout(autoOptimizeIdleHandle);
-      }
-      autoOptimizeIdleHandle = null;
-    }
-    if (typeof window.requestIdleCallback === 'function') {
-      autoOptimizeIdleHandle = window.requestIdleCallback(
-        () => {
-          autoOptimizeIdleHandle = null;
-          tryAutoOptimize();
-        },
-        { timeout: 400 }
-      );
-      return;
-    }
-    autoOptimizeIdleHandle = window.setTimeout(() => {
-      autoOptimizeIdleHandle = null;
-      tryAutoOptimize();
-    }, 0);
-  }
-  const autoOptimizeDebounced = debounce(scheduleAutoOptimize, 140);
+  const scheduleAutoOptimize = RatingShared.createFrameScheduler(tryAutoOptimize);
   const saveStateDebounced = debounce(() => saveState(), 220);
 
   function rebuildSkillCaches() {
@@ -2969,25 +2956,23 @@
     return rowsEl && rowsEl.contains(document.activeElement);
   }
   function ensureOneEmptyRow() {
-    const rows = Array.from(rowsEl.querySelectorAll('.optimizer-row')).filter(isTopLevelRow);
-    if (!rows.length) {
-      rowsEl.appendChild(makeRow());
-      return;
-    }
-    const last = rows[rows.length - 1];
-    const lastFilled = isRowFilled(last);
-    if (lastFilled) {
-      const newRow = makeRow();
-      rowsEl.appendChild(newRow);
-      if (shouldAutoScrollNewRow()) scrollRowIntoView(newRow);
-    } else {
-      // Remove extra trailing empty top-level rows, keep exactly one empty
-      for (let i = rows.length - 2; i >= 0; i--) {
-        if (!isRowFilled(rows[i])) {
-          rows[i].remove();
-        } else break;
+    // Only the trailing top-level rows matter. An imported batch can update
+    // hundreds of hints without changing anything at the end of the list.
+    let hasEmptyRow = false;
+    let row = rowsEl.lastElementChild;
+    while (row) {
+      const previous = row.previousElementSibling;
+      if (row.classList.contains('optimizer-row') && isTopLevelRow(row)) {
+        if (isRowFilled(row)) break;
+        if (hasEmptyRow) row.remove();
+        hasEmptyRow = true;
       }
+      row = previous;
     }
+    if (hasEmptyRow) return;
+    const newRow = makeRow();
+    rowsEl.appendChild(newRow);
+    if (row && shouldAutoScrollNewRow()) scrollRowIntoView(newRow);
   }
 
   function clearAllRows() {
@@ -3101,7 +3086,7 @@
         row.remove();
         saveState();
         ensureOneEmptyRow();
-        autoOptimizeDebounced();
+        scheduleAutoOptimize();
       });
     }
     const skillInput = row.querySelector('.skill-name');
@@ -3697,7 +3682,7 @@
           if (details.isConnected) updateDetails();
           if (!_restoringState) {
             saveState();
-            autoOptimizeDebounced();
+            scheduleAutoOptimize();
           }
         });
       });
@@ -3788,7 +3773,7 @@
       if (triggerOptimize) {
         ensureOneEmptyRow();
         saveState();
-        autoOptimizeDebounced();
+        scheduleAutoOptimize();
       }
     }
 
@@ -3874,7 +3859,7 @@
       });
     }
     if (hintSelect) {
-      hintSelect.addEventListener('change', () => {
+      function updateHintCosts() {
         delete row.dataset.careerCustomCost;
         const skill = skillInput
           ? getCareerRowSkill(row, skillInput.value) || findSkillByName(skillInput.value)
@@ -3912,9 +3897,19 @@
             });
           }
         }
+      }
+      // Imports persist and solve once at the end. Apply each discount in
+      // order so subsequent skills see the updated linked costs and rows.
+      row.setImportedHint = (value) => {
+        hintSelect.value = value;
+        updateHintCosts();
+        ensureOneEmptyRow();
+      };
+      hintSelect.addEventListener('change', () => {
+        updateHintCosts();
         saveState();
         ensureOneEmptyRow();
-        autoOptimizeDebounced();
+        scheduleAutoOptimize();
       });
     }
     if (requiredToggle) {
@@ -3943,7 +3938,7 @@
         }
         saveState();
         ensureOneEmptyRow();
-        autoOptimizeDebounced();
+        scheduleAutoOptimize();
       });
     }
     return row;
@@ -5895,7 +5890,7 @@
 
       ensureOneEmptyRow();
       saveState();
-      autoOptimizeDebounced();
+      scheduleAutoOptimize();
       closeBrowser();
     }
 
@@ -6192,6 +6187,7 @@
       }
       if (build.optimizeMode !== undefined && optimizeModeSelect) {
         optimizeModeSelect.value = build.optimizeMode;
+        if (getOptimizeMode() === TEAM_TRIALS_MODE && hydrationDeferred) doHydrateFullData();
       }
       if (build.config) {
         Object.entries(build.config).forEach(([k, v]) => {
@@ -6211,7 +6207,7 @@
       updateHintOptionLabels();
       refreshAllRowCosts();
       saveState();
-      autoOptimizeDebounced();
+      scheduleAutoOptimize();
       setAutoStatus(t('optimizer.buildLoaded', { name: build.name }));
       if (careerImportStatus) careerImportStatus.textContent = '';
       closeBuildsListModal();
@@ -6475,7 +6471,7 @@
       updateHintOptionLabels();
       refreshAllRowCosts();
       saveState();
-      autoOptimizeDebounced();
+      scheduleAutoOptimize();
     });
   }
   if (optimizeModeSelect) {
@@ -6490,7 +6486,7 @@
         doHydrateFullData().catch(() => {});
       }
       saveState();
-      autoOptimizeDebounced();
+      scheduleAutoOptimize();
     });
   }
 
@@ -6507,7 +6503,7 @@
       scoringWeightDebounce = setTimeout(() => {
         loadTeamTrialsScoring()
           .then(() => {
-            if (optimizeModeSelect?.value === TEAM_TRIALS_MODE) autoOptimizeDebounced();
+            if (optimizeModeSelect?.value === TEAM_TRIALS_MODE) scheduleAutoOptimize();
           })
           .catch(() => {});
       }, 300);
@@ -6534,7 +6530,7 @@
       });
       loadTeamTrialsScoring()
         .then(() => {
-          if (optimizeModeSelect?.value === TEAM_TRIALS_MODE) autoOptimizeDebounced();
+          if (optimizeModeSelect?.value === TEAM_TRIALS_MODE) scheduleAutoOptimize();
         })
         .catch(() => {});
     });
@@ -6662,6 +6658,17 @@
     updateVisibility();
   }
 
+  function observeSkillRows() {
+    if (!rowsEl || !('IntersectionObserver' in window)) return;
+    // Results resize above the inputs. Move long, distant grids as a unit,
+    // then restore normal text rendering before they scroll into view.
+    const observer = new IntersectionObserver(
+      (entries) => rowsEl.classList.toggle('offscreen', !entries.at(-1).isIntersecting),
+      { rootMargin: '800px' }
+    );
+    observer.observe(rowsEl);
+  }
+
   let ratingSpriteLoaded = false;
   function scheduleRatingSpriteLoad() {
     if (ratingSpriteLoaded) return;
@@ -6777,6 +6784,7 @@
     }
     ratingEngine.initRatingInputs();
     scheduleRatingSpriteLoad();
+    observeSkillRows();
     initRatingFloat();
     updateAffinityStyles();
     updateHintOptionLabels();
@@ -6784,7 +6792,7 @@
     _initComplete = true;
     saveState();
     ensureOneEmptyRow();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
     initTutorial();
   }
 
@@ -6792,18 +6800,24 @@
 
   async function backgroundHydrateFullData() {
     // Full conditions are needed only for Team Trials or details, not rating mode.
-    hydrationDeferred = !loadedFullSkillData;
+    hydrationDeferred = true;
     if (getOptimizeMode() === TEAM_TRIALS_MODE) await doHydrateFullData();
   }
 
   async function doHydrateFullData() {
-    const candidates = ['/assets/skills_all.json', './assets/skills_all.json'];
+    const language = getSkillLanguage();
+    const candidates = [
+      '/assets/skills_display.json',
+      '/assets/skills_all.json',
+      './assets/skills_all.json',
+    ];
     for (const url of candidates) {
       try {
         const [list] = await Promise.all([
           window.SkillData.loadJSON(url),
           loadEvolutionCalibration(),
         ]);
+        if (language !== getSkillLanguage()) return;
         if (!Array.isArray(list) || !list.length) continue;
         cachedRawSkillsList = list;
         loadedFullSkillData = true;
@@ -6826,7 +6840,7 @@
         await loadTeamTrialsScoring();
         // If user is already in Team Trials mode, re-run optimization with full scoring data
         if (optimizeModeSelect?.value === TEAM_TRIALS_MODE) {
-          autoOptimizeDebounced();
+          scheduleAutoOptimize();
         }
         console.log(`Background hydration complete from ${url}`);
         return;
@@ -6836,29 +6850,37 @@
     }
   }
 
-  applyLanguageFromURLParams(getURLParams());
+  function preloadTeamTrials(params) {
+    let mode;
+    if (hasURLState(params)) {
+      mode = params.get('m') || params.get('mode');
+    } else {
+      try {
+        mode = JSON.parse(localStorage.getItem('optimizerState'))?.optimizeMode;
+      } catch {
+        return;
+      }
+    }
+    if (mode !== TEAM_TRIALS_MODE) return;
+    // Start only the downloads. Hydration still applies the regional catalog
+    // and recalculates scores after the rows and settings have been restored.
+    Promise.allSettled([
+      window.SkillData.json('/assets/skills_display.json'),
+      loadEvolutionCalibration(),
+    ]);
+  }
 
-  // Fetch both startup datasets together. CSV parsing still waits for the core
-  // JSON because it depends on the official-English name index built there.
-  const calibrationReady = fetch('/assets/team-trials-calibration.json', {
-    signal: AbortSignal.timeout(10000),
-  })
-    .then((response) => {
-      if (!response.ok) throw new Error('Calibration unavailable: ' + response.status);
-      return response.json();
-    })
-    .then((data) => {
-      teamTrialsCalibration = data;
-    })
-    .catch((error) => {
-      console.warn('Team Trials uses fallback estimates', error);
-    });
+  const initialParams = getURLParams();
+  applyLanguageFromURLParams(initialParams);
+  preloadTeamTrials(initialParams);
+
+  // CSV parsing needs the official-English name index. Only Team Trials
+  // needs the calibration files, so load them alongside the full skill data.
   const skillsCSVPreload = preloadSkillsCSV();
   const startupReady = loadSkillCostsJSON()
     .catch((err) => {
       console.warn('Skill cost JSON load failed', err);
     })
-    .then(() => calibrationReady)
     .then(() => loadSkillsCSV(skillsCSVPreload))
     .then(() => finishInit())
     .then(() => backgroundHydrateFullData())
@@ -6877,7 +6899,7 @@
       refreshAllRowCosts();
       ensureOneEmptyRow();
       clearAutoHighlights();
-      autoOptimizeDebounced();
+      scheduleAutoOptimize();
       saveState();
     });
   }
@@ -6890,7 +6912,7 @@
     refreshAllRowCosts();
     ensureOneEmptyRow();
     clearAutoHighlights();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
     saveState();
     await backgroundHydrateFullData();
   }, startupReady);
@@ -6902,16 +6924,9 @@
     ensureOneEmptyRow();
     clearAutoHighlights();
     updateSkillLibraryStatus();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
     saveState();
   });
-
-  const persistRowStateImmediate = () => {
-    saveStateDebounced();
-    clearAutoHighlights();
-    autoOptimizeDebounced();
-  };
-  const persistRowStateDebounced = debounce(persistRowStateImmediate, 220);
 
   const persistIfRelevant = (e) => {
     const t = e.target;
@@ -6925,23 +6940,13 @@
     const isSkillName = !!(t.classList && t.classList.contains('skill-name'));
     const isCostField = !!(t.classList && t.classList.contains('cost'));
     if (t.closest('.race-config-container')) updateAffinityStyles();
-    if (t.closest('.auto-targets')) {
-      if (isInputEvent) {
-        persistRowStateDebounced();
-      } else {
-        persistRowStateImmediate();
-      }
-      return;
-    }
-    if (t.closest('.optimizer-row') || t.id === 'budget' || t.closest('.race-config-container')) {
+    if (t.closest('.auto-targets, .optimizer-row, .race-config-container') || t.id === 'budget') {
       // Skill-name inputs already run row-local sync/optimize handlers.
       if (isSkillName) return;
       if (!isInputEvent && isCostField) ensureOneEmptyRow();
-      if (isInputEvent) {
-        persistRowStateDebounced();
-      } else {
-        persistRowStateImmediate();
-      }
+      saveStateDebounced();
+      if (autoHighlightTimer) clearAutoHighlights();
+      scheduleAutoOptimize();
     }
   };
   document.addEventListener('change', persistIfRelevant);
@@ -6992,8 +6997,7 @@
             const incomingHint = skill.hint;
             const shouldApplyHint = incomingHint > 0 || currentHint <= 0;
             if (shouldApplyHint && incomingHint !== currentHint) {
-              hintEl.value = incomingHint;
-              hintEl.dispatchEvent(new Event('change'));
+              existingRow.setImportedHint(incomingHint);
             }
           }
         }
@@ -7046,7 +7050,7 @@
 
     ensureOneEmptyRow();
     saveState();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
   }
 
   // Expose as window.applyOCRSkills (matches what ocr.js expects)
@@ -7228,8 +7232,7 @@
           if (hintEl) {
             const currentHint = parseInt(hintEl.value || '0', 10) || 0;
             if (skill.hint > currentHint) {
-              hintEl.value = skill.hint;
-              hintEl.dispatchEvent(new Event('change'));
+              existingRow.setImportedHint(skill.hint);
             }
           }
         }
@@ -7296,7 +7299,7 @@
 
     ensureOneEmptyRow();
     saveState();
-    autoOptimizeDebounced();
+    scheduleAutoOptimize();
   }
 
   // OCR Results Panel: Close button handler

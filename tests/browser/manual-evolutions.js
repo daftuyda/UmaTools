@@ -74,7 +74,7 @@ async function verifyManualEvolutions(pageFor) {
   await testBudget(480, 935, upgraded);
   await testBudget(479, 847, ['Mile Maven', 'Medium Straightaways ◎']);
   await testBudget(320, 559, ['Mile Maven']);
-  await session.page.reload({ waitUntil: 'networkidle0' });
+  await session.reload();
   await testBudget(480, 935, upgraded);
   await toggleEvo('Queen of the Stage');
   await testBudget(481, 847, ['Mile Maven', 'Medium Straightaways ◎']);
@@ -133,7 +133,7 @@ async function verifyManualEvolutions(pageFor) {
   const scenario = '.evo-requirements:not([hidden]) [data-scenario="6"]';
   await session.page.$eval(scenario, (box) => box.click());
   assert.deepEqual(await selectedIds(), [100402211]);
-  await session.page.reload({ waitUntil: 'networkidle0' });
+  await session.reload();
   assert.deepEqual(await selectedIds(), [100402211]);
   await session.page.$eval(scenario, (box) => box.click());
   assert.deepEqual(await selectedIds(), [200681]);

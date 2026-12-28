@@ -292,7 +292,17 @@
       state.got[id] = input.checked;
       if (input.checked) state.want[id] = true;
     }
-    saveAndRender();
+    // Only the remaining-songs filter can change which rows are visible.
+    const row = input.closest('tr');
+    const item = SONGS.find((song) => song.id === id);
+    if (!row || !item || state.filter === 'remaining') {
+      saveAndRender();
+      return;
+    }
+    saveState();
+    syncControls();
+    renderTotals();
+    row.outerHTML = renderSong(item).trim();
   }
 
   function renderPresetOptions() {
@@ -406,12 +416,14 @@
       return;
     }
 
-    elements.tableBody.innerHTML = visible
-      .map((item) => {
-        const isWanted = !!state.want[item.id];
-        const isGot = !!state.got[item.id];
-        const rowClass = isGot ? ' class="is-complete"' : '';
-        return `
+    elements.tableBody.innerHTML = visible.map(renderSong).join('');
+  }
+
+  function renderSong(item) {
+    const isWanted = !!state.want[item.id];
+    const isGot = !!state.got[item.id];
+    const rowClass = isGot ? ' class="is-complete"' : '';
+    return `
           <tr${rowClass}>
             <td class="token-check-cell">
               <label class="token-check" title="Want ${escapeHtml(item.title)}">
@@ -446,8 +458,6 @@
             <td class="token-number token-total">${item.total}</td>
           </tr>
         `;
-      })
-      .join('');
   }
 
   function renderTokenCell(item, type) {

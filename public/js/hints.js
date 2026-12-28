@@ -19,8 +19,6 @@
   // Keep the responsive grid, but only mount a small result window at a time.
   // This avoids creating thousands of nodes before the user scrolls to them.
   const RESULT_CHUNK_SIZE = 32;
-  let visibleResultCount = RESULT_CHUNK_SIZE;
-  let renderedResults = [];
   let loadMoreObserver = null;
 
   // Pagination state
@@ -135,11 +133,13 @@
     const SupportNameJP = c?.SupportNameJP || '';
     const nameJP = cleanCardName(SupportNameJP);
 
-    return { name, rawName, rarity, hints, img, slug, id, server, SupportNameJP, nameJP };
+    const searchHints = hints.map(norm);
+    return { name, rawName, rarity, hints, searchHints, img, slug, id, server, SupportNameJP, nameJP };
   }
 
   // Process data in chunks to avoid blocking UI
-  let cards = [];
+  const cards = [];
+  const hintNames = new Set();
 
   function processNextChunk() {
     if (processedChunks >= totalChunks || isProcessing) return;
@@ -153,8 +153,11 @@
     const scheduleWork = window.requestIdleCallback || ((cb) => setTimeout(cb, 0));
 
     scheduleWork(() => {
-      const newCards = chunk.map(parseCard);
-      cards = cards.concat(newCards);
+      for (const entry of chunk) {
+        const card = parseCard(entry);
+        cards.push(card);
+        for (const name of card.hints) hintNames.add(name);
+      }
       processedChunks++;
       isProcessing = false;
 
@@ -168,10 +171,7 @@
         update();
       } else {
         // Update counts during progressive loading to show progress
-        const matched = cards
-          .filter(matchCard)
-          .sort((a, b) => localizedCardName(a).localeCompare(localizedCardName(b)));
-        updateCounts(matched);
+        updateCounts(matchingCards());
       }
 
       // Process next chunk
@@ -183,11 +183,6 @@
 
   // Start processing first chunk
   processNextChunk();
-
-  // Compute allHints dynamically based on currently loaded cards
-  function getAllHints() {
-    return Array.from(new Set(cards.flatMap((c) => c.hints))).sort((a, b) => a.localeCompare(b));
-  }
 
   // Fill datalist — when JP, use JP names as values so they display in dropdown;
   // build reverse map so we can convert JP input back to English for matching.
@@ -214,7 +209,7 @@
   }
 
   function buildHintDatalist() {
-    const allHints = getAllHints();
+    const allHints = [...hintNames].sort((a, b) => a.localeCompare(b));
     jpToEnHintMap = new Map();
     hintOptions = allHints.map((h) => {
       var localized =
@@ -296,19 +291,15 @@
     return true;
   }
 
-  function matchCard(card) {
-    if (!matchesServer(card)) return false;
-    if (!rarityAllowed(card.rarity)) return false;
-    if (!selected.length) return true;
-
-    const cardHintsNorm = new Set(card.hints.map(norm));
+  function matchingCards() {
     const wanted = selected.map(norm);
-
-    if (modeSelect.value === 'AND') {
-      return wanted.every((w) => Array.from(cardHintsNorm).some((h) => h.includes(w)));
-    } else {
-      return wanted.some((w) => Array.from(cardHintsNorm).some((h) => h.includes(w)));
-    }
+    const requireAll = modeSelect.value === 'AND';
+    return cards.filter((card) => {
+      if (!matchesServer(card) || !rarityAllowed(card.rarity)) return false;
+      if (!wanted.length) return true;
+      const matches = (term) => card.searchHints.some((hint) => hint.includes(term));
+      return requireAll ? wanted.every(matches) : wanted.some(matches);
+    });
   }
 
   function highlightMatches(hint) {
@@ -335,10 +326,8 @@
     loadMoreObserver = null;
   }
 
-  function renderResults(list, resetLimit = true) {
+  function renderResults(list, start = 0) {
     disconnectLoadMoreObserver();
-    renderedResults = list;
-    if (resetLimit) visibleResultCount = RESULT_CHUNK_SIZE;
 
     if (!list.length) {
       results.innerHTML = '';
@@ -346,11 +335,10 @@
       return;
     }
 
-    const visibleCards = list.slice(0, visibleResultCount);
-    const hasMore = visibleCards.length < list.length;
-    results.className = 'grid';
-    results.innerHTML =
-      visibleCards
+    const page = list.slice(start, start + RESULT_CHUNK_SIZE);
+    const shown = start + page.length;
+    const html =
+      page
         .map((card) => {
           const displayName = localizedCardName(card);
           const thumb =
@@ -377,23 +365,30 @@
       `;
         })
         .join('') +
-      (hasMore
+      (shown < list.length
         ? `<button type="button" class="btn btn-secondary hints-load-more" aria-controls="results">${t(
             'hints.showMore',
             {
-              shown: visibleCards.length,
+              shown,
               total: list.length,
             }
           )}</button>`
         : '');
 
+    if (start === 0) {
+      results.className = 'grid';
+      results.innerHTML = html;
+    } else {
+      results.insertAdjacentHTML('beforeend', html);
+    }
     const loadMoreButton = results.querySelector('.hints-load-more');
     if (!loadMoreButton) return;
 
     const revealMore = () => {
-      disconnectLoadMoreObserver();
-      visibleResultCount = Math.min(visibleResultCount + RESULT_CHUNK_SIZE, renderedResults.length);
-      renderResults(renderedResults, false);
+      // A queued intersection can arrive after a click or a filter reset.
+      if (!loadMoreButton.isConnected) return;
+      loadMoreButton.remove();
+      renderResults(list, shown);
     };
     loadMoreButton.addEventListener('click', revealMore);
 
@@ -410,12 +405,11 @@
 
   function updateCounts(list) {
     const serverCards = cards.filter(matchesServer);
-    const allHints = getAllHints();
 
     let countText = t('hints.counts', {
       matched: list.length,
       total: serverCards.length,
-      hints: allHints.length,
+      hints: hintNames.size,
     });
 
     // Show loading indicator if still processing
@@ -430,9 +424,10 @@
   function update() {
     renderChips();
     writeToURL();
-    const matched = cards
-      .filter(matchCard)
-      .sort((a, b) => localizedCardName(a).localeCompare(localizedCardName(b)));
+    const matched = matchingCards()
+      .map((card) => ({ card, name: localizedCardName(card) }))
+      .sort((a, b) => a.name.localeCompare(b.name))
+      .map(({ card }) => card);
     renderResults(matched);
     updateCounts(matched);
   }
@@ -495,8 +490,8 @@
 
   if (exportBtn) {
     exportBtn.addEventListener('click', () => {
-      const matched = cards.filter(matchCard).map((c) => {
-        const wanted = selected.map(norm);
+      const wanted = selected.map(norm);
+      const matched = matchingCards().map((c) => {
         const matchedHints = c.hints.filter((h) => {
           const hN = norm(h);
           return wanted.length ? wanted.some((w) => hN.includes(w)) : true;

@@ -115,15 +115,6 @@
   }
   updateOfficialEnglishToggleState();
 
-  // Debounce helper
-  function debounce(fn, ms) {
-    let t;
-    return function (...args) {
-      clearTimeout(t);
-      t = setTimeout(() => fn.apply(this, args), ms);
-    };
-  }
-
   function getSkillLanguage() {
     try {
       return (localStorage.getItem(SERVER_PREF_KEY) || '').trim().toLowerCase() === 'jp'
@@ -302,7 +293,7 @@
     saveState();
   }
 
-  const updateSelectedSkillsDebounced = debounce(updateSelectedSkillsDisplay, 100);
+  const scheduleSkillUpdate = RatingShared.createFrameScheduler(updateSelectedSkillsDisplay);
 
   function getCategoryClass(category) {
     const c = canonicalCategory(category);
@@ -679,7 +670,11 @@
 
   async function loadOfficialEnglishSkillSet() {
     const requestedLanguage = getSkillLanguage();
-    const candidates = ['/assets/skills_all.json', './assets/skills_all.json'];
+    const candidates = [
+      '/assets/skills_display.json',
+      '/assets/skills_all.json',
+      './assets/skills_all.json',
+    ];
     let lastErr = null;
     for (const url of candidates) {
       try {
@@ -1077,7 +1072,7 @@
         row.remove();
         saveState();
         ensureOneEmptyRow();
-        updateSelectedSkillsDebounced();
+        scheduleSkillUpdate();
       });
     }
 
@@ -1246,7 +1241,7 @@
       if (triggerUpdate) {
         saveState();
         ensureOneEmptyRow();
-        updateSelectedSkillsDebounced();
+        scheduleSkillUpdate();
       }
     }
 
@@ -1592,7 +1587,7 @@
       if (sel) {
         sel.addEventListener('change', () => {
           updateAffinityStyles();
-          updateSelectedSkillsDebounced();
+          scheduleSkillUpdate();
           saveState();
         });
       }

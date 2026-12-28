@@ -4,6 +4,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { isDeepStrictEqual } = require('node:util');
+const { serializeDisplaySkills } = require('../build/generate-skills-core');
 
 const projectRoot = path.join(__dirname, '..', '..');
 const assetsRoot = path.join(projectRoot, 'public', 'assets');
@@ -65,6 +66,7 @@ function catalog(file, idKey, fields) {
 }
 catalog('skills_all.json', 'id', ['jpname']);
 catalog('skills_core.json', 'id', []);
+catalog('skills_display.json', 'id', ['jpname']);
 catalog('uma_data.json', 'UmaSlug', ['UmaName']);
 catalog('support_hints.json', 'SupportSlug', ['SupportHints']);
 catalog('races.json', 'id', ['distance']);
@@ -80,6 +82,14 @@ for (const name of ['support_card.json', 'career.json']) {
 const allIds = new Set((datasets.get('skills_all.json') || []).map((row) => row.id));
 if ((datasets.get('skills_core.json') || []).some((row) => !allIds.has(row.id)))
   failures.push('skills_core.json: IDs missing from skills_all.json');
+// Check every entry, including inherited versions and the data used by popups.
+const display = datasets.get('skills_display.json');
+const complete = datasets.get('skills_all.json');
+if (Array.isArray(display) && Array.isArray(complete)) {
+  const expected = serializeDisplaySkills(complete);
+  if (!isDeepStrictEqual(display, JSON.parse(expected)))
+    failures.push('skills_display.json: outdated skill details, run npm run build:skills-core');
+}
 for (const server of ['global', 'jp']) {
   for (const suffix of ['', '-core']) {
     const name = `master/${server}${suffix}.json`,

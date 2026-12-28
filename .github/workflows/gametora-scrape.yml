@@ -61,7 +61,7 @@ jobs:
 
       - name: Commit If Changed
         run: |
-          git add -A public/assets/uma_data.json public/assets/support_card.json public/assets/support_hints.json public/assets/skills_all.json public/assets/skills_core.json public/assets/races.json public/assets/uma_skills.csv public/assets/uma_skills_jp.csv public/assets/accel_skills_compat.json public/assets/master public/assets/character_thumbs public/assets/support_thumbs
+          git add -A public/assets/uma_data.json public/assets/support_card.json public/assets/support_hints.json public/assets/skills_all.json public/assets/skills_core.json public/assets/skills_display.json public/assets/races.json public/assets/uma_skills.csv public/assets/uma_skills_jp.csv public/assets/accel_skills_compat.json public/assets/master public/assets/character_thumbs public/assets/support_thumbs
           if git diff --cached --quiet; then
             echo "No data changes to commit."
             exit 0

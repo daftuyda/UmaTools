@@ -70,6 +70,8 @@
         [
           '/assets/uma_skills' + (server === 'jp' ? '_jp' : '') + '.csv',
           '/assets/master/' + server + '-core.json',
+          // Global also uses JP evolution rules for unreleased skills.
+          ...(server === 'global' ? ['/assets/master/jp-core.json'] : []),
         ].forEach(function (url) {
           var link = document.createElement('link');
           link.rel = 'preload';
@@ -1636,6 +1638,18 @@
         }
         function ensureOCR() {
           if (!ocrReady) {
+            // Fetch dependencies together on first use. Keep script execution
+            // ordered so a failed dependency can still be retried safely.
+            var preloads = [];
+            OCR_SCRIPTS.slice(1).forEach(function (src) {
+              if (loadedOCRScripts.has(src)) return;
+              var link = document.createElement('link');
+              link.rel = 'preload';
+              link.as = 'script';
+              link.href = src;
+              document.head.appendChild(link);
+              preloads.push(link);
+            });
             ocrReady = OCR_SCRIPTS.reduce(function (chain, src) {
               return chain.then(function () {
                 return loadScript(src);
@@ -1643,6 +1657,10 @@
             }, Promise.resolve()).catch(function (error) {
               ocrReady = null;
               throw error;
+            }).finally(function () {
+              preloads.forEach(function (link) {
+                link.remove();
+              });
             });
           }
           return ocrReady;

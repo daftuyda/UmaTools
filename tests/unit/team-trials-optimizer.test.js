@@ -328,6 +328,32 @@ function assertSkillEligibility(skill, autoTargets, raceConfig, eligible) {
   assert.strictEqual(result.warnings.includes('teamTrials.filteredSkills'), !eligible, context);
 }
 
+function testDisplayCatalogScoring() {
+  const all = require('../../public/assets/skills_all.json');
+  const display = require('../../public/assets/skills_display.json');
+  const scorer = require('../../public/js/skill-scorer.js');
+  const scoringData = (entry) => {
+    const normalized = TeamTrialsOptimizer.normalizeSkill(entry);
+    delete normalized.raw;
+    return normalized;
+  };
+  assert.strictEqual(display.length, all.length);
+  all.forEach((entry, i) => {
+    assert.deepStrictEqual(scoringData(display[i]), scoringData(entry), 'Skill ' + entry.id);
+  });
+
+  // The scorer also resolves inherited skills and regional condition overrides.
+  const previous = window.TeamTrialsOptimizer;
+  try {
+    window.TeamTrialsOptimizer = TeamTrialsOptimizer;
+    const expected = scorer.scoreAllSkills(all);
+    assert.ok(expected.byId.size > 0);
+    assert.deepStrictEqual(scorer.scoreAllSkills(display), expected);
+  } finally {
+    window.TeamTrialsOptimizer = previous;
+  }
+}
+
 function testCatalogSkillTargets() {
   const allTargets = ['turf', 'dirt', 'sprint', 'mile', 'medium', 'long', 'front', 'pace', 'late', 'end'];
   const allAptitudes = Object.fromEntries(allTargets.map((target) => [target, 'A']));
@@ -824,6 +850,7 @@ testDeterministicFixtureOutput();
 testExplainIgnoresGoldPrereqSkills();
 testConsistencyIsPrimaryObjective();
 testFiltersByAptitudesAndIdealTargets();
+testDisplayCatalogScoring();
 testCatalogSkillTargets();
 testAlternativeConditionsRespectSharedPrecondition();
 testFiltersStrategyTagsWithConditionGroups();

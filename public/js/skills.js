@@ -232,7 +232,9 @@
     const server = getSkillLanguage() === 'jp' ? 'jp' : 'global';
     const [catalog, entries] = await Promise.all([
       window.SkillData.master(server),
-      window.SkillData.json('/assets/skills_all.json').catch(() => []),
+      window.SkillData.json('/assets/skills_display.json')
+        .catch(() => window.SkillData.json('/assets/skills_all.json'))
+        .catch(() => []),
     ]);
     if (server !== (getSkillLanguage() === 'jp' ? 'jp' : 'global')) return;
     currentServer = server;

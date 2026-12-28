@@ -79,8 +79,22 @@ between calculator, optimizer and skills. Server changes serialize metadata and 
 Master values override legacy values by ID while provider metadata enriches the records.
 Compact master catalogs avoid downloading raw snapshot details for startup.
 
+`npm run build:skills-core` also derives `skills_display.json` from `skills_all.json`.
+The calculator, Skill Library, Accel Checker, deck, skill dialogs and Team Trials
+use this smaller catalog for names, localized descriptions and conditions. They
+can fall back to the full catalog. The optimizer starts with `skills_core.json`,
+which also supplies costs for OCR. Global Team Trials loads the simulation tables
+on demand. Regenerate both derived catalogs after updating the full skill data.
+
+The OCR matcher indexes character counts and groups of two or three characters
+when the dictionary changes. The matcher skips a candidate only if both
+the distance and score tests must fail. It reuses word scores within one scan.
+
 The service worker bounds runtime cache entries and bytes and attaches asynchronous writes
 to fetch-event lifetimes. A failed precache install cannot replace the previous worker.
+Runtime writes share a queue. It tracks response sizes in insertion order and reads the
+stored sizes again on a worker restart, replacement or failed write.
+
 The maintained Node importer is `scripts/data/gametora.js`. The isolated
 `scripts/data/gametora-browser.py` Selenium implementation is retained only as a manual fallback
 for data, including `career.json`, that the scheduled importer does not currently regenerate.
@@ -90,13 +104,19 @@ See `scripts/data/README.md` for ownership and setup details.
 
 `api/[...path].py` provides event endpoints and generated Open Graph images. Social previews use cache-versioned `/api/og/v1/:page.png` URLs, while the original query endpoint remains compatible. Image rendering loads only the bundled font and icon; event datasets are loaded lazily when an event endpoint is requested. `vercel.json` includes the required assets with the serverless function and rewrites versioned PNG URLs to the image endpoint.
 
+The API reuses one background for social previews and draws each page on a copy.
+It caches the encoded bodies of up to two master catalogs and four unfiltered skill
+pages per process. Keys include the server, snapshot modification time and file size.
+Search responses are generated per request.
+
 ## Build and validation
 
-The build performs these deterministic checks/transforms:
+`npm run build` runs the following steps in order in one Node process. Each generator
+also has a standalone package script.
 
 1. Publish `docs/guides/*.md` as crawlable documents under `/guides` and copy referenced diagrams.
 2. Parse `public/css/air.css` to catch invalid CSS.
-3. Split/minify runtime JSON datasets in `public/assets/`.
+3. Generate the skill catalogs and minify runtime JSON datasets in `public/assets/`.
 4. Create missing WebP companions for raster images.
 5. Generate compact master catalogs and stage the API runtime assets.
 
@@ -106,16 +126,21 @@ document metadata in the generator, then run `npm run build:guides`; do not hand
 HTML. The `check:guides` gate fails when source and published output differ.
 
 Use `npm run check` for linting, unit tests, data/manifest parsing, markup and static-reference
-validation, SEO metadata/schema/sitemap coverage, and route smoke tests. Use
+validation, SEO metadata/schema/sitemap coverage, and route smoke tests. Lint runs first.
+Independent read-only checks then run up to four at once and report in package order. Use
 `npm run audit:lighthouse` when reviewing performance or major layout changes,
 `npm run audit:responsive` to catch overflow, runtime, asset, and control-size regressions across
 phone, tablet, and desktop viewports, and `npm run audit:ios` before changes that affect mobile
 browser behavior. The audit tools serve and
 inspect `public/`, not the repository root.
 
-The local audit server negotiates Brotli or gzip so Lighthouse measures the same kind of compressed
-transfer the deployment host provides. Set `LIGHTHOUSE_PAGES` to a comma-separated subset of
-`skills,hints,optimizer,calculator` for focused iteration.
+The local audit server negotiates Brotli or gzip. Smoke and regression tests use Brotli
+quality 4. Lighthouse keeps quality 11 and runs each audit separately. Use
+`LIGHTHOUSE_PAGES` to select a comma-separated subset of
+`home,about,skills,hints,deck,optimizer,calculator,token-planner,guides`.
+The responsive audit inspects up to six layouts at once. The keyboard and dialog
+checks still run one at a time. Both audits close Chrome before removing their temporary
+profiles.
 
 `npm run test:smoke` starts an ephemeral local server with production-style clean URL resolution,
 then requests every HTML entry point and the critical shared assets. It is included in

@@ -1,9 +1,10 @@
-/* Offline calibration: node scripts/data/calibrate-team-trials.js --sim PATH --engine EXE [--seeds 32] [--workers 4] */
+/* Offline calibration: node scripts/data/calibrate-team-trials.js --sim PATH --engine EXE [--seeds 32] [--workers N] */
 'use strict';
 const fs = require('fs');
 const path = require('path');
 const crypto = require('crypto');
 const { spawn, execFileSync } = require('child_process');
+const { availableParallelism } = require('node:os');
 const readline = require('readline');
 const root = path.resolve(__dirname, '../..');
 const args = process.argv.slice(2);
@@ -13,10 +14,13 @@ const engine = path.resolve(
   arg('--engine', path.join(sim, 'target/release/race_engine_rs_v2.exe'))
 );
 const seeds = Number(arg('--seeds', 32));
-const workerCount = Number(arg('--workers', 4));
 const audit = args.includes('--audit');
 const evolutions = args.includes('--evolutions');
 const isolated = audit || args.includes('--isolated');
+// Each persistent engine runs one thread. Isolated runs launch a new process
+// per batch, so keep their smaller pool unless explicitly overridden.
+const defaultWorkers = Math.min(availableParallelism(), isolated ? 4 : 32);
+const workerCount = Number(arg('--workers', defaultWorkers));
 if (audit && !args.includes('--out'))
   throw Error('--audit requires an explicit scratch --out path.');
 if (
@@ -237,7 +241,11 @@ function interval(h, n) {
 }
 class Worker {
   constructor() {
-    this.child = spawn(engine, [], { cwd: root, stdio: ['pipe', 'pipe', 'pipe'] });
+    this.child = spawn(engine, [], {
+      cwd: root,
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true,
+    });
     this.pending = null;
     this.stderr = '';
     this.child.stderr.on('data', (d) => {
@@ -490,6 +498,7 @@ async function main() {
       }
   const revision = execFileSync('git', ['rev-parse', 'HEAD'], {
     cwd: sim,
+    windowsHide: true,
     encoding: 'utf8',
   }).trim();
   const result = {
@@ -502,11 +511,12 @@ async function main() {
         ? undefined
         : execFileSync('git', ['status', '--short'], {
             cwd: sim,
+            windowsHide: true,
             encoding: 'utf8',
           }).trim(),
       sourceDiffSha256: crypto
         .createHash('sha256')
-        .update(execFileSync('git', ['diff'], { cwd: sim }))
+        .update(execFileSync('git', ['diff'], { cwd: sim, windowsHide: true }))
         .digest('hex'),
       workerRecoveries: recoveries,
       workerIsolation: isolated ? 'fresh process per batch' : 'restart every 250 batches',

@@ -2,7 +2,11 @@
   'use strict';
 
   // ── Constants ──
-  var SKILLS_URLS = ['/assets/skills_all.json', './assets/skills_all.json'];
+  var SKILLS_URLS = [
+    '/assets/skills_display.json',
+    '/assets/skills_all.json',
+    './assets/skills_all.json',
+  ];
   var HINTS_URLS = ['/assets/support_hints.json', './assets/support_hints.json'];
 
   var EFFECT_I18N_KEYS = {
@@ -166,7 +170,9 @@
     }
     return (
       global.SkillData
-        ? global.SkillData.loadJSON(SKILLS_URLS[0])
+        ? global.SkillData.loadJSON(SKILLS_URLS[0]).catch(function () {
+            return global.SkillData.loadJSON(SKILLS_URLS[1]);
+          })
         : fetchFirst(SKILLS_URLS, { cache: 'force-cache' })
     )
       .then(function (data) {
