@@ -29,6 +29,10 @@
   ],
   "rewrites": [
     {
+      "source": "/api/data/v1/:path*",
+      "destination": "/api/data"
+    },
+    {
       "source": "/api/og/v1/:page.png",
       "destination": "/api/og?page=:page"
     },
