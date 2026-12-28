@@ -84029,7 +84029,7 @@
     "SupportName": "Nice Nature (SSR)",
     "SupportNameJP": "ナイスネイチャ (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Power",
     "SupportEffects": [
       {
@@ -84302,7 +84302,7 @@
     "SupportName": "Mejiro McQueen (SSR)",
     "SupportNameJP": "メジロマックイーン (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Stamina",
     "SupportEffects": [
       {
@@ -84544,7 +84544,7 @@
     "SupportName": "Tokai Teio (SSR)",
     "SupportNameJP": "トウカイテイオー (SSR)",
     "SupportRarity": "SSR",
-    "SupportServer": "jp",
+    "SupportServer": "global",
     "SupportType": "Speed",
     "SupportEffects": [
       {

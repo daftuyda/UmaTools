@@ -19268,7 +19268,7 @@
     "UmaNicknameJP": "Fleur Enneigée",
     "UmaSlug": "106902-sakura-chiyono-o",
     "UmaId": "106902",
-    "UmaServer": "jp",
+    "UmaServer": "global",
     "UmaBaseStars": 3,
     "UmaBaseStats": {
       "3★": {
@@ -19396,20 +19396,20 @@
     ],
     "UmaEvents": [
       {
-        "EventName": "キミのためのリーニュ・ドロワット",
+        "EventName": "A Ligne Droite for You",
         "EventOptions": {
           "Top Option": "Energy +20",
           "Bottom Option": "Speed +20\nGuts +20"
         }
       },
       {
-        "EventName": "秘密のダンスフロア",
+        "EventName": "A Secret Dance Floor",
         "EventOptions": {
           "": "brp 1\nPower +25\nAspire hint +2\nbrp 2\nSkill Pts +20"
         }
       },
       {
-        "EventName": "憧れを着る方法",
+        "EventName": "A Dream You Can Wear",
         "EventOptions": {
           "Top Option": "Prepared to Pass hint +2",
           "Bottom Option": "Preferred Position hint +2"
@@ -19426,7 +19426,7 @@
     "UmaNicknameJP": "Neige Émeraude",
     "UmaSlug": "107102-mejiro-ardan",
     "UmaId": "107102",
-    "UmaServer": "jp",
+    "UmaServer": "global",
     "UmaBaseStars": 3,
     "UmaBaseStats": {
       "3★": {
@@ -19566,20 +19566,20 @@
     ],
     "UmaEvents": [
       {
-        "EventName": "薄雪の秘密",
+        "EventName": "The Secret Behind the Light Snow",
         "EventOptions": {
           "Top Option": "Speed +20\nStamina +20",
           "Bottom Option": "Energy +20"
         }
       },
       {
-        "EventName": "どうぞ、この手を",
+        "EventName": "Here, Take My Hand",
         "EventOptions": {
           "": "brp 1\nSkill Pts +20\nbrp 2\nSpeed +25\nUp-Tempo hint +2"
         }
       },
       {
-        "EventName": "深窓のご令嬢……？",
+        "EventName": "A Delicate Maiden?",
         "EventOptions": {
           "Top Option": "Soft Step hint +2",
           "Bottom Option": "Medium Corners ○ hint +2"

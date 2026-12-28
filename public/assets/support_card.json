@@ -3689,58 +3689,58 @@
     }
   },
   {
-    "EventName": "お節介上手なネイチャさん",
+    "EventName": "Nosey Nature",
     "EventOptions": {
       "Top Option": "Motivation +1\nEnergy +10\nBond +5",
       "Bottom Option": "Stamina +7\nPower +7\nTail Held High hint +1\nBond +5"
     }
   },
   {
-    "EventName": "キラキラカフェで捕まえて",
+    "EventName": "Cuteness Overdose",
     "EventOptions": {
       "": "brp 1\nEnergy +30\nBond +5\nbrp 2\nStamina +10\nPower +10\nNimble Navigator hint +1\nBond +5"
     }
   },
   {
-    "EventName": "それがアタシの生きる道",
+    "EventName": "My Way of Life",
     "EventOptions": {
       "": "Stamina +10\nPower +10\nPerfect Spot! hint +3\nBond +5\nStamina +5\nPower +5\nPerfect Spot! hint +1\nBond +5"
     }
   },
   {
-    "EventName": "優美なる花々を仰いで",
+    "EventName": "Admiring the Graceful Flowers",
     "EventOptions": {
       "Top Option": "Speed +7\nStamina +7\nAll Set hint +1\nBond +5",
       "Bottom Option": "Stamina +7\nGuts +7\nSkill Pts +15\nBond +5"
     }
   },
   {
-    "EventName": "つぼみの記憶",
+    "EventName": "Budding Memories",
     "EventOptions": {
       "": "brp 1\nSpeed +10\nStamina +10\nMy True Strength hint +1\nBond +5\nbrp 2\nStamina +10\nGuts +10\nSkill Pts +20\nBond +5"
     }
   },
   {
-    "EventName": "凜々しく、花開き",
+    "EventName": "Blossoming Proudly",
     "EventOptions": {
       "": "Energy +10\nStamina +20\nLight-Footed as a Hare hint +3\nBond +5\nEnergy +5\nStamina +10\nLight-Footed as a Hare hint +1\nBond +5"
     }
   },
   {
-    "EventName": "LESSON.1　道具をそろえましょう",
+    "EventName": "Lesson 1: Setting the Table",
     "EventOptions": {
       "": "Speed +10\nPower +5\nBond +5"
     }
   },
   {
-    "EventName": "LESSON.2　マナーを学びましょう",
+    "EventName": "Lesson 2: Understanding Etiquette",
     "EventOptions": {
       "Top Option": "Speed +5\nPace Chaser Corners ○ hint +1\nBond +5",
       "Bottom Option": "Energy +10\nPower +5\nBond +5"
     }
   },
   {
-    "EventName": "LESSON.3　おもてなしをしましょう",
+    "EventName": "Lesson 3: Mastering Hospitality",
     "EventOptions": {
       "": "Speed +10\nPower +5\nLightning Step hint +1\nBond +5"
     }
