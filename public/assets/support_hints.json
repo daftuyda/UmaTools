@@ -134525,5 +134525,907 @@
         "HintLevel": null
       }
     ]
+  },
+  {
+    "SupportSlug": "30329-katsuragi-ace",
+    "SupportId": "30329",
+    "SupportName": "Katsuragi Ace (SSR)",
+    "SupportNameJP": "カツラギエース (SSR)",
+    "SupportRarity": "SSR",
+    "SupportServer": "jp",
+    "SupportType": "Stamina",
+    "SupportEffects": [
+      {
+        "id": 1,
+        "name": "Friendship Bonus",
+        "symbol": "percent",
+        "values": [
+          10,
+          12,
+          14,
+          17,
+          19,
+          22,
+          25,
+          27,
+          30,
+          32,
+          35
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Mood Effect",
+        "symbol": "percent",
+        "values": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          20,
+          40,
+          40,
+          40
+        ]
+      },
+      {
+        "id": 6,
+        "name": "Guts Bonus",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Training Effectiveness",
+        "symbol": "percent",
+        "values": [
+          1,
+          2,
+          3,
+          5,
+          6,
+          8,
+          10,
+          12,
+          15,
+          17,
+          20
+        ]
+      },
+      {
+        "id": 14,
+        "name": "Initial Friendship Gauge",
+        "symbol": "none",
+        "values": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          20,
+          40
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Race Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          2,
+          2,
+          3,
+          4,
+          5,
+          7,
+          10,
+          12,
+          15
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Fan Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          2,
+          5,
+          7,
+          10,
+          12,
+          15,
+          16,
+          17,
+          18,
+          20
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Hint Levels",
+        "symbol": "level",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "id": 18,
+        "name": "Hint Frequency",
+        "symbol": "percent",
+        "values": [
+          10,
+          16,
+          25,
+          34,
+          42,
+          51,
+          60,
+          70,
+          80,
+          90,
+          100
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Specialty Priority",
+        "symbol": "none",
+        "values": [
+          5,
+          11,
+          18,
+          26,
+          34,
+          42,
+          50,
+          57,
+          65,
+          72,
+          80
+        ]
+      },
+      {
+        "id": 30,
+        "name": "Skill Point Bonus",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "id": 32,
+        "name": "Effect #32",
+        "symbol": "none",
+        "values": [
+          10,
+          12,
+          16,
+          19,
+          23,
+          26,
+          30,
+          37,
+          45,
+          52,
+          60
+        ]
+      }
+    ],
+    "SupportUnique": {
+      "level": 0,
+      "effects": [
+        {
+          "id": 101,
+          "name": "Effect #101",
+          "symbol": "",
+          "value": 80
+        }
+      ]
+    },
+    "SupportImage": "/assets/support_thumbs/30329-katsuragi-ace.png",
+    "SupportHints": [
+      {
+        "SkillId": "200722",
+        "Name": "Up-Tempo",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "201102",
+        "Name": "Medium Straightaways ○",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "201112",
+        "Name": "Medium Corners ○",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202602",
+        "Name": "Ignition",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202652",
+        "Name": "Confident",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202692",
+        "Name": "Goin' First",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202742",
+        "Name": "Refined Conduct",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203052",
+        "Name": "Unshakeable Faith",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203432",
+        "Name": "Dynamic Motion",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203642",
+        "Name": "Luminance",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204042",
+        "Name": "Gorgeous Step",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204222",
+        "Name": "One More Push",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204472",
+        "Name": "Roused Spirit",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204692",
+        "Name": "Face-Off",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204722",
+        "Name": "Without Flinching",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204842",
+        "Name": "Herald",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "",
+        "Name": "Initial Stamina bonus",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "",
+        "Name": "Initial Guts bonus",
+        "HintLevel": null
+      }
+    ]
+  },
+  {
+    "SupportSlug": "30330-mejiro-bright",
+    "SupportId": "30330",
+    "SupportName": "Mejiro Bright (SSR)",
+    "SupportNameJP": "メジロブライト (SSR)",
+    "SupportRarity": "SSR",
+    "SupportServer": "jp",
+    "SupportType": "Wit",
+    "SupportEffects": [
+      {
+        "id": 1,
+        "name": "Friendship Bonus",
+        "symbol": "percent",
+        "values": [
+          10,
+          12,
+          14,
+          17,
+          19,
+          22,
+          25,
+          27,
+          30,
+          32,
+          35
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Mood Effect",
+        "symbol": "percent",
+        "values": [
+          15,
+          21,
+          28,
+          36,
+          44,
+          52,
+          60,
+          70,
+          80,
+          90,
+          100
+        ]
+      },
+      {
+        "id": 7,
+        "name": "Wit Bonus",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "id": 8,
+        "name": "Training Effectiveness",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          5,
+          10,
+          11,
+          12,
+          13,
+          15
+        ]
+      },
+      {
+        "id": 14,
+        "name": "Initial Friendship Gauge",
+        "symbol": "none",
+        "values": [
+          10,
+          12,
+          14,
+          17,
+          19,
+          22,
+          25,
+          27,
+          30,
+          32,
+          35
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Race Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          5,
+          5,
+          6,
+          7,
+          8,
+          10
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Fan Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          1,
+          4,
+          7,
+          10,
+          10,
+          11,
+          12,
+          13,
+          15
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Hint Levels",
+        "symbol": "level",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4
+        ]
+      },
+      {
+        "id": 18,
+        "name": "Hint Frequency",
+        "symbol": "percent",
+        "values": [
+          10,
+          16,
+          25,
+          34,
+          42,
+          51,
+          60,
+          70,
+          80,
+          90,
+          100
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Specialty Priority",
+        "symbol": "none",
+        "values": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          60,
+          100
+        ]
+      },
+      {
+        "id": 30,
+        "name": "Skill Point Bonus",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2
+        ]
+      },
+      {
+        "id": 31,
+        "name": "Wit Friendship Recovery",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5
+        ]
+      },
+      {
+        "id": 32,
+        "name": "Effect #32",
+        "symbol": "none",
+        "values": [
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          10,
+          20,
+          50,
+          50,
+          50
+        ]
+      }
+    ],
+    "SupportUnique": {
+      "level": 0,
+      "effects": [
+        {
+          "id": 123,
+          "name": "Effect #123",
+          "symbol": "",
+          "value": 1
+        }
+      ]
+    },
+    "SupportImage": "/assets/support_thumbs/30330-mejiro-bright.png",
+    "SupportHints": [
+      {
+        "SkillId": "200382",
+        "Name": "Straightaway Recovery",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "201591",
+        "Name": "Uma Stan",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "201611",
+        "Name": "Tail Held High",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202552",
+        "Name": "High Speed",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202722",
+        "Name": "Unbreakable Mind",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203362",
+        "Name": "Forward Step by Step",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203512",
+        "Name": "High Ambitions",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203662",
+        "Name": "Trekker",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204122",
+        "Name": "Putting All on the Line",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204792",
+        "Name": "Playful Spirit",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204853",
+        "Name": "Turf Straights ○",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204863",
+        "Name": "Turf Corners ○",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204902",
+        "Name": "Feels Just Right",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "",
+        "Name": "Initial Wit bonus",
+        "HintLevel": null
+      }
+    ]
+  },
+  {
+    "SupportSlug": "30331-tsurumaru-tsuyoshi",
+    "SupportId": "30331",
+    "SupportName": "Tsurumaru Tsuyoshi (SSR)",
+    "SupportNameJP": "ツルマルツヨシ (SSR)",
+    "SupportRarity": "SSR",
+    "SupportServer": "jp",
+    "SupportType": "Wit",
+    "SupportEffects": [
+      {
+        "id": 1,
+        "name": "Friendship Bonus",
+        "symbol": "percent",
+        "values": [
+          10,
+          11,
+          13,
+          15,
+          17,
+          20,
+          25,
+          26,
+          27,
+          28,
+          30
+        ]
+      },
+      {
+        "id": 2,
+        "name": "Mood Effect",
+        "symbol": "percent",
+        "values": [
+          10,
+          10,
+          10,
+          10,
+          15,
+          20,
+          20,
+          20,
+          20,
+          20,
+          20
+        ]
+      },
+      {
+        "id": 14,
+        "name": "Initial Friendship Gauge",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          15,
+          30
+        ]
+      },
+      {
+        "id": 15,
+        "name": "Race Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          1,
+          2,
+          3,
+          5,
+          5,
+          6,
+          7,
+          8,
+          10
+        ]
+      },
+      {
+        "id": 16,
+        "name": "Fan Bonus",
+        "symbol": "percent",
+        "values": [
+          1,
+          1,
+          1,
+          4,
+          7,
+          10,
+          10,
+          11,
+          12,
+          13,
+          15
+        ]
+      },
+      {
+        "id": 17,
+        "name": "Hint Levels",
+        "symbol": "level",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          1,
+          2,
+          3,
+          3,
+          3
+        ]
+      },
+      {
+        "id": 18,
+        "name": "Hint Frequency",
+        "symbol": "percent",
+        "values": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          30,
+          60,
+          60,
+          60
+        ]
+      },
+      {
+        "id": 19,
+        "name": "Specialty Priority",
+        "symbol": "none",
+        "values": [
+          5,
+          5,
+          5,
+          5,
+          12,
+          20,
+          35,
+          40,
+          45,
+          50,
+          50
+        ]
+      },
+      {
+        "id": 31,
+        "name": "Wit Friendship Recovery",
+        "symbol": "none",
+        "values": [
+          1,
+          1,
+          1,
+          1,
+          2,
+          2,
+          3,
+          3,
+          4,
+          4,
+          5
+        ]
+      }
+    ],
+    "SupportUnique": {
+      "level": 0,
+      "effects": [
+        {
+          "id": 101,
+          "name": "Effect #101",
+          "symbol": "",
+          "value": 80
+        }
+      ]
+    },
+    "SupportImage": "/assets/support_thumbs/30331-tsurumaru-tsuyoshi.png",
+    "SupportHints": [
+      {
+        "SkillId": "200462",
+        "Name": "Ramp Up",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "200512",
+        "Name": "Homestretch Haste",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "201661",
+        "Name": "Playtime's Over!",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202032",
+        "Name": "Risky Business",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202172",
+        "Name": "Downhill Speedster",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202792",
+        "Name": "Middle Leg Adept",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "202802",
+        "Name": "Opening Leg Adept",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203032",
+        "Name": "An Honest Step",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "203472",
+        "Name": "Overflowing Fighting Spirit",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "204812",
+        "Name": "Tracing an Arc",
+        "HintLevel": null
+      },
+      {
+        "SkillId": "",
+        "Name": "Initial Wit bonus",
+        "HintLevel": null
+      }
+    ]
   }
 ]

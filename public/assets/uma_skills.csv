@@ -625,7 +625,7 @@ ius,Rain Cloud Bolt,"玄雲散らす、黄金甲矢|Arrow of Gold, Break up the 
 ius,Bring on the Banquet!,あっぱれ大盤振る舞い！|Lavish Feast,Bring on the Banquet!,180.0,,,,,,0,
 gold,Razor-Sharp Steps,抜群の切れ味|Unrivaled Wits,Razor-Sharp Steps,508.0,559.0,457.0,406.0,356.0,End,0,
 yellow,Sharp Steps,切れ味|Witful,Sharp Steps,217.0,239.0,195.0,174.0,152.0,End,0,
-ius,"Shine On, Tomakomai! ☆",かがやけ☆とまこまい|Shine ☆ Tomakomai,"Shine On, Tomakomai! ☆",180.0,,,,,,0,
+ius,"Shine On, Tomakomai! ☆",かがやけ☆とまこまい|Shine ☆ Tomakomai,"Shine On, Tomakomai! ☆",180.0,,,,,Dirt,0,
 ius,Hands in the Air Like Ya Don't Care!,アゲてアゲてぷちょへんざ！|Everybody Put Your Hands Up!,Hands in the Air Like Ya Don't Care!,180.0,,,,,,0,
 gold,Reckless Charge,遮二無二|Reckless,Reckless Charge,508.0,559.0,457.0,406.0,356.0,Mile,0,
 yellow,No Looking Back,向こう見ず|Rushing in Blind,No Looking Back,217.0,239.0,195.0,174.0,152.0,Mile,0,
@@ -1229,7 +1229,7 @@ yellow,No Third Chances,無三,,217.0,239.0,195.0,174.0,152.0,Sprint,0,
 evo,Flash Dash!,閃光一走！,,633.0,766.0,513.0,405.0,310.0,Sprint/Front,1,Shocking Flash
 evo,Gale Rush!,突風一駆！,,633.0,766.0,513.0,405.0,310.0,Sprint/Front,1,Gale Flash
 ius,Popping☆Clams,とびだせ☆ポッピングシェル,,180.0,,,,,,0,
-ius,Geschenk of the Salty Sea Breeze,潮風のGeschenk,,180.0,,,,,,0,
+ius,Geschenk of the Salty Sea Breeze,潮風のGeschenk,,180.0,198.0,162.0,144.0,126.0,Medium,0,
 gold,Child of Fuchu,府中の申し子,,461.0,,,,,,0,
 gold,Sand Virtuoso,砂の妙手,,508.0,,,,,Dirt,0,
 gold,Stamp on the Ground,踏みしめる大地,,508.0,559.0,457.0,406.0,356.0,Pace,0,
@@ -1367,7 +1367,7 @@ yellow,Striking Back,切り返し,,217.0,239.0,195.0,174.0,152.0,Medium/Long,0,
 evo,Piercing Azure,射貫く蒼,,633.0,696.0,570.0,506.0,443.0,Late,1,Keep Going!
 evo,Seizing Victory,勝機到来,,633.0,696.0,570.0,506.0,443.0,Medium/Long,1,Seize the Initiative
 ius,Radiant Stride,爛然闊歩,,180.0,,,,,,0,
-ius,Determined Stroke,決意一筆,,180.0,,,,,,0,
+ius,Determined Stroke,決意一筆,,180.0,198.0,162.0,144.0,126.0,Medium,0,
 gold,Golden Opportunity,千載一遇,,508.0,615.0,411.0,325.0,249.0,Long/End,0,
 gold,The Fight's Not Over Yet!,勝負はここから！,,508.0,615.0,411.0,325.0,249.0,Medium/Front,0,
 yellow,Pulling Away,逃げ切り体勢,,217.0,263.0,176.0,139.0,106.0,Medium/Front,0,
@@ -1441,7 +1441,7 @@ ius,Deceive Thy Foe and Be Certain of Victory,知宵欺敵、百戦不殆,,180.0
 evo,Fierce as Fire,侵掠如火,,633.0,696.0,570.0,506.0,443.0,Medium,1,Burning Soul
 evo,Decisive Battle,天下分け目,,633.0,696.0,570.0,506.0,443.0,Late,1,Dauntless
 ius,Terpsichore of the Abyss,深淵のテルプシコラー,,180.0,,,,,,0,
-ius,Romantic Horizon,,,180.0,,,,,,0,
+ius,Romantic Horizon,,,180.0,198.0,162.0,144.0,126.0,Medium,0,
 gold,Counterclockwise Demon,左回りの鬼,,461.0,,,,,,0,
 gold,Wind Slash,烈風円刃,,508.0,559.0,457.0,406.0,356.0,Long,0,
 gold,Sandstorm Flash,砂塵一閃,,508.0,,,,,Dirt,0,
@@ -1904,7 +1904,7 @@ gold,A Rousing Shout,励声一番,,508.0,559.0,457.0,406.0,356.0,Late,0,
 yellow,Raise Your Spirits,気勢を上げて,,217.0,239.0,195.0,174.0,152.0,Late,0,
 evo,The Mighty Bird Flies On,怪鳥は飛んでいく,,633.0,696.0,570.0,506.0,443.0,Pace/Late,1,Check
 evo,All-in!!,ALL-in!!,,633.0,696.0,570.0,506.0,443.0,Medium,1,Part the Clouds
-evo,Secret Art: Downhill Charge,妙技・坂落とし,,633.0,766.0,570.0,506.0,443.0,Mile/Medium/Pace/Late,1,Master of Declines
+evo,Secret Art: Downhill Charge,妙技・坂落とし,,633.0,696.0,570.0,506.0,443.0,Pace/Late,1,Master of Declines
 evo,Come Close and I'll Cut You,寄らば斬る！,,633.0,696.0,570.0,506.0,443.0,Mile/Medium,1,At Daggers Drawn
 ius,Épanouissement by Royal Decree,エパヌイスマンの大号令,,180.0,,,,,,0,
 evo,Impeccable,,,633.0,696.0,570.0,506.0,443.0,Mile/Medium,1,Pure Perfection
@@ -1952,26 +1952,43 @@ gold,March to Battle,出陣,,508.0,559.0,457.0,406.0,356.0,Late,0,
 yellow,Raise the Smoke Signal,狼煙を上げて,,217.0,239.0,195.0,174.0,152.0,Late,0,
 evo,"'Scuse Me, Com'n Through!",もっす、通してくなンしぇ！,,633.0,696.0,570.0,506.0,443.0,Pace,1,Hot Pursuit
 evo,Boundless Bounty,万果豊穣,,633.0,696.0,570.0,506.0,443.0,Mile/Medium,1,Bursting with Energy
-ius,Crown of Drifting Snow,灰雪の冠,,180.0,,,,,,0,
-gold,Wild Hunt,ワイルドハント,,190.0,,,,,,0,
-yellow,Rending the Silence,静寂を裂いて,,190.0,,,,,,0,
-evo,Diana's Arrow,ディアナの弓矢,,0.0,,,,,,1,
-evo,Pine in the Snow,雪中の松柏,,0.0,,,,,,1,
-evo,A Snowscape to Remember,忘れじの雪景色,,0.0,,,,,,1,
+ius,Crown of Drifting Snow,灰雪の冠,,180.0,,,,,Turf,0,
+gold,Wild Hunt,ワイルドハント,,508.0,559.0,457.0,406.0,356.0,Late,0,
+yellow,Rending the Silence,静寂を裂いて,,217.0,239.0,195.0,174.0,152.0,Late,0,
+evo,Diana's Arrow,ディアナの弓矢,,633.0,696.0,570.0,506.0,443.0,Late,1,Wild Hunt
+evo,Pine in the Snow,雪中の松柏,,633.0,766.0,513.0,405.0,310.0,Medium/Late,1,Independence
+evo,A Snowscape to Remember,忘れじの雪景色,,633.0,766.0,513.0,405.0,310.0,Mile/Late,1,Independence
 ius,A Ribbon to Bind the Night Sky,夜空結ぶribbon,,180.0,,,,,,0,
-ius,Hear the Angels' Applause,届くは天使のオベーション,,180.0,,,,,,0,
-gold,Optimal Solution,最適解,,170.0,,,,,,0,
-yellow,Clue to Victory,勝利の糸口,,170.0,,,,,,0,
-gold,Virtuous Cycle,好循環,,180.0,,,,,,0,
-yellow,On the Right Track,軌道に乗って,,180.0,,,,,,0,
-gold,Nine Years of Patience,面壁九年,,180.0,,,,,,0,
-yellow,Sincere Step,誠実な一歩,,180.0,,,,,,0,
-gold,Fiery Kick: Finale,閃脚気鋭・急,,150.0,,,,,,0,
-yellow,Fiery Kick: Crescendo,閃脚気鋭・破,,110.0,,,,,,0,
-yellow,Fiery Kick: Prelude,閃脚気鋭・序,,100.0,,,,,,0,
-evo,Defy Common Sense,“常識”を超えて,,0.0,,,,,,1,
-evo,"One Step, Honed a Hundred Times",百研一踏,,0.0,,,,,,1,
-evo,Sparkling Steps,,,0.0,,,,,,1,
-evo,Glory Etched at Year's End,暮れに刻む誉れ,,0.0,,,,,,1,
-evo,Lame à l'éclat doré,エクラドレの剣閃,,0.0,,,,,,1,
-evo,Sabrage de Noël,聖なるサーベラージュ,,0.0,,,,,,1,
+ius,Hear the Angels' Applause,届くは天使のオベーション,,180.0,198.0,162.0,144.0,126.0,End,0,
+gold,Optimal Solution,最適解,,508.0,615.0,411.0,325.0,249.0,Long/Late,0,
+yellow,Clue to Victory,勝利の糸口,,217.0,263.0,176.0,139.0,106.0,Long/Late,0,
+gold,Virtuous Cycle,好循環,,508.0,559.0,457.0,406.0,356.0,Pace,0,
+yellow,On the Right Track,軌道に乗って,,217.0,239.0,195.0,174.0,152.0,Pace,0,
+gold,Nine Years of Patience,面壁九年,,508.0,559.0,457.0,406.0,356.0,Late,0,
+yellow,Sincere Step,誠実な一歩,,217.0,239.0,195.0,174.0,152.0,Late,0,
+gold,Fiery Kick: Finale,閃脚気鋭・急,,291.0,352.0,236.0,186.0,143.0,Medium/Late,0,
+yellow,Fiery Kick: Crescendo,閃脚気鋭・破,,45.0,54.0,36.0,29.0,22.0,Medium/Late,0,
+yellow,Fiery Kick: Prelude,閃脚気鋭・序,,217.0,263.0,176.0,139.0,106.0,Medium/Late,0,
+evo,Defy Common Sense,“常識”を超えて|”常識”を超えて,,633.0,,,,,,1,Givin' It 1000%
+evo,"One Step, Honed a Hundred Times",百研一踏,,633.0,696.0,570.0,506.0,443.0,Late,1,Nine Years of Patience
+evo,Sparkling Steps,,,633.0,766.0,513.0,405.0,310.0,Medium/Late,1,Fiery Kick: Finale
+evo,Glory Etched at Year's End,暮れに刻む誉れ,,508.0,559.0,457.0,406.0,356.0,End,1,Right-Handed Demon
+evo,Lame à l'éclat doré,エクラドレの剣閃,,633.0,696.0,570.0,506.0,443.0,Sprint/Mile,1,Turbo Sprint
+evo,Sabrage de Noël,聖なるサーベラージュ,,633.0,696.0,570.0,506.0,443.0,Sprint/Mile,1,Lightning Surge
+ius,"Ever Elegant, Ever Unyielding",高雅たれ、不撓たれ,,180.0,,,,,,0,
+evo,Dreams of Dancing Across the Sky,舞いて踊りて天翔けの夢,,180.0,,,,,,1,
+gold,Banner of a New Wind,新風の旗印,,217.0,239.0,195.0,174.0,152.0,Medium,0,
+yellow,Herald,先触れ,,217.0,239.0,195.0,174.0,152.0,Medium,0,
+yellow,Turf Straights ◎,芝直線◎,,262.0,,,,,Turf,0,
+yellow,Turf Straights ○,芝直線○,,217.0,,,,,Turf,0,
+yellow,Turf Corners ◎,芝コーナー◎,,262.0,,,,,Turf,0,
+yellow,Turf Corners ○,芝コーナー○,,217.0,,,,,Turf,0,
+gold,Running Like Clockwork,万事快調,,508.0,,,,,,0,
+yellow,Feels Just Right,手ごたえ上々,,217.0,,,,,,0,
+gold,Surging Emotions,沸き立つ感情,,508.0,559.0,457.0,406.0,356.0,End,0,
+yellow,As My Heart Desires,想いのままに,,217.0,239.0,195.0,174.0,152.0,End,0,
+evo,Drink Deep of My Legend,我が神話に陶酔せよ,,0.0,,,,,,1,
+evo,Iris Above the Clouds,雲上の杜若,,633.0,696.0,570.0,506.0,443.0,Front/Pace,1,It's On!
+evo,Wild Dance of Fiery Butterflies,焔蝶乱舞,,633.0,696.0,570.0,506.0,443.0,Mile/Medium,1,Soul Ablaze
+evo,Undying Embers,不滅の熾火,,633.0,696.0,570.0,506.0,443.0,End,1,Like a Blaze
+evo,Swan Dance over Fields of Fire,燎原に舞う白鳥,,633.0,696.0,570.0,506.0,443.0,End,1,Surging Emotions

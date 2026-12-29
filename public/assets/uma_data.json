@@ -44692,5 +44692,327 @@
       }
     ],
     "UmaImage": "/assets/character_thumbs/112102-durandal.png"
+  },
+  {
+    "UmaKey": "Verxina :: Indigo Anemone",
+    "UmaName": "Verxina",
+    "UmaNameJP": "ヴィルシーナ",
+    "UmaNickname": "Indigo Anemone",
+    "UmaNicknameJP": "青藍なるアネモネ",
+    "UmaSlug": "109002-verxina",
+    "UmaId": "109002",
+    "UmaServer": "jp",
+    "UmaBaseStars": 3,
+    "UmaBaseStats": {
+      "3★": {
+        "Speed": 99,
+        "Stamina": 86,
+        "Power": 78,
+        "Guts": 94,
+        "Wit": 93
+      },
+      "5★": {
+        "Speed": 121,
+        "Stamina": 105,
+        "Power": 95,
+        "Guts": 114,
+        "Wit": 115
+      },
+      "4★": {
+        "Speed": 110,
+        "Stamina": 95,
+        "Power": 87,
+        "Guts": 104,
+        "Wit": 104
+      }
+    },
+    "UmaStatBonuses": {
+      "Speed": 0,
+      "Stamina": 0,
+      "Power": 14,
+      "Guts": 8,
+      "Wit": 8
+    },
+    "UmaAptitudes": {
+      "Surface": {
+        "Turf": "A",
+        "Dirt": "G"
+      },
+      "Distance": {
+        "Short": "D",
+        "Mile": "A",
+        "Medium": "A",
+        "Long": "G"
+      },
+      "Strategy": {
+        "Front": "A",
+        "Pace": "A",
+        "Late": "E",
+        "End": "G"
+      }
+    },
+    "UmaHeightCm": null,
+    "UmaThreeSizes": {},
+    "UmaObjectives": [
+      {
+        "ObjectiveName": "Junior Make Debut",
+        "Turn": "12",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Earn 3,000 fans",
+        "Turn": "23",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Oka Sho",
+        "Turn": "31",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Japanese Oaks",
+        "Turn": "34",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Shuka Sho",
+        "Turn": "44",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Osaka Hai",
+        "Turn": "54",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Victoria Mile",
+        "Turn": "57",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Queen Elizabeth II Cup",
+        "Turn": "69",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Japan Cup",
+        "Turn": "70",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Preliminary",
+        "Turn": "74",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Semi-Final",
+        "Turn": "76",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Final",
+        "Turn": "78",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      }
+    ],
+    "UmaEvents": [
+      {
+        "EventName": "お蕎麦の女王？",
+        "EventOptions": {
+          "Top Option": "lo_s +25",
+          "Bottom Option": "Speed +15\nSkill Pts +15"
+        }
+      },
+      {
+        "EventName": "運も女王にふさわしく",
+        "EventOptions": {
+          "": "Speed +20\nFace-Off hint +1"
+        }
+      },
+      {
+        "EventName": "完璧はひとりにしてならず",
+        "EventOptions": {
+          "Top Option": "Wit +15",
+          "Bottom Option": "Playtime's Over! hint +1"
+        }
+      }
+    ],
+    "UmaImage": "/assets/character_thumbs/109002-verxina.png"
+  },
+  {
+    "UmaKey": "Win Variation :: Resolute Swan",
+    "UmaName": "Win Variation",
+    "UmaNameJP": "ウインバリアシオン",
+    "UmaNickname": "Resolute Swan",
+    "UmaNicknameJP": "レゾルート・スワン",
+    "UmaSlug": "111702-win-variation",
+    "UmaId": "111702",
+    "UmaServer": "jp",
+    "UmaBaseStars": 3,
+    "UmaBaseStats": {
+      "3★": {
+        "Speed": 97,
+        "Stamina": 81,
+        "Power": 92,
+        "Guts": 94,
+        "Wit": 86
+      },
+      "5★": {
+        "Speed": 118,
+        "Stamina": 99,
+        "Power": 112,
+        "Guts": 115,
+        "Wit": 106
+      },
+      "4★": {
+        "Speed": 107,
+        "Stamina": 90,
+        "Power": 102,
+        "Guts": 105,
+        "Wit": 96
+      }
+    },
+    "UmaStatBonuses": {
+      "Speed": 0,
+      "Stamina": 8,
+      "Power": 14,
+      "Guts": 8,
+      "Wit": 0
+    },
+    "UmaAptitudes": {
+      "Surface": {
+        "Turf": "A",
+        "Dirt": "G"
+      },
+      "Distance": {
+        "Short": "G",
+        "Mile": "E",
+        "Medium": "A",
+        "Long": "A"
+      },
+      "Strategy": {
+        "Front": "G",
+        "Pace": "E",
+        "Late": "A",
+        "End": "A"
+      }
+    },
+    "UmaHeightCm": null,
+    "UmaThreeSizes": {},
+    "UmaObjectives": [
+      {
+        "ObjectiveName": "Junior Make Debut",
+        "Turn": "12",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Earn 5,000 fans",
+        "Turn": "27",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Aoba Sho",
+        "Turn": "32",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Tokyo Yushun (Japanese Derby)",
+        "Turn": "34",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Kikuka Sho",
+        "Turn": "44",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Japan Cup",
+        "Turn": "46",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Nikkei Sho",
+        "Turn": "54",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Tenno Sho (Spring)",
+        "Turn": "56",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Takarazuka Kinen",
+        "Turn": "60",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Arima Kinen",
+        "Turn": "72",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Preliminary",
+        "Turn": "74",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Semi-Final",
+        "Turn": "76",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Final",
+        "Turn": "78",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      }
+    ],
+    "UmaEvents": [
+      {
+        "EventName": "あったかコンポート",
+        "EventOptions": {
+          "Top Option": "lo_s +25",
+          "Bottom Option": "Speed +15\nSkill Pts +15"
+        }
+      },
+      {
+        "EventName": "父と屋台と私とあなた",
+        "EventOptions": {
+          "": "Wit +20\nBoiling Blood hint +1"
+        }
+      },
+      {
+        "EventName": "努力根性vs王様根性",
+        "EventOptions": {
+          "Top Option": "Gateway to Success hint +1",
+          "Bottom Option": "Stamina +15"
+        }
+      }
+    ],
+    "UmaImage": "/assets/character_thumbs/111702-win-variation.png"
   }
 ]

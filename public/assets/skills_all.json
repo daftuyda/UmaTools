@@ -15646,6 +15646,7 @@
         30214,
         30261,
         30302,
+        30330,
         20007,
         20039,
         20066
@@ -16952,7 +16953,8 @@
       107201,
       101902,
       102102,
-      108201
+      108201,
+      109002
     ],
     "condition_groups": [
       {
@@ -17004,6 +17006,12 @@
         "card_id": 108201,
         "evos": [
           108201111
+        ]
+      },
+      {
+        "card_id": 109002,
+        "evos": [
+          109002111
         ]
       },
       {
@@ -17109,6 +17117,7 @@
       104503,
       108201,
       106103,
+      109002,
       104501
     ],
     "char_e": [
@@ -17459,6 +17468,7 @@
         30251,
         30272,
         30289,
+        30331,
         20015,
         20024,
         20032,
@@ -19770,6 +19780,7 @@
         30291,
         30313,
         30321,
+        30331,
         20039,
         20043,
         20048,
@@ -24580,7 +24591,8 @@
       101202,
       100703,
       104402,
-      108402
+      108402,
+      111702
     ],
     "char_e": [
       103301,
@@ -26059,7 +26071,8 @@
       107802,
       108702,
       109001,
-      110902
+      110902,
+      109002
     ],
     "condition_groups": [
       {
@@ -27786,6 +27799,7 @@
         30191,
         30213,
         30300,
+        30329,
         20002,
         20004,
         20010,
@@ -28686,6 +28700,7 @@
         30137,
         30152,
         30244,
+        30330,
         20097
       ],
       [
@@ -34072,6 +34087,7 @@
       109001,
       108602,
       108202,
+      109002,
       106201
     ],
     "condition_groups": [
@@ -34499,6 +34515,7 @@
       109001,
       108202,
       100903,
+      109002,
       100801,
       100901
     ],
@@ -36378,6 +36395,7 @@
         30282,
         30320,
         30324,
+        30329,
         20004,
         20005,
         20010,
@@ -36869,6 +36887,7 @@
         30282,
         30320,
         30324,
+        30329,
         20011,
         20012,
         20022,
@@ -45144,6 +45163,7 @@
         30012,
         30067,
         30169,
+        30331,
         20052
       ],
       [
@@ -46719,7 +46739,8 @@
       111701,
       105702,
       108402,
-      111902
+      111902,
+      111702
     ],
     "condition_groups": [
       {
@@ -49992,6 +50013,7 @@
         30241,
         30290,
         30304,
+        30329,
         20029
       ],
       [
@@ -50024,6 +50046,7 @@
         30293,
         30304,
         30318,
+        30330,
         20061,
         20077
       ],
@@ -50283,7 +50306,8 @@
         30017,
         30083,
         30135,
-        30241
+        30241,
+        30329
       ],
       [
         10091
@@ -50664,6 +50688,7 @@
         30287,
         30289,
         30320,
+        30330,
         20015,
         20032,
         20049
@@ -50851,7 +50876,9 @@
   {
     "activation": 0,
     "char": [
-      110502
+      110502,
+      109002,
+      111702
     ],
     "char_e": [
       106401,
@@ -51576,6 +51603,7 @@
       109701,
       113701,
       110202,
+      109002,
       107301
     ],
     "condition_groups": [
@@ -51796,6 +51824,7 @@
         30273,
         30289,
         30294,
+        30331,
         20030
       ],
       [
@@ -59442,6 +59471,7 @@
       [
         30108,
         30181,
+        30331,
         20052,
         20059,
         20061
@@ -66450,7 +66480,8 @@
       103902,
       109101,
       104803,
-      114901
+      114901,
+      109002
     ],
     "char_e": [
       105902,
@@ -66591,7 +66622,8 @@
         30283,
         30293,
         30304,
-        30309
+        30309,
+        30331
       ],
       [
         10120
@@ -72043,7 +72075,8 @@
       105702,
       111501,
       108402,
-      111902
+      111902,
+      111702
     ],
     "condition_groups": [
       {
@@ -79672,7 +79705,8 @@
       105502,
       107602,
       109402,
-      110802
+      110802,
+      111702
     ],
     "condition_groups": [
       {
@@ -79978,7 +80012,8 @@
       109001,
       110902,
       113601,
-      114901
+      114901,
+      109002
     ],
     "condition_groups": [
       {
@@ -96529,7 +96564,8 @@
     ],
     "char_e": [
       109001,
-      114501
+      114501,
+      109002
     ],
     "condition_groups": [
       {
@@ -96648,7 +96684,8 @@
         30256,
         30280,
         30287,
-        30289
+        30289,
+        30330
       ],
       [
         10101,
@@ -98617,7 +98654,8 @@
         30304,
         30308,
         30310,
-        30324
+        30324,
+        30329
       ],
       [
         10106,
@@ -100603,7 +100641,8 @@
       {
         "card_id": 108401,
         "evos": [
-          108401211
+          108401211,
+          108401221
         ]
       },
       {
@@ -100676,7 +100715,8 @@
       113202,
       113001,
       111602,
-      114901
+      114901,
+      109002
     ],
     "condition_groups": [
       {
@@ -100832,6 +100872,7 @@
         30294,
         30308,
         30320,
+        30329,
         20073,
         20075,
         20084
@@ -101069,7 +101110,8 @@
     "sup_e": [
       [
         30179,
-        30241
+        30241,
+        30330
       ],
       []
     ],
@@ -104033,7 +104075,8 @@
     "sup_hint": [
       [
         30252,
-        30298
+        30298,
+        30329
       ],
       []
     ],
@@ -104980,7 +105023,8 @@
       [
         30160,
         30178,
-        30264
+        30264,
+        30330
       ],
       []
     ],
@@ -105094,6 +105138,7 @@
         30264,
         30269,
         30273,
+        30330,
         20086,
         20089,
         20090
@@ -107324,6 +107369,7 @@
         30283,
         30294,
         30300,
+        30329,
         20099
       ],
       [
@@ -108853,6 +108899,7 @@
         30299,
         30303,
         30327,
+        30331,
         20036,
         20073,
         20075,
@@ -109018,6 +109065,7 @@
         30294,
         30298,
         30327,
+        30331,
         20082
       ],
       [
@@ -113926,7 +113974,8 @@
     "char_e": [
       112101,
       103302,
-      112102
+      112102,
+      111702
     ],
     "condition_groups": [
       {
@@ -114044,7 +114093,8 @@
     "char_e": [
       104402,
       111701,
-      111501
+      111501,
+      111702
     ],
     "condition_groups": [
       {
@@ -114159,7 +114209,8 @@
     "char": [
       105003,
       111701,
-      112102
+      112102,
+      111702
     ],
     "char_e": [
       111901,
@@ -114411,7 +114462,8 @@
       111701,
       111501,
       111902,
-      112102
+      112102,
+      111702
     ],
     "condition_groups": [
       {
@@ -114620,7 +114672,8 @@
       104402
     ],
     "char_e": [
-      111701
+      111701,
+      111702
     ],
     "condition_groups": [
       {
@@ -120604,7 +120657,8 @@
     "rarity": 2,
     "sup_e": [
       [
-        30208
+        30208,
+        30331
       ],
       []
     ],
@@ -120624,7 +120678,8 @@
     "activation": 1,
     "char": [
       110902,
-      102203
+      102203,
+      109002
     ],
     "char_e": [
       107901,
@@ -120632,7 +120687,8 @@
       111201,
       113401,
       112702,
-      114401
+      114401,
+      109002
     ],
     "condition_groups": [
       {
@@ -120736,6 +120792,7 @@
         30294,
         30298,
         30325,
+        30331,
         20101
       ],
       [
@@ -121926,7 +121983,8 @@
         30209,
         30214,
         30266,
-        30300
+        30300,
+        30329
       ],
       [
         10134
@@ -124506,7 +124564,8 @@
     "sup_e": [
       [
         30215,
-        30287
+        30287,
+        30329
       ],
       []
     ],
@@ -124595,6 +124654,7 @@
     "sup_e": [
       [
         30215,
+        30329,
         20084
       ],
       [
@@ -124699,7 +124759,8 @@
       109701,
       113501,
       111801,
-      110802
+      110802,
+      111702
     ],
     "condition_groups": [
       {
@@ -128728,6 +128789,9 @@
   },
   {
     "activation": 1,
+    "char": [
+      111702
+    ],
     "condition_groups": [
       {
         "base_time": 30000,
@@ -128745,7 +128809,14 @@
     "desc_tw": "在競賽後期一開始若位於隊列中段之後會向前邁進＜中距離/長距離＞",
     "endesc": "Medium/Long・At a random point during the first half of the Final Leg, if you're in the middle or the back of the pack, you will get a speed boost",
     "enname": "Like a Blaze",
-    "evo": [],
+    "evo": [
+      {
+        "card_id": 111702,
+        "evos": [
+          111702111
+        ]
+      }
+    ],
     "iconid": 20012,
     "id": 203251,
     "jpdesc": "レース終盤始めのどこかで中団以降だと前に出る＜中距離/長距離＞",
@@ -128794,7 +128865,8 @@
     "activation": 1,
     "char": [
       104902,
-      107403
+      107403,
+      111702
     ],
     "condition_groups": [
       {
@@ -131293,7 +131365,8 @@
         30264,
         30285,
         30293,
-        30326
+        30326,
+        30330
       ],
       [
         10124,
@@ -132991,7 +133064,8 @@
     "rarity": 2,
     "sup_e": [
       [
-        30252
+        30252,
+        30329
       ],
       []
     ],
@@ -133065,6 +133139,12 @@
     "name_ko": "도주 확정 태세",
     "name_tw": "領先到底的姿勢",
     "rarity": 1,
+    "sup_e": [
+      [
+        30329
+      ],
+      []
+    ],
     "sup_hint": [
       [
         30252,
@@ -133137,6 +133217,12 @@
     "name_ko": "영자삽상",
     "name_tw": "英姿颯爽",
     "rarity": 2,
+    "sup_e": [
+      [
+        30329
+      ],
+      []
+    ],
     "tid": "pg",
     "type": [
       "med",
@@ -133216,6 +133302,12 @@
     "name_ko": "파천황",
     "name_tw": "破天荒",
     "rarity": 1,
+    "sup_e": [
+      [
+        30329
+      ],
+      []
+    ],
     "sup_hint": [
       [
         30252
@@ -133414,6 +133506,7 @@
         30282,
         30313,
         30324,
+        30329,
         20091,
         20102
       ],
@@ -134402,7 +134495,8 @@
     "char_e": [
       109001,
       113301,
-      110902
+      110902,
+      109002
     ],
     "condition_groups": [
       {
@@ -134469,7 +134563,8 @@
         30286,
         30298,
         30316,
-        30325
+        30325,
+        30331
       ],
       [
         10148
@@ -136193,6 +136288,12 @@
     "name_ko": "비예",
     "name_tw": "睥睨",
     "rarity": 2,
+    "sup_e": [
+      [
+        30330
+      ],
+      []
+    ],
     "tid": "q2",
     "type": [
       "med",
@@ -136281,7 +136382,8 @@
       [
         30262,
         30302,
-        30306
+        30306,
+        30330
       ],
       []
     ],
@@ -136374,6 +136476,9 @@
     "char": [
       111501,
       111401
+    ],
+    "char_e": [
+      111702
     ],
     "condition_groups": [
       {
@@ -141778,7 +141883,8 @@
         30274,
         30275,
         30304,
-        30307
+        30307,
+        30329
       ],
       [
         10145
@@ -142319,7 +142425,8 @@
     "rarity": 2,
     "sup_e": [
       [
-        30256
+        30256,
+        30330
       ],
       []
     ],
@@ -142384,6 +142491,7 @@
       [
         30256,
         30291,
+        30330,
         20098
       ],
       [
@@ -149871,7 +149979,8 @@
   {
     "activation": 1,
     "char": [
-      109201
+      109201,
+      109002
     ],
     "condition_groups": [
       {
@@ -149894,6 +150003,12 @@
         "card_id": 109201,
         "evos": [
           109201211
+        ]
+      },
+      {
+        "card_id": 109002,
+        "evos": [
+          109002211
         ]
       },
       {
@@ -149934,7 +150049,8 @@
     "char": [
       109201,
       113001,
-      102903
+      102903,
+      109002
     ],
     "char_e": [
       111401,
@@ -152661,7 +152777,8 @@
     "sup_hint": [
       [
         30289,
-        30320
+        30320,
+        30330
       ],
       [
         10140
@@ -153173,7 +153290,8 @@
     "sup_hint": [
       [
         30282,
-        30324
+        30324,
+        30329
       ],
       []
     ],
@@ -155875,13 +155993,20 @@
     "jpname": "もう一踏ん張り",
     "name_ko": "조금만 더 힘내자",
     "rarity": 1,
+    "sup_e": [
+      [
+        30330
+      ],
+      []
+    ],
     "sup_hint": [
       [
         30289,
         30306,
         30308,
         30319,
-        30320
+        30320,
+        30329
       ],
       [
         10140
@@ -161122,7 +161247,8 @@
     "rarity": 1,
     "sup_hint": [
       [
-        30304
+        30304,
+        30329
       ],
       []
     ],
@@ -164658,6 +164784,9 @@
       114901,
       102903
     ],
+    "char_e": [
+      109002
+    ],
     "condition_groups": [
       {
         "base_time": 24000,
@@ -164681,7 +164810,8 @@
     "rarity": 1,
     "sup_hint": [
       [
-        30325
+        30325,
+        30329
       ],
       []
     ],
@@ -165447,7 +165577,8 @@
     "rarity": 1,
     "sup_hint": [
       [
-        30320
+        30320,
+        30329
       ],
       []
     ],
@@ -165502,6 +165633,12 @@
     "jpdesc": "スピードが十二分に高いとスピードがわずかに上がる、賢さも十二分なら少し上がる＜中距離/長距離＞",
     "jpname": "遊び心",
     "rarity": 1,
+    "sup_hint": [
+      [
+        30330
+      ],
+      []
+    ],
     "tid": "ze",
     "type": [
       "med",
@@ -166514,6 +166651,12 @@
       [
         10149
       ]
+    ],
+    "sup_hint": [
+      [
+        30331
+      ],
+      []
     ],
     "tid": "zB",
     "type": [
@@ -168484,6 +168627,791 @@
       "mil",
       "l_2",
       "l_3"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 0,
+    "char": [
+      109002
+    ],
+    "condition_groups": [
+      {
+        "base_time": 50000,
+        "condition": "phase==1&order_rate<=40&overtake_target_time>=2",
+        "effects": [
+          {
+            "type": 27,
+            "value": 2500
+          }
+        ]
+      },
+      {
+        "base_time": 40000,
+        "condition": "is_activate_other_skill_detail==1&distance_type==3&phase==3&overtake_target_time>=2",
+        "effects": [
+          {
+            "type": 22,
+            "value": 2500
+          }
+        ]
+      }
+    ],
+    "endesc": "If you're near the front and someone is trying to overtake you during the Middle Leg, your speed will slightly increase; (Medium only) then, if someone is trying to overtake you during the Last Spurt, you will get a speed boost",
+    "enname": "Ever Elegant, Ever Unyielding",
+    "gene_version": {
+      "activation": 1,
+      "condition_groups": [
+        {
+          "base_time": 30000,
+          "condition": "phase==1&order_rate<=40&overtake_target_time>=2",
+          "effects": [
+            {
+              "type": 27,
+              "value": 500
+            }
+          ]
+        },
+        {
+          "base_time": 24000,
+          "condition": "is_activate_other_skill_detail==1&distance_type==3&phase==3&overtake_target_time>=2",
+          "effects": [
+            {
+              "type": 22,
+              "value": 500
+            }
+          ]
+        }
+      ],
+      "cost": 200,
+      "iconid": 20011,
+      "id": 910901,
+      "inherited": true,
+      "parent_skills": [
+        110901
+      ],
+      "rarity": 1,
+      "tid": "Al"
+    },
+    "iconid": 20013,
+    "id": 110901,
+    "jpdesc": "レース中盤に先団で詰め寄られると速度が少し上がる、中距離レースならその後最終盤で詰め寄られると少しの間少し前に出る",
+    "jpname": "高雅たれ、不撓たれ",
+    "rarity": 5,
+    "tid": "Ak",
+    "type": [
+      "l_1",
+      "nac",
+      "med",
+      "l_3"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 0,
+    "char": [
+      111702
+    ],
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "corner_random==3&order_rate>=40",
+        "effects": [
+          {
+            "type": 22,
+            "value": 2500
+          }
+        ]
+      },
+      {
+        "base_time": 30000,
+        "condition": "is_activate_other_skill_detail==1&course_distance>=2000&is_finalcorner_random==1",
+        "effects": [
+          {
+            "type": 22,
+            "value": 4500
+          }
+        ]
+      }
+    ],
+    "endesc": "If you're not in the front at a random point on the third corner, you will get a speed boost; (2000+ m races only) then, at a random point on the Final Corner, you will get a great speed boost",
+    "enname": "Dreams of Dancing Across the Sky",
+    "gene_version": {
+      "activation": 1,
+      "condition_groups": [
+        {
+          "base_time": 18000,
+          "condition": "corner_random==3&order_rate>=40",
+          "effects": [
+            {
+              "type": 22,
+              "value": 500
+            }
+          ]
+        }
+      ],
+      "cost": 200,
+      "iconid": 20011,
+      "id": 911171,
+      "inherited": true,
+      "parent_skills": [
+        111171
+      ],
+      "rarity": 1,
+      "tid": "An"
+    },
+    "iconid": 20013,
+    "id": 111171,
+    "jpdesc": "最終コーナー前の第3コーナーのどこかで中団以降だと短い間少し前に出る2000m以上のレースならその後最終コーナーのどこかで短い間すごく前に出る",
+    "jpname": "舞いて踊りて天翔けの夢",
+    "rarity": 5,
+    "tid": "Am",
+    "type": [
+      "cor",
+      "nac",
+      "f_c"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 40000,
+        "condition": "distance_type==3&phase_random==1&order_rate<=50",
+        "effects": [
+          {
+            "type": 27,
+            "value": 2500
+          }
+        ]
+      }
+    ],
+    "cost": 160,
+    "endesc": "Medium・If you're in the first half of the pack at a random point during the Middle Leg, your speed will slightly increase",
+    "enname": "Banner of a New Wind",
+    "evo": [],
+    "iconid": 20012,
+    "id": 204841,
+    "jpdesc": "レース中盤のどこかで前方だとしばらくの間速度が少し上がる＜中距離＞",
+    "jpname": "新風の旗印",
+    "rarity": 2,
+    "sup_e": [
+      [
+        30329
+      ],
+      []
+    ],
+    "tid": "Ao",
+    "type": [
+      "med",
+      "l_1"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204842
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 40000,
+        "condition": "distance_type==3&phase_random==1&order_rate<=50",
+        "effects": [
+          {
+            "type": 27,
+            "value": 500
+          }
+        ]
+      }
+    ],
+    "cost": 160,
+    "endesc": "Medium・If you're in the first half of the pack at a random point during the Middle Leg, your speed will marginally increase",
+    "enname": "Herald",
+    "iconid": 20011,
+    "id": 204842,
+    "jpdesc": "レース中盤のどこかで前方だとしばらくの間速度がちょっと上がる＜中距離＞",
+    "jpname": "先触れ",
+    "rarity": 1,
+    "sup_hint": [
+      [
+        30329
+      ],
+      []
+    ],
+    "tid": "Ap",
+    "type": [
+      "med",
+      "l_1"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204841
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "ground_type==1&straight_random==1",
+        "effects": [
+          {
+            "type": 27,
+            "value": 2500
+          }
+        ]
+      }
+    ],
+    "cost": 110,
+    "endesc": "Turf・At a random point on a random straight, your speed will slightly increase",
+    "enname": "Turf Straights ◎",
+    "iconid": 20011,
+    "id": 204852,
+    "jpdesc": "いずれかの直線のどこかで速度が少し上がる＜芝＞",
+    "jpname": "芝直線◎",
+    "rarity": 1,
+    "tid": "Aq",
+    "type": [
+      "tur",
+      "str"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204853
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "ground_type==1&straight_random==1",
+        "effects": [
+          {
+            "type": 27,
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cost": 100,
+    "endesc": "Turf・At a random point on a random straight, your speed will slightly increase",
+    "enname": "Turf Straights ○",
+    "iconid": 20011,
+    "id": 204853,
+    "jpdesc": "いずれかの直線のどこかで速度がわずかに上がる＜芝＞",
+    "jpname": "芝直線○",
+    "rarity": 1,
+    "sup_hint": [
+      [
+        30330
+      ],
+      []
+    ],
+    "tid": "Ar",
+    "type": [
+      "tur",
+      "str"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204852
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "ground_type==1&all_corner_random==1",
+        "effects": [
+          {
+            "type": 27,
+            "value": 2500
+          }
+        ]
+      }
+    ],
+    "cost": 110,
+    "endesc": "Turf・At a random point on a random corner, your speed will slightly increase",
+    "enname": "Turf Corners ◎",
+    "iconid": 20011,
+    "id": 204862,
+    "jpdesc": "いずれかのコーナーのどこかで速度が少し上がる＜芝＞",
+    "jpname": "芝コーナー◎",
+    "rarity": 1,
+    "tid": "As",
+    "type": [
+      "tur",
+      "cor"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204863
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "ground_type==1&all_corner_random==1",
+        "effects": [
+          {
+            "type": 27,
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cost": 100,
+    "endesc": "Turf・At a random point on a random corner, your speed will slightly increase",
+    "enname": "Turf Corners ○",
+    "iconid": 20011,
+    "id": 204863,
+    "jpdesc": "いずれかのコーナーのどこかで速度がわずかに上がる＜芝＞",
+    "jpname": "芝コーナー○",
+    "rarity": 1,
+    "sup_hint": [
+      [
+        30330
+      ],
+      []
+    ],
+    "tid": "At",
+    "type": [
+      "tur",
+      "cor"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204862
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 24000,
+        "condition": "phase_laterhalf_random==1&order_rate>=40",
+        "effects": [
+          {
+            "type": 27,
+            "value": 3500
+          }
+        ]
+      }
+    ],
+    "cost": 180,
+    "endesc": "If you're not in the front at a random point during the second half of the Middle Leg, your speed will increase",
+    "enname": "Running Like Clockwork",
+    "evo": [],
+    "iconid": 20012,
+    "id": 204901,
+    "jpdesc": "レース終盤が迫ったどこかで中団以降だと速度が上がる",
+    "jpname": "万事快調",
+    "rarity": 2,
+    "sup_e": [
+      [
+        30330
+      ],
+      []
+    ],
+    "tid": "Au",
+    "type": [
+      "l_1",
+      "nac"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204902
+    ]
+  },
+  {
+    "activation": 1,
+    "condition_groups": [
+      {
+        "base_time": 24000,
+        "condition": "phase_laterhalf_random==1&order_rate>=40",
+        "effects": [
+          {
+            "type": 27,
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cost": 180,
+    "endesc": "If you're not in the front at a random point during the second half of the Middle Leg, your speed will slightly increase",
+    "enname": "Feels Just Right",
+    "iconid": 20011,
+    "id": 204902,
+    "jpdesc": "レース終盤が迫ったどこかで中団以降だと速度がわずかに上がる",
+    "jpname": "手ごたえ上々",
+    "rarity": 1,
+    "sup_hint": [
+      [
+        30330
+      ],
+      []
+    ],
+    "tid": "Av",
+    "type": [
+      "l_1",
+      "nac"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204901
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      111702
+    ],
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "running_style==4&distance_rate_after_random==50",
+        "effects": [
+          {
+            "type": 22,
+            "value": 3500
+          }
+        ]
+      }
+    ],
+    "cost": 180,
+    "endesc": "Chaser・At a random point during the second half of the race, you will get a speed boost",
+    "enname": "Surging Emotions",
+    "evo": [
+      {
+        "card_id": 111702,
+        "evos": [
+          111702211
+        ]
+      }
+    ],
+    "iconid": 20012,
+    "id": 204951,
+    "jpdesc": "レース後半のどこかで前に出る＜作戦・追込＞",
+    "jpname": "沸き立つ感情",
+    "rarity": 2,
+    "tid": "Aw",
+    "type": [
+      "cha"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204952
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      111702
+    ],
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "running_style==4&distance_rate_after_random==50",
+        "effects": [
+          {
+            "type": 22,
+            "value": 1500
+          }
+        ]
+      }
+    ],
+    "cost": 180,
+    "endesc": "Chaser・At a random point during the second half of the race, you will get a slight speed boost",
+    "enname": "As My Heart Desires",
+    "iconid": 20011,
+    "id": 204952,
+    "jpdesc": "レース後半のどこかでわずかに前に出る＜作戦・追込＞",
+    "jpname": "想いのままに",
+    "rarity": 1,
+    "tid": "Ax",
+    "type": [
+      "cha"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ],
+    "versions": [
+      204951
+    ]
+  },
+  {
+    "activation": 0,
+    "char": [
+      108401
+    ],
+    "condition_groups": [
+      {
+        "base_time": -1,
+        "condition": "track_id==10006&course_distance==2400&running_style==4",
+        "effects": [
+          {
+            "type": 1,
+            "value": 600000
+          },
+          {
+            "type": 3,
+            "value": 600000
+          }
+        ]
+      },
+      {
+        "base_time": 24000,
+        "condition": "is_activate_other_skill_detail==1&corner_random==3&order_rate>=50",
+        "effects": [
+          {
+            "type": 22,
+            "value": 2500
+          }
+        ]
+      }
+    ],
+    "endesc": "Chaser・In 2400 m Tokyo races, your Speed and Power stats are increased by 60; then, if you're in the second half of the pack at a random point on the third corner, you will get a speed boost",
+    "enname": "Drink Deep of My Legend",
+    "iconid": 10016,
+    "id": 108401221,
+    "jpdesc": "東京の2400mのレースならスピードとパワーが上がる、その後最終コーナー前の第3コーナーのどこかで後方だと少し前に出る＜作戦・追込＞",
+    "jpname": "我が神話に陶酔せよ",
+    "loc": {
+      "ko": {
+        "char": [
+          108401
+        ]
+      },
+      "zh_tw": {
+        "char": [
+          108401
+        ]
+      }
+    },
+    "pre_evo": {
+      "card_id": 108401,
+      "old": 202651
+    },
+    "rarity": 6,
+    "tid": "Ay",
+    "type": [
+      "cha",
+      "cor"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      109002
+    ],
+    "condition_groups": [
+      {
+        "base_time": 40000,
+        "cd": 300000,
+        "condition": "distance_rate>=50&change_order_onetime<0@distance_rate>=50&overtake_target_time>=1",
+        "effects": [
+          {
+            "type": 27,
+            "value": 3500
+          }
+        ],
+        "precondition": "running_style==1@running_style==2"
+      }
+    ],
+    "endesc": "Runner/Leader・During the second half of the race, if you overtake someone or someone is trying to overtake you, your speed will increase",
+    "enname": "Iris Above the Clouds",
+    "iconid": 20016,
+    "id": 109002111,
+    "jpdesc": "レース後半に追い抜くか近寄られるとしばらくの間速度が上がる＜逃げ/先行＞",
+    "jpname": "雲上の杜若",
+    "pre_evo": {
+      "card_id": 109002,
+      "old": 200461
+    },
+    "rarity": 6,
+    "tid": "Az",
+    "type": [
+      "run",
+      "ldr"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      109002
+    ],
+    "condition_groups": [
+      {
+        "base_time": 40000,
+        "condition": "phase_firsthalf_random==2",
+        "effects": [
+          {
+            "type": 22,
+            "value": 3500
+          }
+        ],
+        "precondition": "distance_type==2@distance_type==3"
+      }
+    ],
+    "endesc": "Mile/Medium・At a random point during the first half of the Final Leg, you will get a speed boost",
+    "enname": "Wild Dance of Fiery Butterflies",
+    "iconid": 20016,
+    "id": 109002211,
+    "jpdesc": "レース終盤始めのどこかでしばらくの間前に出る＜マイル/中距離＞",
+    "jpname": "焔蝶乱舞",
+    "pre_evo": {
+      "card_id": 109002,
+      "old": 204051
+    },
+    "rarity": 6,
+    "tid": "AA",
+    "type": [
+      "l_2",
+      "mil",
+      "med"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      111702
+    ],
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "running_style==4&course_distance>=2000&is_lastspurt==1&ground_type==1",
+        "effects": [
+          {
+            "type": 22,
+            "value": 4500
+          }
+        ]
+      }
+    ],
+    "endesc": "Chaser・Turf・2000 m+・At the start of your last spurt, you will get a great speed boost",
+    "enname": "Undying Embers",
+    "iconid": 20016,
+    "id": 111702111,
+    "jpdesc": "2000m以上のレースならラストスパートの最中にすごく前に出る＜追込・芝＞",
+    "jpname": "不滅の熾火",
+    "pre_evo": {
+      "card_id": 111702,
+      "old": 203251
+    },
+    "rarity": 6,
+    "tid": "AB",
+    "type": [
+      "cha",
+      "tur"
+    ],
+    "unreleased": [
+      "ko",
+      "zh_tw",
+      "en"
+    ]
+  },
+  {
+    "activation": 1,
+    "char": [
+      111702
+    ],
+    "condition_groups": [
+      {
+        "base_time": 30000,
+        "condition": "running_style==4&distance_rate_after_random==50",
+        "effects": [
+          {
+            "type": 22,
+            "value": 4500
+          }
+        ]
+      }
+    ],
+    "endesc": "Chaser・At a random point during the second half of the race, you will get a great speed boost",
+    "enname": "Swan Dance over Fields of Fire",
+    "iconid": 20016,
+    "id": 111702211,
+    "jpdesc": "レース後半のどこかですごく前に出る＜作戦・追込＞",
+    "jpname": "燎原に舞う白鳥",
+    "pre_evo": {
+      "card_id": 111702,
+      "old": 204951
+    },
+    "rarity": 6,
+    "tid": "AC",
+    "type": [
+      "cha"
     ],
     "unreleased": [
       "ko",

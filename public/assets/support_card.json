@@ -7045,5 +7045,70 @@
     "EventOptions": {
       "": "Speed +15\nLightning Slash hint +1\nBond +5"
     }
+  },
+  {
+    "EventName": "不協和音も和音のうち",
+    "EventOptions": {
+      "Top Option": "Motivation +1\nStamina +20\nPower +10\nBond +10",
+      "Bottom Option": "Energy +10\nSkill Pts +25\nBond +10"
+    }
+  },
+  {
+    "EventName": "みんなで2位を目指して！",
+    "EventOptions": {
+      "Top Option": "Energy +15\nStamina +20\nSkill Pts +15\nBond +5",
+      "Bottom Option": "Energy +15\nSkill Pts +20\nUma Stan hint +1\nBond +5"
+    }
+  },
+  {
+    "EventName": "信じる者とモノ",
+    "EventOptions": {
+      "Top Option": "Motivation +1\nSpeed +5\nStamina +10\nThe Fight's Not Over Yet! hint +2\nPulling Away hint +5\nBanner of a New Wind hint +2\nBond +5\nMotivation +1\nSpeed +5\nStamina +5\nThe Fight's Not Over Yet! hint +1\nPulling Away hint +1\nBanner of a New Wind hint +1\nBond +5",
+      "Bottom Option": "Motivation +1\nStamina +15\nGallant Figure hint +2\nUnprecedented hint +5\nBanner of a New Wind hint +2\nBond +5\nMotivation +1\nStamina +10\nGallant Figure hint +1\nUnprecedented hint +1\nBanner of a New Wind hint +1\nBond +5",
+      "Option 3": "Motivation +1\nStamina +5\nPower +10\nSharp-Witted Composure hint +2\nSelf-Restraint hint +5\nBanner of a New Wind hint +2\nBond +5\nMotivation +1\nStamina +5\nPower +5\nSharp-Witted Composure hint +1\nSelf-Restraint hint +1\nBanner of a New Wind hint +1\nBond +5"
+    }
+  },
+  {
+    "EventName": "好きだから、届けたくて",
+    "EventOptions": {
+      "Top Option": "Energy +20\nMotivation +1\nWit +5\nBond +10",
+      "Bottom Option": "Motivation +1\nWit +10\nSkill Pts +15\nBond +10"
+    }
+  },
+  {
+    "EventName": "夕日のなかの、はじめまして",
+    "EventOptions": {
+      "Top Option": "Energy +20\nMotivation +1\nWit +10\nSkill Pts +15\nBond +5",
+      "Bottom Option": "Energy +10\nMotivation +1\nStamina +10\nWit +10\nRising Heat hint +1\nBond +5",
+      "Option 3": "Energy +10\nMotivation +1\nPower +10\nWit +10\nOne More Push hint +1\nBond +5"
+    }
+  },
+  {
+    "EventName": "まだ知らない、わたくしたち",
+    "EventOptions": {
+      "Top Option": "Energy +20\nWit +25\nNever Give Up hint +2\nDomineering Glare hint +2\nBond +5\nEnergy +15\nNever Give Up hint +1\nDomineering Glare hint +1\nBond +5",
+      "Bottom Option": "Energy +20\nStamina +10\nWit +15\nNever Give Up hint +2\nLong Haul hint +2\nBond +5\nEnergy +15\nNever Give Up hint +1\nLong Haul hint +1\nBond +5",
+      "Option 3": "Energy +20\nPower +15\nWit +10\nNever Give Up hint +2\nRunning Like Clockwork hint +2\nBond +5\nEnergy +15\nNever Give Up hint +1\nRunning Like Clockwork hint +1\nBond +5"
+    }
+  },
+  {
+    "EventName": "健やかなる同期たち",
+    "EventOptions": {
+      "Top Option": "Wit +15\nBond +5",
+      "Bottom Option": "Energy +5\nWit +10\nBond +5"
+    }
+  },
+  {
+    "EventName": "のんびり、一生懸命に",
+    "EventOptions": {
+      "Top Option": "Wit +15\nBond +5",
+      "Bottom Option": "Motivation +1\nWit +10\nBond +5"
+    }
+  },
+  {
+    "EventName": "いつまでも、精いっぱいの元気で",
+    "EventOptions": {
+      "": "Wit +15\nFrontal Attack hint +1\nBond +5"
+    }
   }
 ]
