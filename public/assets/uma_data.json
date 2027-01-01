@@ -45014,5 +45014,158 @@
       }
     ],
     "UmaImage": "/assets/character_thumbs/111702-win-variation.png"
+  },
+  {
+    "UmaKey": "Maurice :: Radiant Hero",
+    "UmaName": "Maurice",
+    "UmaNameJP": "モーリス",
+    "UmaNickname": "Radiant Hero",
+    "UmaNicknameJP": "Radiant Hero",
+    "UmaSlug": "115201-maurice",
+    "UmaId": "115201",
+    "UmaServer": "jp",
+    "UmaBaseStars": 3,
+    "UmaBaseStats": {
+      "3★": {
+        "Speed": 93,
+        "Stamina": 78,
+        "Power": 91,
+        "Guts": 96,
+        "Wit": 92
+      },
+      "5★": {
+        "Speed": 113,
+        "Stamina": 95,
+        "Power": 111,
+        "Guts": 117,
+        "Wit": 114
+      },
+      "4★": {
+        "Speed": 103,
+        "Stamina": 86,
+        "Power": 101,
+        "Guts": 106,
+        "Wit": 104
+      }
+    },
+    "UmaStatBonuses": {
+      "Speed": 0,
+      "Stamina": 0,
+      "Power": 10,
+      "Guts": 0,
+      "Wit": 20
+    },
+    "UmaAptitudes": {
+      "Surface": {
+        "Turf": "A",
+        "Dirt": "G"
+      },
+      "Distance": {
+        "Short": "D",
+        "Mile": "A",
+        "Medium": "A",
+        "Long": "F"
+      },
+      "Strategy": {
+        "Front": "G",
+        "Pace": "A",
+        "Late": "A",
+        "End": "C"
+      }
+    },
+    "UmaHeightCm": null,
+    "UmaThreeSizes": {},
+    "UmaObjectives": [
+      {
+        "ObjectiveName": "Junior Make Debut",
+        "Turn": "12",
+        "Time": "Junior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Shinzan Kinen",
+        "Turn": "25",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Place 1st in 1 G3 or higher race",
+        "Turn": "34",
+        "Time": "Classic Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Place 1st in 1 G3 or higher race",
+        "Turn": "50",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Lord Derby Challenge Trophy",
+        "Turn": "55",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Yasuda Kinen",
+        "Turn": "59",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Tenno Sho (Autumn)",
+        "Turn": "68",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "Mile Championship",
+        "Turn": "70",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Preliminary",
+        "Turn": "74",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Semi-Final",
+        "Turn": "76",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      },
+      {
+        "ObjectiveName": "URA Final",
+        "Turn": "78",
+        "Time": "Senior Year",
+        "ObjectiveCondition": ""
+      }
+    ],
+    "UmaEvents": [
+      {
+        "EventName": "僕の往く道",
+        "EventOptions": {
+          "Top Option": "Power +20",
+          "Bottom Option": "Guts +20"
+        }
+      },
+      {
+        "EventName": "ほんわか、ささやか、大事な時間",
+        "EventOptions": {
+          "Top Option": "Speed +20",
+          "Bottom Option": "Stamina +20"
+        }
+      },
+      {
+        "EventName": "蕾、成長中！",
+        "EventOptions": {
+          "Top Option": "Speed +20",
+          "Bottom Option": "Wit +20"
+        }
+      }
+    ],
+    "UmaImage": "/assets/character_thumbs/115201-maurice.png"
   }
 ]
